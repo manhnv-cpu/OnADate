@@ -1,0 +1,28 @@
+# P00 E5 (spike, throwaway). Project dir = spike/sign. Build the UNSIGNED dmg:  bash spike/sign/build-unsigned-dmg.sh
+# Owner signs/notarizes by hand (spike/sign/owner-signing-checklist.md); nothing here uses a certificate.
+appId: vn.beto.editor
+productName: BETO
+directories:
+  app: app             # spike/sign/app (stub main.js + package.json)
+  output: dist         # spike/sign/dist (git-ignored)
+electronVersion: 45.3.0
+electronDist: ../app/node_modules/electron/dist   # reuse the Electron already installed by the preview spike (no download)
+npmRebuild: false
+artifactName: BETO-${version}-${arch}.${ext}
+extraResources:        # -> BETO.app/Contents/Resources/ffmpeg/{bin,lib}; staged copy has @rpath/@loader_path install names
+  - from: staging/ffmpeg
+    to: ffmpeg
+mac:
+  target:
+    - target: dmg
+      arch: arm64
+  category: public.app-category.video
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: entitlements.mac.plist
+  entitlementsInherit: entitlements.mac.plist
+  identity: null       # UNSIGNED build. Owner build: pass  -c.mac.identity="<Developer ID Application: ...>"  (checklist step 2)
+  notarize: false      # notarization is a manual owner step (checklist step 4); electron-builder never calls notarytool here
+  minimumSystemVersion: "13.0"
+dmg:
+  sign: false

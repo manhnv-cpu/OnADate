@@ -1,0 +1,12 @@
+{
+  "preview.noProject": "Open or create a project to preview it.",
+  "preview.canvas": "Preview of the project frame",
+  "preview.transport": "Playback controls",
+  "preview.play": "Play",
+  "preview.pause": "Pause",
+  "preview.stepBack": "Previous frame",
+  "preview.stepForward": "Next frame",
+  "preview.seek": "Playhead position",
+  "preview.empty": "Add clips to the timeline to preview them.",
+  "preview.proxyPending": "Preparing preview files..."
+}

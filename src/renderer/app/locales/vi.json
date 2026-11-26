@@ -1,0 +1,14 @@
+{
+  "app.title": "BETO",
+  "toolbar.undo": "Hoàn tác",
+  "toolbar.redo": "Làm lại",
+  "panel.project": "Dự án",
+  "panel.mediaBin": "Thư viện media",
+  "panel.timeline": "Dòng thời gian",
+  "panel.preview": "Xem trước",
+  "panel.inspector": "Thuộc tính",
+  "panel.export": "Xuất video",
+  "panel.relink": "Liên kết lại media",
+  "panel.about": "Giới thiệu",
+  "inspector.empty": "Chọn một mục trên dòng thời gian để chỉnh sửa."
+}

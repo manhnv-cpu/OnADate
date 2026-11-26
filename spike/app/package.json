@@ -1,0 +1,14 @@
+{
+  "name": "beto-spike-app",
+  "private": true,
+  "version": "0.0.0",
+  "description": "P00 spike (throwaway): Electron preview prototype + Playwright measurements",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "electron": "^45.3.0"
+  }
+}

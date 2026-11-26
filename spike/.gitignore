@@ -1,0 +1,28 @@
+ffmpeg/src/
+ffmpeg/out/
+ffmpeg/*.tar.*
+**/node_modules/
+**/*.mp4
+**/*.mov
+**/*.MOV
+**/*.png
+**/tmp/
+**/dist/
+# wave 2 generated artefacts (PM, 2026-11-12)
+**/node_modules
+**/test-results/
+**/playwright-report/
+**/*.jpg
+**/*.m4a
+**/*.wav
+**/*.raw
+**/*.s16le
+media/**/*.json
+measure/**/ac040-project-*.json
+.measure-lock/
+
+# wave 3 (E3/E5) generated artefacts
+measure/out/
+sign/staging/
+sign/dist/
+sign/node_modules/

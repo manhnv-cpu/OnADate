@@ -1,0 +1,12 @@
+{
+  "preview.noProject": "Mở hoặc tạo dự án để xem trước.",
+  "preview.canvas": "Xem trước khung hình dự án",
+  "preview.transport": "Điều khiển phát",
+  "preview.play": "Phát",
+  "preview.pause": "Tạm dừng",
+  "preview.stepBack": "Lùi một khung",
+  "preview.stepForward": "Tiến một khung",
+  "preview.seek": "Vị trí đầu phát",
+  "preview.empty": "Thêm clip vào dòng thời gian để xem trước.",
+  "preview.proxyPending": "Đang chuẩn bị tệp xem trước..."
+}

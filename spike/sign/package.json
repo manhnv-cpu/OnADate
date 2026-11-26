@@ -1,0 +1,9 @@
+{
+  "name": "beto-spike-sign",
+  "private": true,
+  "version": "0.0.0",
+  "description": "P00 E5 spike (throwaway): electron-builder config + unsigned DMG for BETO; signing is done by the owner",
+  "devDependencies": {
+    "electron-builder": "^26.18.0"
+  }
+}

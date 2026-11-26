@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>AC-040 timeline prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1c1e; color: #ddd; font: 11px Helvetica, sans-serif; overflow: hidden; }
+  #scroller { position: absolute; inset: 0; overflow: auto; }
+  #timeline { position: relative; height: 380px; }
+  #ruler { position: relative; height: 24px; border-bottom: 1px solid #444; }
+  .tick { position: absolute; top: 0; height: 24px; border-left: 1px solid #555; padding-left: 2px; }
+  .track { position: relative; height: 80px; border-bottom: 1px solid #333; }
+  .clip { position: absolute; top: 4px; height: 70px; box-sizing: border-box; background: #2f6fed; border: 1px solid #9bbcff; border-radius: 4px; overflow: hidden; cursor: grab; will-change: transform; user-select: none; }
+  .clip .thumbs { display: flex; height: 40px; }
+  .clip .thumbs i { flex: 0 0 40px; height: 40px; background: linear-gradient(135deg, #5b8cff, #1b3d99); border-right: 1px solid #1b3d99; }
+  .clip b { display: block; padding: 2px 4px; white-space: nowrap; }
+  .clip.drag { outline: 2px solid #ffd400; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="scroller"><div id="timeline"><div id="ruler"></div><div id="tracks"></div></div></div>
+<script type="module" src="./renderer/ac040.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "relink.title": "Relink media",
+  "relink.body": "{count} media files of this project were not found. Pick the folder that holds them, or pick each file.",
+  "relink.searchFolder": "Search in folder",
+  "relink.searching": "Searching the folder…",
+  "relink.pickFile": "Pick file",
+  "relink.later": "Later",
+  "relink.reopen": "{count} media missing. Relink",
+  "relink.notFoundInFolder": "Not found in the folder",
+  "relink.mismatch.warning": "This file does not match the original media (different content or duration). Clips that use this media may go out of sync.",
+  "relink.mismatch.accept": "Use this file anyway",
+  "relink.mismatch.cancel": "Cancel",
+  "relink.result": "Relinked {found} media, {unresolved} not found yet.",
+  "relink.error.generic": "Could not relink the media.",
+  "relink.error.MEDIA_NOT_FOUND": "The chosen file was not found or cannot be read.",
+  "relink.error.MEDIA_PROBE_FAILED": "This file cannot be read as media.",
+  "relink.error.MEDIA_UNSUPPORTED": "This file format is not supported yet.",
+  "relink.error.IO_PERMISSION_DENIED": "No permission to read the chosen folder.",
+  "relink.error.JOB_RUNNING": "Another search is still running, try again in a moment.",
+  "relink.error.VALIDATION_ERROR": "This file cannot be used for the existing clips (shorter than the range they use)."
+}

@@ -1,0 +1,46 @@
+{
+  "_comment": "Shared spike project for P00 wave 2/3. Frozen by PM 2026-11-12: preview (spike/app) and export (spike/export) MUST render exactly this timeline so wave 3 can compare frames (E3 SSIM). Times are integer microseconds. Do not edit without PM.",
+  "schemaVersion": 0,
+  "canvas": { "width": 1920, "height": 1080, "fps": 30, "background": "#000000" },
+  "durationUs": 20000000,
+  "media": {
+    "A": { "path": "/Users/nguyenvanmanh/BETO-media/real-clips/IMG_8884.MOV", "note": "1920x1080 h264 VFR, video=0:v:0 audio=0:a:0 (aac)" },
+    "B": { "path": "/Users/nguyenvanmanh/BETO-media/real-clips/IMG_7067.MOV", "note": "2160x3840 h264 VFR 13.5s, video is stream 2; use 0:v:0 and the AAC track 0:a:0 (stream 1 is apple_apac, ignore)" },
+    "C": { "path": "/Users/nguyenvanmanh/BETO-media/real-clips/IMG_8876.MOV", "note": "stored 1920x1080 with display rotation -90 => displays 1080x1920 portrait; honour rotation" }
+  },
+  "proxy": {
+    "rule": "every video media -> CFR 30 fps, height 720 (portrait: width 720), yuv420p, h264_videotoolbox, GOP 15, aac 48 kHz; rotation applied (baked) into proxy",
+    "dir": "spike/media/proxies"
+  },
+  "music": {
+    "path": "spike/media/music.m4a",
+    "generate": "ffmpeg -f lavfi -i \"sine=frequency=220:duration=20,volume=0.5\" -f lavfi -i \"sine=frequency=277:duration=20,volume=0.4\" -f lavfi -i \"sine=frequency=330:duration=20,volume=0.3\" -filter_complex amix=inputs=3:normalize=0 -ar 48000 -ac 2 -c:a aac -b:a 160k spike/media/music.m4a",
+    "gainDb": -12
+  },
+  "tracks": [
+    {
+      "id": "V1",
+      "z": 0,
+      "clips": [
+        { "id": "c1", "media": "A", "inUs": 2000000, "startUs": 0, "durUs": 10000000, "fit": "contain", "volumeDb": 0 },
+        { "id": "c2", "media": "B", "inUs": 0, "startUs": 9000000, "durUs": 11000000, "fit": "contain", "volumeDb": 0 }
+      ]
+    },
+    {
+      "id": "V2",
+      "z": 1,
+      "clips": [
+        { "id": "c3", "media": "C", "inUs": 0, "startUs": 4000000, "durUs": 12000000, "fit": "contain", "box": { "x": 1440, "y": 80, "w": 400, "h": 711 }, "volumeDb": -96 }
+      ]
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "type": "crossfade", "track": "V1", "from": "c1", "to": "c2", "startUs": 9000000, "durUs": 1000000, "xfade": "fade" }
+  ],
+  "texts": [
+    { "id": "x1", "text": "BETO spike — Xin chào", "startUs": 500000, "endUs": 6000000, "x": 96, "y": 880, "fontFamily": "Helvetica", "fontSizePx": 72, "color": "#FFFFFF", "stroke": "#000000", "strokePx": 4 },
+    { "id": "x2", "text": "Đoạn 2: chuyển cảnh", "startUs": 7000000, "endUs": 13000000, "x": 96, "y": 96, "fontFamily": "Helvetica", "fontSizePx": 56, "color": "#FFD400", "stroke": "#000000", "strokePx": 3 },
+    { "id": "x3", "text": "Kết thúc · 20 giây", "startUs": 14000000, "endUs": 20000000, "x": 96, "y": 960, "fontFamily": "Helvetica", "fontSizePx": 48, "color": "#FFFFFF", "stroke": "#000000", "strokePx": 3 }
+  ],
+  "textRendering": "Each text is rasterized ONCE to a transparent PNG at canvas resolution (1920x1080) by the preview's canvas rasterizer (spike/app). Preview composites that same bitmap; export overlays the same PNG files from spike/media/text/<id>.png with enable='between(t,start,end)'. Wave 2 export may use stand-in PNGs; wave 3 replaces them with the app-rendered PNGs before E3."
+}

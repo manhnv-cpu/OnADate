@@ -1,0 +1,17 @@
+# dependencies and build output
+node_modules/
+out/
+dist/
+coverage/
+
+# test output
+test-results/
+playwright-report/
+
+# FFmpeg LGPL build (P02) and generated fixtures: rebuilt by scripts, never committed
+vendor/ffmpeg/
+tests/fixtures/media/generated/
+
+# macOS / logs
+.DS_Store
+*.log

@@ -1,0 +1,17 @@
+:root { color-scheme: dark; font-family: 'Be Vietnam Pro', 'Noto Sans', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; background: #17181c; color: #e6e6ea; }
+.app-shell { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #2c2e35; }
+.toolbar-title { margin-right: 12px; }
+button { font: inherit; color: inherit; background: #2a2c34; border: 1px solid #3a3d47; border-radius: 6px; padding: 4px 10px; }
+button:disabled { opacity: 0.45; }
+button:focus-visible { outline: 2px solid #6ea8fe; outline-offset: 2px; }
+.workspace { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(320px, 2fr) minmax(220px, 1fr); grid-template-rows: 1fr 1fr; gap: 1px; background: #2c2e35; min-height: 0; }
+.workspace > .timeline { grid-column: 1 / -1; }
+.panel { background: #17181c; padding: 8px 12px; min-width: 0; overflow: auto; }
+.panel h2 { font-size: 13px; margin: 0 0 6px; color: #a9acb8; font-weight: 600; }
+.muted { color: #8b8e9a; }
+.statusbar { display: flex; gap: 16px; padding: 2px 12px; border-top: 1px solid #2c2e35; font-size: 12px; }
+.statusbar .panel { padding: 0; }
+.statusbar .panel h2 { margin: 0; font-size: 12px; }

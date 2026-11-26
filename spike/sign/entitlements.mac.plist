@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Hardened runtime + Electron/V8: JIT needs both of these (same set Electron's own signing guide lists). -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- NOT included on purpose:
+       - com.apple.security.cs.disable-library-validation: ffmpeg + its dylibs are signed with the same Developer ID as the
+         app, so library validation passes. Add it ONLY if the macOS 13 VM reports "code signature ... different Team ID"
+         when ffmpeg loads libav*.dylib (checklist step 7).
+       - app sandbox (com.apple.security.app-sandbox): Developer ID distribution outside the Mac App Store is not sandboxed,
+         and spawning ffmpeg + reading user video files freely is the product's core flow.
+       Spawning a child process (ffmpeg) needs no entitlement under hardened runtime. -->
+</dict>
+</plist>

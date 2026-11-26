@@ -1,0 +1,365 @@
+{
+  "when": "2026-11-12T15:07:51.488Z",
+  "stats": {
+    "n": 50,
+    "notOk": 0,
+    "p50": 15.100000143051147,
+    "p95": 31.799999952316284,
+    "max": 31.899999856948853,
+    "mean": 16.803999996185304,
+    "toFramesP50": 14.900000095367432,
+    "toFramesP95": 31.5
+  },
+  "seeks": [
+    {
+      "T": 12,
+      "ms": 12.400000095367432,
+      "msToFrames": 12.200000047683716,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 8.933333333333334,
+      "ms": 16,
+      "msToFrames": 15.700000047683716,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 17.033333333333335,
+      "ms": 14.5,
+      "msToFrames": 14.299999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 13.366666666666667,
+      "ms": 14.699999809265137,
+      "msToFrames": 14.5,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 3.466666666666667,
+      "ms": 15.599999904632568,
+      "msToFrames": 15.399999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 10.5,
+      "ms": 15,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 5.433333333333334,
+      "ms": 15.100000143051147,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 12.466666666666667,
+      "ms": 15.100000143051147,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 17.3,
+      "ms": 15.100000143051147,
+      "msToFrames": 15,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 9.433333333333334,
+      "ms": 14.899999856948853,
+      "msToFrames": 14.599999904632568,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 4.966666666666667,
+      "ms": 14.899999856948853,
+      "msToFrames": 14.699999809265137,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 17.633333333333333,
+      "ms": 15.099999904632568,
+      "msToFrames": 14.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 14.9,
+      "ms": 15.299999952316284,
+      "msToFrames": 15,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 6.133333333333334,
+      "ms": 14.399999856948853,
+      "msToFrames": 14.099999904632568,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 3.933333333333333,
+      "ms": 16,
+      "msToFrames": 15.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 10,
+      "ms": 15.200000047683716,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 13.7,
+      "ms": 15.300000190734863,
+      "msToFrames": 15.100000143051147,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 12.2,
+      "ms": 14.200000047683716,
+      "msToFrames": 13.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 0.06666666666666667,
+      "ms": 16.100000143051147,
+      "msToFrames": 15.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 9.4,
+      "ms": 31.5,
+      "msToFrames": 31.200000047683716,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 16.733333333333334,
+      "ms": 15.099999904632568,
+      "msToFrames": 15,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 1,
+      "ms": 15.099999904632568,
+      "msToFrames": 15,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 11.833333333333334,
+      "ms": 15.099999904632568,
+      "msToFrames": 14.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 0.6,
+      "ms": 16.199999809265137,
+      "msToFrames": 16.09999990463257,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 5.333333333333333,
+      "ms": 15.100000143051147,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 1.2333333333333334,
+      "ms": 15,
+      "msToFrames": 14.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 3.7,
+      "ms": 15,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 15.666666666666666,
+      "ms": 31.899999856948853,
+      "msToFrames": 31.700000047683716,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 10.6,
+      "ms": 15.200000047683716,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 0.5333333333333333,
+      "ms": 15,
+      "msToFrames": 14.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 3.433333333333333,
+      "ms": 15,
+      "msToFrames": 14.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 16.833333333333332,
+      "ms": 15,
+      "msToFrames": 14.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 9.733333333333333,
+      "ms": 15.399999856948853,
+      "msToFrames": 14.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 16.166666666666668,
+      "ms": 15,
+      "msToFrames": 14.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 6.366666666666666,
+      "ms": 16.200000047683716,
+      "msToFrames": 15.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 8.966666666666667,
+      "ms": 15.100000143051147,
+      "msToFrames": 14.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 0.7333333333333333,
+      "ms": 15,
+      "msToFrames": 14.899999856948853,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 1,
+      "ms": 15.900000095367432,
+      "msToFrames": 15.700000047683716,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 11.1,
+      "ms": 31.799999952316284,
+      "msToFrames": 31.5,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 11.933333333333334,
+      "ms": 14.799999952316284,
+      "msToFrames": 14.5,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 4.9,
+      "ms": 31.700000047683716,
+      "msToFrames": 31.5,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 12.9,
+      "ms": 15.5,
+      "msToFrames": 15.299999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 4.166666666666667,
+      "ms": 15,
+      "msToFrames": 14.799999952316284,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 6.066666666666666,
+      "ms": 15.200000047683716,
+      "msToFrames": 15,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 14.766666666666667,
+      "ms": 31.800000190734863,
+      "msToFrames": 31.5,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 17.166666666666668,
+      "ms": 14.899999856948853,
+      "msToFrames": 14.699999809265137,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 10.133333333333333,
+      "ms": 14.200000047683716,
+      "msToFrames": 14,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 4.066666666666666,
+      "ms": 16.200000047683716,
+      "msToFrames": 15.900000095367432,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 5.666666666666667,
+      "ms": 14.399999856948853,
+      "msToFrames": 14.099999904632568,
+      "ok": true,
+      "instant": false
+    },
+    {
+      "T": 5.833333333333333,
+      "ms": 17,
+      "msToFrames": 16.799999952316284,
+      "ok": true,
+      "instant": false
+    }
+  ]
+}

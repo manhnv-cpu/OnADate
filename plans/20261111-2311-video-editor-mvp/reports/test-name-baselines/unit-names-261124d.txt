@@ -1,0 +1,955 @@
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_ensureExtension_appends_when_missing_and_keeps_when_present
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_ensureExtension_beto_json_appends_or_converts_a_panel_added_json
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_ensureExtension_beto_json_edge_names_are_pinned
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_hasExtension_is_case_insensitive_and_exact
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_panel_filter_for_projects_is_plain_json_because_macos_cannot_filter_multi_dot
+tests/unit/main/allowed-extensions.test.ts :: allowedExtensions test_allowedExtensions_project_extension_is_beto_json_only
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_assets_get_extension_mime
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_directory_returns_null
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_dotfiles_and_dot_directories_are_not_served_L7
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_mime_comes_from_the_last_extension_only
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_missing_file_returns_null
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_other_host_scheme_port_or_userinfo_returns_null
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_NUL byte_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_dot segment_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_dot-dot segment_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_empty segment (double slash)_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_encoded backslash_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_encoded slash_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_malformed percent escape_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_mixed-case encoded dot-dot_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_pathname_with_percent-encoded dot-dot segment_is_rejected
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_plain_pathnames_become_decoded_segments
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_query_and_fragment_are_ignored
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_root_serves_index_html
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_source_maps_are_not_served_L7
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_symlink_inside_renderer_dir_is_served
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_symlink_out_of_renderer_dir_returns_null
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_traversal_url_0_never_serves_a_file_outside_the_renderer_dir
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_traversal_url_1_never_serves_a_file_outside_the_renderer_dir
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_traversal_url_2_never_serves_a_file_outside_the_renderer_dir
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_traversal_url_3_never_serves_a_file_outside_the_renderer_dir
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_traversal_url_4_never_serves_a_file_outside_the_renderer_dir
+tests/unit/main/app-file-resolver.test.ts :: appFileResolver test_appFileResolver_unknown_extension_returns_null_not_octet_stream
+tests/unit/main/app-paths.test.ts :: appPaths test_appPaths_default_layout_matches_database_design
+tests/unit/main/app-paths.test.ts :: appPaths test_appPaths_env_override_applies_when_not_packaged
+tests/unit/main/app-paths.test.ts :: appPaths test_appPaths_env_override_ignored_when_packaged
+tests/unit/main/app-paths.test.ts :: appPaths test_appPaths_relative_env_override_is_ignored
+tests/unit/main/assert-no-test-hooks.test.ts :: assertNoTestHooks test_assertNoTestHooks_clean_build_output_returns_no_leaks
+tests/unit/main/assert-no-test-hooks.test.ts :: assertNoTestHooks test_assertNoTestHooks_leaked_marker_0_is_reported_with_file
+tests/unit/main/assert-no-test-hooks.test.ts :: assertNoTestHooks test_assertNoTestHooks_leaked_marker_1_is_reported_with_file
+tests/unit/main/assert-no-test-hooks.test.ts :: assertNoTestHooks test_assertNoTestHooks_leaked_marker_2_is_reported_with_file
+tests/unit/main/assert-no-test-hooks.test.ts :: assertNoTestHooks test_assertNoTestHooks_missing_directory_throws_so_ci_cannot_pass_without_a_build
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_derived_dirs_matcher_accepts_files_inside_even_through_a_symlinked_dir_and_nothing_else
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_hasRoomFor_less than needed
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_hasRoomFor_plenty of room
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_index_write_failure_is_reported_once_through_the_logger_not_swallowed
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_sweepStale_deletes_part_and_pcm_temp_files_but_keeps_real_outputs
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_sweepStale_does_nothing_while_a_job_runs_because_it_would_delete_live_outputs
+tests/unit/main/cache/cache-housekeeping.test.ts :: cacheManager housekeeping test_cache_sweepStale_skips_a_key_a_job_has_just_acquired
+tests/unit/main/cache/cache-limit-clamp.test.ts :: cacheLimit clamp test_settings_cacheLimitBytes_above_one_TiB_in_a_hand_edited_file_is_clamped_on_load
+tests/unit/main/cache/cache-limit-clamp.test.ts :: cacheLimit clamp test_settings_cacheLimitBytes_above_one_TiB_is_clamped_on_write_and_in_the_snapshot
+tests/unit/main/cache/cache-limit-clamp.test.ts :: cacheLimit clamp test_settings_cacheLimitBytes_at_or_below_the_ceiling_is_kept
+tests/unit/main/cache/cache-limit-wiring.test.ts :: cacheLimitWiring test_cacheLimitWiring_a_failing_eviction_is_logged_not_thrown
+tests/unit/main/cache/cache-limit-wiring.test.ts :: cacheLimitWiring test_cacheLimitWiring_settings_listener_that_rejects_or_throws_never_becomes_an_unhandledRejection_and_logs_no_path
+tests/unit/main/cache/cache-limit-wiring.test.ts :: cacheLimitWiring test_cacheLimitWiring_startup_sweeps_then_evicts_once_and_each_settings_change_evicts_again
+tests/unit/main/cache/cache-limit-wiring.test.ts :: cacheLimitWiring with the real cache manager test_cacheLimitWiring_lowering_the_limit_evicts_the_oldest_key_without_waiting_for_a_job
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_audio_profile_uses_m4a_extension
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_clear_proxies_scope_keeps_thumbs_and_all_scope_removes_everything
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_clear_with_running_job_returns_JOB_RUNNING
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_evict_leaves_everything_when_under_limit_and_skips_busy_keys
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_evicts_least_recently_used_until_under_limit
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_index_survives_restart_and_unknown_folders_are_adopted_by_scan
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_key_or_profile_that_could_escape_the_cache_is_rejected
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_latestProfile_returns_most_recent_proxy_profile_for_a_key
+tests/unit/main/cache/cache-manager.test.ts :: cacheManager test_cache_lookup_returns_null_when_no_file_and_paths_when_present
+tests/unit/main/cache/cache-sweep.test.ts :: sweepStaleFiles busy keys test_sweepStaleFiles_busy_key_keeps_its_part_file
+tests/unit/main/cache/cache-sweep.test.ts :: sweepStaleFiles busy keys test_sweepStaleFiles_idle_key_loses_its_part_file
+tests/unit/main/cache/cache-sweep.test.ts :: sweepStaleFiles busy keys test_sweepStaleFiles_key_that_becomes_busy_during_the_sweep_keeps_its_part_file
+tests/unit/main/cache/cache-sweep.test.ts :: sweepStaleFiles busy keys test_sweepStaleFiles_key_that_becomes_busy_while_the_file_is_measured_keeps_its_part_file
+tests/unit/main/file-identity.test.ts :: fileIdentity test_fileIdentity_dangling_symlink_returns_null
+tests/unit/main/file-identity.test.ts :: fileIdentity test_fileIdentity_existing_file_returns_dev_ino_key_stable_across_calls
+tests/unit/main/file-identity.test.ts :: fileIdentity test_fileIdentity_hard_link_and_symlink_share_the_identity_of_the_file
+tests/unit/main/file-identity.test.ts :: fileIdentity test_fileIdentity_missing_or_unusable_path_returns_null
+tests/unit/main/file-identity.test.ts :: fileIdentity test_fileIdentity_two_distinct_files_get_distinct_identities
+tests/unit/main/file-identity.test.ts :: sameFileIdentity / isInputIdentity test_isInputIdentity_missing_output_or_empty_inputs_is_false_and_unreadable_inputs_are_skipped
+tests/unit/main/file-identity.test.ts :: sameFileIdentity / isInputIdentity test_isInputIdentity_output_that_is_a_hard_link_of_any_input_is_refused
+tests/unit/main/file-identity.test.ts :: sameFileIdentity / isInputIdentity test_sameFileIdentity_a_missing_side_is_never_the_same_even_when_both_are_missing
+tests/unit/main/file-identity.test.ts :: sameFileIdentity / isInputIdentity test_sameFileIdentity_hard_link_is_same_other_file_is_not
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_export_start_rasters_must_be_binary
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_extra_property_returns_VALIDATION_ERROR
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_handler_throwing_returns_INTERNAL_without_leaking_message
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_invalid_payload_returns_VALIDATION_ERROR_and_never_calls_handler
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_missing_required_field_returns_VALIDATION_ERROR
+tests/unit/main/ipc-dispatch.test.ts :: ipcDispatch test_ipcDispatch_valid_payload_returns_handler_result
+tests/unit/main/ipc-sender.test.ts :: ipcSender test_ipcSender_main_window_main_frame_with_app_url_is_trusted
+tests/unit/main/ipc-sender.test.ts :: ipcSender test_ipcSender_other_webContents_is_rejected_even_with_trusted_url
+tests/unit/main/ipc-sender.test.ts :: ipcSender test_ipcSender_subframe_is_rejected_even_with_trusted_url
+tests/unit/main/ipc-sender.test.ts :: ipcSender test_ipcSender_untrusted_or_missing_url_is_rejected
+tests/unit/main/ipc/ipc-router-logging.test.ts :: ipc router logging test_ipcRouter_sender_without_a_frame_url_is_logged_as_invalid
+tests/unit/main/ipc/ipc-router-logging.test.ts :: ipc router logging test_ipcRouter_untrusted_file_sender_is_logged_with_the_scheme_only
+tests/unit/main/ipc/ipc-router-logging.test.ts :: ipc router logging test_ipcRouter_untrusted_https_sender_is_refused_and_logged_with_scheme_and_host_only
+tests/unit/main/jobs/cancel-on-quit.test.ts :: cancelOnQuit test_cancelOnQuit_a_failing_cancelAll_does_not_throw_out_of_the_quit_handler
+tests/unit/main/jobs/cancel-on-quit.test.ts :: cancelOnQuit test_cancelOnQuit_before_quit_keeps_jobs_alive_and_will_quit_cancels_them_synchronously
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy args test_ffmpegArgs_input_named_dash_y_is_passed_as_path
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy args test_ffmpegArgs_validate_rejects_slash_prefixed_options_and_script_files
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy args test_ffmpegArgs_validate_requires_whitelists_before_every_input
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy single spawn site test_spawnPolicy_child_process_is_imported_only_by_spawn_ffmpeg
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["Error loading value for option 'y' from file"]_classified_filter-graph-error
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["Error when parsing the expression foo"]_classified_filter-graph-error
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["Error while opening encoder for output stream #0:0"]_classified_encoder-error
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["[mov,mp4 @ 0x1] moov atom not found"]_classified_invalid-data
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["something unexpected"]_classified_unknown
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["x.mp4: Invalid data found when processing input"]_classified_invalid-data
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["x.mp4: No such file or directory"]_classified_no-such-file
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_["x.mp4: Permission denied"]_classified_permission-denied
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_[]_classified_unknown
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_expression_and_abs_path_redacted
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_metadata_lines_title_comment_location_are_dropped
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_not_on_whitelist_classified_format_not_whitelisted
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_path_with_spaces_and_key_equals_path_redacted_and_fractions_kept
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_tail_keeps_last_20_lines_only
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy stderr test_ffmpegStderr_very_long_line_is_truncated
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy timeouts test_defaultJobTimeout_floor_120s_and_4x_duration
+tests/unit/main/jobs/ffmpeg-spawn-policy.test.ts :: ffmpegSpawnPolicy timeouts test_defaultJobTimeout_never_exceeds_cap_or_settimeout_max
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_cancelAll_stops_running_and_queued_jobs_and_works_when_destructured
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_derived_job_started_without_room_fails_DISK_FULL_and_spawns_nothing
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_enqueue_after_cancelAll_is_refused_so_a_follow_up_cannot_start_while_the_app_quits
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_follow_up_thumbnails_run_before_queued_proxies_but_after_export
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_no_progress_60s_reports_JOB_STALLED_with_reason_unknown
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_progress_updates_rearm_the_watchdog_so_a_long_job_is_not_killed
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_queue_over_the_cap_is_refused_with_a_typed_error
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_room_check_that_rejects_lets_the_job_run_instead_of_failing_it
+tests/unit/main/jobs/job-runner-limits.test.ts :: jobRunner limits test_jobRunner_wall_clock_timeout_sigterm_then_sigkill_reports_JOB_STALLED_timeout
+tests/unit/main/jobs/job-runner-logging.test.ts :: errorCode shape test_errorCode_a_code_that_is_not_errno_shaped_falls_back_to_the_error_name
+tests/unit/main/jobs/job-runner-logging.test.ts :: errorCode shape test_errorCode_an_error_without_a_name_or_code_is_unknown
+tests/unit/main/jobs/job-runner-logging.test.ts :: errorCode test_errorCode_returns_the_errno_code_else_the_error_name_else_unknown_and_never_the_message
+tests/unit/main/jobs/job-runner-logging.test.ts :: jobRunner logging test_jobRunner_post_processing_failure_logs_the_errno_code_and_no_path
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_asks_ffmpeg_for_progress_on_stdout_and_reports_it
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_cancel_ignoring_sigterm_killed_within_2_5s_and_part_deleted
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_cancel_unknown_job_returns_JOB_NOT_FOUND_and_queued_job_is_cancelled_without_spawn
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_export_kind_runs_before_queued_proxy
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_missing_binary_reports_FFMPEG_NOT_FOUND
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_nonzero_exit_error_has_reason_no_stderr_log_has_20_redacted_lines
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_output_below_the_fs_cap_is_published
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_output_that_stopped_at_the_fs_cap_is_discarded_as_MEDIA_UNSUPPORTED
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_progress_emitted_at_least_every_1s
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_runs_at_most_2_derived_jobs_at_once_by_default
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_signal_exit_reports_FFMPEG_CRASHED
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_spawn_policy_violation_in_args_is_rejected_before_any_spawn
+tests/unit/main/jobs/job-runner.test.ts :: jobRunner test_jobRunner_success_renames_part_to_output_and_runs_onSuccess_result_into_job_done
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_carry_is_bounded_when_a_line_never_ends
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_not_available_time_and_negative_values_become_zero
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_out_time_us_and_speed_parsed
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_progress_end_sets_done
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_split_chunk_carries_partial_line
+tests/unit/main/jobs/progress-parser.test.ts :: progressParser test_progressParser_two_blocks_in_one_chunk_give_two_updates
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess across a host sleep test_runProcess_silent_child_after_host_sleep_is_stalled_a_full_watchdog_after_wake
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess across a host sleep test_runProcess_timers_65s_overdue_after_host_sleep_outcome_ok
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess across a host sleep test_runProcess_wall_clock_limit_is_pushed_later_by_the_sleep_length
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess across a host sleep test_runProcess_wall_clock_overdue_after_host_sleep_outcome_ok
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess awake test_runProcess_awake_child_without_progress_for_60s_outcome_stalled
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess awake test_runProcess_awake_wall_clock_overrun_outcome_timeout
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess timers are released test_runProcess_cancelled_close_leaves_no_timer_behind
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess timers are released test_runProcess_default_clock_close_leaves_no_timer_behind
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess timers are released test_runProcess_ok_close_leaves_no_timer_behind
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess timers are released test_runProcess_spawn_error_leaves_no_timer_behind
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: runProcess timers are released test_runProcess_timeout_close_leaves_no_timer_behind
+tests/unit/main/jobs/run-process-host-sleep.test.ts :: startLimitTimers on the real clock test_startLimitTimers_blocked_event_loop_overdue_watchdog_is_rearmed_before_it_fires
+tests/unit/main/jobs/run-process.test.ts :: runProcess test_runProcess_cancel_after_the_process_ended_arms_no_kill_timer
+tests/unit/main/jobs/run-process.test.ts :: runProcess test_runProcess_ffmpeg_gets_loglevel_error_before_progress_flags
+tests/unit/main/jobs/run-process.test.ts :: runProcess test_runProcess_timeout_above_the_settimeout_limit_does_not_fire_at_once
+tests/unit/main/jobs/suspend-aware-timers.test.ts :: startLimitTimers dispose test_startLimitTimers_armWatchdog_after_dispose_creates_no_timer
+tests/unit/main/jobs/suspend-aware-timers.test.ts :: startLimitTimers suspend threshold (SUSPEND_GAP_MS = 5 s) test_startLimitTimers_4s_gap_does_not_extend_the_wall_clock_limit
+tests/unit/main/jobs/suspend-aware-timers.test.ts :: startLimitTimers suspend threshold (SUSPEND_GAP_MS = 5 s) test_startLimitTimers_4s_gap_does_not_rearm_the_watchdog
+tests/unit/main/jobs/suspend-aware-timers.test.ts :: startLimitTimers suspend threshold (SUSPEND_GAP_MS = 5 s) test_startLimitTimers_6s_gap_extends_the_wall_clock_limit
+tests/unit/main/jobs/suspend-aware-timers.test.ts :: startLimitTimers suspend threshold (SUSPEND_GAP_MS = 5 s) test_startLimitTimers_6s_gap_rearms_the_watchdog
+tests/unit/main/logger.test.ts :: logger test_logger_before_init_writes_the_same_stripped_error_to_stderr
+tests/unit/main/logger.test.ts :: logger test_logger_error_meta_with_Error_value_is_serialised_as_name_and_errno_code_only
+tests/unit/main/logger.test.ts :: logger test_logger_error_with_a_code_that_is_not_errno_shaped_logs_the_name_only
+tests/unit/main/logger.test.ts :: logger test_logger_info_appends_line_with_level_message_and_meta
+tests/unit/main/logger.test.ts :: logger test_logger_rotation_keeps_at_most_max_files_and_newest_in_main_log
+tests/unit/main/logger.test.ts :: logger test_logger_unwritable_dir_does_not_throw
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_apostrophe in a comment inside the call_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_apostrophe in a comment, nothing raw_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_cast message_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_code_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_error key with a property access value_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_error under another key_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_filePath member_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_message_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_multi-line call_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_name fallback_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_non-error member_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_optional-chained message_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_path member_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_renamed member_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_renamed to a non-error value_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_scheme and host of a url_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_shorthand err_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_shorthand reason_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_shorthand url_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_spread of the error_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_stack of any value_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_template_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_text of the message_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_url member_is_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: log call scan (detector) test_logCallScan_url only in the message text_is_not_flagged
+tests/unit/main/logging/log-meta-carries-codes-only.test.ts :: main process logging test_mainLogging_no_log_call_in_src_main_passes_a_raw_error_or_reason
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs output size caps (S-03) test_proxyArgs_include_fs_cap_scaled_to_duration_and_placed_before_the_output
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs output size caps (S-03) test_waveformArgs_include_fs_cap_scaled_to_the_pcm_size_of_the_declared_duration
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs thumbnails and waveform test_thumbnailArgs_one_per_second_fixed_160x90_cells_in_a_grid_not_a_single_row
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs thumbnails and waveform test_thumbnailGrid_shared_layout_is_bounded_so_the_image_fits_a_gpu_texture_at_the_cap
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs thumbnails and waveform test_waveformArgs_decodes_mono_8k_pcm_s16le_to_temp_file
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs thumbnails and waveform test_waveformPeaks_100_per_second
+tests/unit/main/media/derived-jobs-sprite.test.ts :: derivedJobs thumbnails and waveform test_waveformPeaks_partial_last_window_counts_as_one_peak
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_derivedJobs_filter_args_named_numeric_no_slash_option_no_test_only_filter
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_empty value
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_expression value
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_filter outside the allow-list
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_pan filter
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_shell metacharacters
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_slash option
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_test-only filter
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_unknown enum
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_unnamed option
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs filter policy (S-01 rule 4) test_typedFilterGraph_rejects_upper case option
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_already 640x360: no upscale, even size_uses_{ width: 641, height: 361 }
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_audio_only_asset_outputs_aac_48k
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_contains_fps_project_scale_short_side_720_cfr_videotoolbox
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_landscape with rotation 180_uses_{ width: 1920, height: 1080, …(1) }
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_phone clip stored landscape with rotation 90 (displayed portrait)_uses_{ width: 1920, height: 1080, …(1) }
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_portrait 1080x1920_uses_{ width: 1080, height: 1920 }
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_quality_arm64_uses_qscale_and_intel_falls_back_to_bitrate
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_square 1000x1000_uses_{ width: 1000, height: 1000 }
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyArgs_video_without_audio_drops_audio_mapping
+tests/unit/main/media/derived-jobs.test.ts :: derivedJobs proxy test_proxyProfile_video_includes_project_fps_and_audio_does_not
+tests/unit/main/media/derived-service-follow-ups.test.ts :: derivedService refused follow-ups test_derivedService_all_follow_ups_refused_throws_the_refusal
+tests/unit/main/media/derived-service-follow-ups.test.ts :: derivedService refused follow-ups test_derivedService_follow_up_refused_after_the_proxy_finished_keeps_the_proxy_done_and_queues_no_failure
+tests/unit/main/media/derived-service-follow-ups.test.ts :: derivedService refused follow-ups test_derivedService_some_follow_ups_refused_returns_the_refs_of_the_queued_ones
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_free_space_boundary_40 percent of the cap is not enough
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_free_space_boundary_60 percent of the cap is enough
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_pending_job_refs_are_removed_when_their_job_settles
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_proxy_job_asks_again_for_room_when_it_starts_and_fails_DISK_FULL
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_waveform_job_asks_again_for_room_when_it_starts_and_fails_DISK_FULL
+tests/unit/main/media/derived-service-limits.test.ts :: derivedService limits test_derivedService_waveform_pcm_that_reaches_its_cap_fails_and_publishes_no_waveform
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_cache_entry_does_not_count_the_waveform_pcm_temp_file
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_job_that_died_is_replaced_by_a_new_job_on_the_next_request
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_not_enough_free_space_refuses_the_proxy_before_spawning
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_proxy_failure_queues_no_follow_ups_and_releases_the_cache_lock
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_queue_full_refuses_and_leaves_no_cache_lock_behind
+tests/unit/main/media/derived-service.test.ts :: derivedService failure paths test_derivedService_requests_for_30_and_60_fps_run_one_thumbnail_and_one_waveform_job
+tests/unit/main/media/derived-service.test.ts :: derivedService getDerived test_derivedService_getDerived_does_not_hand_back_the_other_fps_proxy_while_the_requested_one_is_pending
+tests/unit/main/media/derived-service.test.ts :: derivedService getDerived test_derivedService_getDerived_for_an_asset_without_a_remembered_profile_uses_the_newest_proxy_on_disk
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_directory_or_missing_path_rejects
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_fifo_is_rejected_without_blocking_a_thread
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_file_smaller_than_head_plus_tail_hashes_whole_file_once
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_same_bytes_same_key
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_size_change_changes_key
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_symlink_is_rejected_not_followed
+tests/unit/main/media/fingerprint.test.ts :: fingerprint test_fingerprint_tail_and_head_byte_changes_change_key_but_duration_does_not
+tests/unit/main/media/probe.test.ts :: probeFile test_probeFile_hang_killed_after_30s_returns_MEDIA_PROBE_FAILED_timeout
+tests/unit/main/media/probe.test.ts :: probeFile test_probeFile_relative_or_dash_name_path_is_refused_without_spawn
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_audio_only_with_cover_art_is_audio_kind
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_displaymatrix_minus90_sets_rotation_90
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_duration_over_24h_is_MEDIA_UNSUPPORTED_and_absurd_values_do_not_overflow
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_missing_duration_or_garbage_returns_MEDIA_PROBE_FAILED
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_no_streams_returns_MEDIA_UNSUPPORTED
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_r_ne_avg_frame_rate_sets_isVfr
+tests/unit/main/media/probe.test.ts :: probeParser test_probeParser_zero_size_video_is_MEDIA_UNSUPPORTED
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/_is_false
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/c/proxies_is_true
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/c/thumbs/k_is_true
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/c_is_false
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/elsewhere/media_is_false
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_overlapsCacheDirs_root_/home/user_is_false
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkSearch_hung_filesystem_call_ends_at_the_deadline_with_everything_unresolved_and_frees_the_flag
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkSearch_hung_hash_keeps_the_matches_found_before_it_and_does_not_grant_after_the_deadline
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkSearch_root_that_holds_the_cache_skips_cache_files_and_finds_others
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkWalk_depth_cap_reports_stoppedBy_depth
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkWalk_entries_loop_stops_when_the_deadline_passes
+tests/unit/main/media/relink-service.test.ts :: relink round 2 (re-audit 1: cache guard, hung filesystem, walk bounds) test_relinkWalk_one_huge_folder_does_not_queue_more_subfolders_than_the_folder_cap
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_a_cache_file_is_MEDIA_NOT_FOUND
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_different_content_returns_FINGERPRINT_MISMATCH_not_retryable
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_mismatch_on_a_file_ffprobe_cannot_read_still_returns_FINGERPRINT_MISMATCH
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_missing_file_and_directory_are_MEDIA_NOT_FOUND
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_not_granted_is_MEDIA_NOT_FOUND
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_same_bytes_but_other_duration_returns_FINGERPRINT_MISMATCH
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_same_bytes_but_probe_fails_returns_the_probe_error
+tests/unit/main/media/relink-service.test.ts :: relinkCheck test_relinkCheck_same_content_returns_match_with_the_probed_fingerprint
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_cache_dir_as_root_is_IO_PERMISSION_DENIED
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_concurrent_call_is_JOB_RUNNING_and_the_next_one_after_it_runs
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_does_not_enter_a_subfolder_on_another_device
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_match_resolving_outside_root_is_not_granted
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_one_file_that_vanishes_before_its_grant_leaves_the_other_matches
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_past_the_deadline_stops_and_reports_the_rest_unresolved
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_skips_files_under_derived_dirs
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_stops_at_depth_cap
+tests/unit/main/media/relink-service.test.ts :: relinkSearch hardening (security audit P06 S-02, S-03, S-04, review L2) test_relinkSearch_stops_at_directory_cap
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_folder_that_is_a_file_is_IO_PERMISSION_DENIED
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_folder_without_a_grant_is_IO_PERMISSION_DENIED
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_moved_5_files_all_matched
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_only_files_of_a_wanted_size_are_hashed
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_same_hash_different_duration_unresolved
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_same_size_different_content_unresolved
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_skips_hidden_and_app_bundles
+tests/unit/main/media/relink-service.test.ts :: relinkSearch test_relinkSearch_stops_at_max_files_and_reports_the_rest_unresolved
+tests/unit/main/media/wait-for-jobs-idle.test.ts :: waitForJobsIdle test_waitForJobsIdle_clock_jumps_200s_between_polls_while_job_healthy_resolves
+tests/unit/main/media/wait-for-jobs-idle.test.ts :: waitForJobsIdle test_waitForJobsIdle_gap_just_under_5s_is_not_treated_as_suspend
+tests/unit/main/media/wait-for-jobs-idle.test.ts :: waitForJobsIdle test_waitForJobsIdle_job_never_finishes_throws_after_budget_naming_job_kinds
+tests/unit/main/media/wait-for-jobs-idle.test.ts :: waitForJobsIdle test_waitForJobsIdle_no_jobs_listed_resolves_without_sleeping
+tests/unit/main/media/wait-for-jobs-idle.test.ts :: waitForJobsIdle test_waitForJobsIdle_stuck_job_after_a_suspend_still_throws_once_budget_is_spent
+tests/unit/main/path-guard-identity.test.ts :: checkSaveTarget with the identity-based isInput test_saveTarget_case_variant_of_imported_source_is_refused_as_input
+tests/unit/main/path-guard-identity.test.ts :: checkSaveTarget with the identity-based isInput test_saveTarget_hard_link_of_imported_source_is_refused_as_input
+tests/unit/main/path-guard-identity.test.ts :: checkSaveTarget with the identity-based isInput test_saveTarget_new_name_next_to_imported_source_is_still_granted_and_other_checks_stay
+tests/unit/main/path-guard-identity.test.ts :: checkSaveTarget with the identity-based isInput test_saveTarget_nfc_name_of_nfd_imported_source_is_refused_as_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard grant ordering (S-03) test_pathGuard_isReadInput_read_granted_first_then_write_granted_stays_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard grant ordering (S-03) test_pathGuard_isReadInput_write_granted_first_then_read_granted_is_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_case_variant_of_granted_file_is_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_clearGrants_forgets_recorded_identities
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_file_replaced_at_granted_path_is_still_an_input_by_path
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_granted_file_renamed_after_the_grant_is_still_an_input_by_identity
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_granted_path_created_after_the_grant_is_an_input_once_it_exists
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_hard_link_made_after_the_grant_is_still_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_hard_link_of_granted_file_is_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_nfc_name_against_nfd_imported_file_is_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_nonexistent_target_is_not_an_input_even_when_the_string_was_granted
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_symlink_to_granted_file_is_an_input
+tests/unit/main/path-guard-identity.test.ts :: pathGuard isReadInput by identity test_pathGuard_isReadInput_unrelated_file_with_similar_name_is_not_an_input
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_allowReadDirectory_allows_descendants_for_read_never_write
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_allowRead_allows_exactly_that_file_for_read_only
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_allowRead_returns_canonical_path
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_allowWrite_grants_that_exact_file_for_write_and_read
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_clearGrants_drops_session_grants_but_keeps_app_directories
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_nul_byte_path_is_denied
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_read_grant_does_not_allow_write
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_relative_or_empty_path_is_denied_and_cannot_be_granted
+tests/unit/main/path-guard.test.ts :: pathGuard grants test_pathGuard_unknown_path_is_denied_for_read_and_write
+tests/unit/main/path-guard.test.ts :: pathGuard search roots (security audit P06 S-01) test_pathGuard_clearGrants_drops_search_roots
+tests/unit/main/path-guard.test.ts :: pathGuard search roots (security audit P06 S-01) test_pathGuard_search_root_is_not_a_read_grant
+tests/unit/main/path-guard.test.ts :: pathGuard search roots (security audit P06 S-01) test_pathGuard_takeSearchRoot_is_exact_and_single_use
+tests/unit/main/path-guard.test.ts :: pathGuard search roots (security audit P06 S-01) test_pathGuard_takeSearchRoot_resolves_a_symlink_to_the_picked_folder
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_dangling_symlink_pointing_outside_is_denied
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_dangling_symlink_staying_inside_allowed_directory_is_allowed
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_dangling_symlink_to_missing_directory_then_child_is_denied
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_dot_dot_traversal_out_of_directory_is_denied
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_isReadInput_is_true_only_for_exact_read_grants_not_dirs_or_write_grants
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_lexical_dot_dot_in_the_input_path_is_collapsed_before_the_symlink_walk
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_symlink_escaping_allowed_directory_is_denied
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_symlink_loop_fails_closed
+tests/unit/main/path-guard.test.ts :: pathGuard symlinks and traversal test_pathGuard_symlink_target_with_missing_then_dotdot_is_rejected
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_crash_before_rename_keeps_old_file
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_directory_sync_failure_after_the_rename_does_not_report_the_write_as_failed_L3
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_enospc_maps_DISK_FULL
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_exclusive_refuses_to_replace_an_existing_file
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_exclusive_temp_unlink_failure_after_the_link_does_not_report_failure_L3
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_new_file_has_exact_content_and_no_part_file_left
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_planted_symlink_at_the_temp_name_is_not_followed
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_atomicWrite_target_that_is_a_symlink_is_replaced_not_written_through
+tests/unit/main/project/atomic-write.test.ts :: atomicWrite test_ioErrors_eacces_maps_IO_PERMISSION_DENIED_and_unknown_maps_INTERNAL
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_discard_removes_the_record_and_is_idempotent
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_listRecovery_skips_junk_and_sorts_newest_first
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_listRecovery_without_directory_returns_empty
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_manual_save_discards_recovery
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_project_id_that_is_a_path_is_rejected_nothing_written_outside
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_recover_corrupt_record_returns_PROJECT_PARSE_ERROR
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_recover_runs_migration_chain
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_recover_unknown_id_returns_IO_PERMISSION_DENIED_not_found
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_second_write_replaces_the_first_for_the_same_project
+tests/unit/main/project/autosave-service.test.ts :: autosave test_autosave_write_then_listRecovery_returns_item
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_EACCES_is_returned_as_is
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_ENOENT_is_returned_as_is
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_ENOSPC_is_returned_as_is
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_ERR_FS_EISDIR_is_returned_as_is
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_""_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_"/Users/x/secret.mp4"_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_"E"_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_"ECODEXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_"enoent"_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_a_code_shaped_like_"open /Users/x/a"_is_dropped
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_errnoCode_non_string_code_or_non_object_is_undefined
+tests/unit/main/project/io-errors-errno-shape.test.ts :: errnoCode test_mapIoError_unknown_error_with_a_path_as_code_forwards_no_reason
+tests/unit/main/project/project-audit-fixes.test.ts :: R4 the 30-day TTL is pinned by itself test_autosave_listRecovery_deletes_a_record_older_than_the_ttl_even_when_far_below_the_cap_R4
+tests/unit/main/project/project-audit-fixes.test.ts :: S-01 a folder grant is not an exact project grant test_projectCommands_open_folder_granted_project_that_main_remembers_still_opens_S01
+tests/unit/main/project/project-audit-fixes.test.ts :: S-01 a folder grant is not an exact project grant test_projectCommands_open_project_reachable_only_through_a_folder_grant_is_denied_and_not_remembered_S01
+tests/unit/main/project/project-audit-fixes.test.ts :: S-02 autosave size and count caps at write time test_autosave_new_project_when_50_records_exist_evicts_the_oldest_at_write_time_S02
+tests/unit/main/project/project-audit-fixes.test.ts :: S-02 autosave size and count caps at write time test_autosave_record_over_the_size_cap_is_refused_and_nothing_is_written_S02
+tests/unit/main/project/project-audit-fixes.test.ts :: S-02 autosave size and count caps at write time test_autosave_record_under_the_size_cap_is_written_S02
+tests/unit/main/project/project-audit-fixes.test.ts :: S-03 no path in the remaining log sites test_projectCommands_autosave_not_removed_after_save_logs_errno_without_a_path_S03
+tests/unit/main/project/project-audit-fixes.test.ts :: S-03 no path in the remaining log sites test_projectCommands_recent_add_failure_logs_errno_without_a_path_S03
+tests/unit/main/project/project-audit-fixes.test.ts :: S-05 autosave stamps only exact file grants test_projectCommands_autosave_does_not_stamp_media_readable_only_through_a_folder_grant_S05
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_clears_the_previous_projects_grants_then_grants_media_and_project
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_dialog_picked_project_gets_write_grant_so_save_works_M9
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_failure_keeps_the_current_projects_grants
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_from_recent_list_is_allowed_only_for_a_path_main_stored
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_invalid_project_gets_no_write_grant_and_no_recent_entry
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_path_without_any_grant_or_recent_entry_is_denied
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_plain_json_is_refused_even_with_a_read_grant
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_recent_path_reached_through_a_symlink_is_granted_on_the_canonical_file_only
+tests/unit/main/project/project-commands-open.test.ts :: projectCommands open test_projectCommands_open_records_the_project_in_recent_with_its_canonical_path_and_name
+tests/unit/main/project/project-commands-review-fixes.test.ts :: H1 autosave -> recover cannot mint read grants test_autosave_record_stamps_only_media_main_had_granted_H1
+tests/unit/main/project/project-commands-review-fixes.test.ts :: H1 autosave -> recover cannot mint read grants test_projectCommands_recover_does_not_grant_media_the_renderer_named_in_an_autosave_H1
+tests/unit/main/project/project-commands-review-fixes.test.ts :: H1 autosave -> recover cannot mint read grants test_projectCommands_recover_does_not_trust_a_hand_written_grantedMedia_for_other_files_H1
+tests/unit/main/project/project-commands-review-fixes.test.ts :: L1 recent entry must be a project file before it is granted test_projectCommands_open_recent_entry_with_a_non_project_extension_gets_no_read_grant_L1
+tests/unit/main/project/project-commands-review-fixes.test.ts :: L5 failures are logged without paths test_projectCommands_failed_open_logs_channel_and_code_L5
+tests/unit/main/project/project-commands-review-fixes.test.ts :: L5 failures are logged without paths test_projectCommands_failed_save_logs_channel_and_errno_without_the_path_L5
+tests/unit/main/project/project-commands-review-fixes.test.ts :: M2 autosave and save are serialised per project test_projectCommands_autosave_in_flight_then_manual_save_leaves_no_autosave_M2
+tests/unit/main/project/project-commands-review-fixes.test.ts :: M2 autosave and save are serialised per project test_projectCommands_recover_does_not_grant_write_when_the_original_was_saved_after_the_autosave_M2
+tests/unit/main/project/project-commands-review-fixes.test.ts :: M5 autosave records are capped test_autosave_listRecovery_prunes_records_beyond_the_count_cap_at_startup_M5
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands autosave and recovery test_projectCommands_autosave_stores_originalPath_only_when_it_is_write_granted
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands autosave and recovery test_projectCommands_discardRecovery_removes_the_record
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands autosave and recovery test_projectCommands_recover_clears_old_grants_and_grants_the_media_main_had_granted_at_autosave_time
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands autosave and recovery test_projectCommands_recover_grants_write_on_originalPath_only_when_it_is_in_the_recent_list
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_failure_keeps_the_autosave
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_refuses_a_target_that_is_a_symlink_to_a_non_project_file_N01
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_success_adds_recent_and_removes_the_projects_autosave
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_through_a_symlink_writes_the_canonical_file_not_the_link_name
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_to_a_write_granted_non_project_extension_is_refused
+tests/unit/main/project/project-commands-save-recovery.test.ts :: projectCommands save test_projectCommands_save_without_a_write_grant_is_denied_and_writes_nothing
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_a_symlink_is_refused_O_NOFOLLOW
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_constraint_violation_returns_PROJECT_SCHEMA_INVALID
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_file_over_the_size_cap_returns_PROJECT_PARSE_ERROR
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_invalid_json_returns_PROJECT_PARSE_ERROR_without_echoing_content
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_missing_file_returns_IO_PERMISSION_DENIED_not_found
+tests/unit/main/project/project-file-service-errors.test.ts :: projectService open errors test_projectService_open_schema_violation_returns_PROJECT_SCHEMA_INVALID
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_first_save_after_migration_writes_bak
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_open_200clips_le_1000ms
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_open_asset_with_non_media_extension_is_missing_and_never_granted
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_open_missing_media_lists_missingAssetIds
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_open_moved_project_resolves_relativePath
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_open_newer_schema_returns_PROJECT_SCHEMA_UNSUPPORTED_file_bytes_unchanged
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_save_current_version_file_writes_no_bak
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_save_into_a_missing_folder_returns_IO_error_not_throw
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_save_invalid_project_returns_PROJECT_SCHEMA_INVALID_and_writes_nothing
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_save_over_a_newer_schema_file_is_refused_bytes_unchanged
+tests/unit/main/project/project-file-service.test.ts :: projectService test_projectService_save_then_open_10clips_3text_20cues_2transitions_deep_equal
+tests/unit/main/project/project-round3-fixes.test.ts :: L1 a write-granted project file opens without a read grant or a recent entry test_projectCommands_open_write_granted_project_not_read_granted_not_in_recent_opens_L1
+tests/unit/main/project/project-round3-fixes.test.ts :: N-01 / L8 the autosave record cap holds under concurrent new-id writes test_autosave_200_parallel_new_ids_from_empty_never_exceed_the_record_cap_L8
+tests/unit/main/project/project-round3-fixes.test.ts :: N-01 / L8 the autosave record cap holds under concurrent new-id writes test_autosave_concurrent_new_ids_never_exceed_the_record_cap_N01
+tests/unit/main/project/project-round3-fixes.test.ts :: N-01 / L8 the autosave record cap holds under concurrent new-id writes test_autosave_parallel_rewrites_of_one_id_keep_a_single_record_and_evict_nothing_else
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_add_truncates_a_huge_name_so_the_file_stays_under_the_read_cap_S04
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_list_from_a_newer_version_is_kept_aside_not_overwritten_R3
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_list_without_a_schemaVersion_is_treated_as_unknown_and_kept_aside_R3
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_removeRecentResult_maps_a_failure_to_a_typed_error_and_logs_errno_only_S03
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_removeRecentResult_success_returns_an_empty_ok
+tests/unit/main/project/recent-hardening.test.ts :: recent hardening test_recent_second_damaged_file_does_not_replace_the_first_moved_aside_copy_S04
+tests/unit/main/project/recent-round3.test.ts :: L3 the name is clamped when the list is read test_recent_list_clamps_an_oversized_name_found_in_the_file_L3
+tests/unit/main/project/recent-round3.test.ts :: L7 a damaged list that cannot be moved aside is not overwritten test_recent_add_when_the_damaged_file_cannot_be_moved_aside_fails_and_keeps_the_file_L7
+tests/unit/main/project/recent-round3.test.ts :: L7 a damaged list that cannot be moved aside is not overwritten test_recent_remove_when_the_damaged_file_cannot_be_moved_aside_fails_and_keeps_the_file_L7
+tests/unit/main/project/recent-round3.test.ts :: N-02 the name is bounded before it is spread test_recent_add_clamps_a_huge_name_without_spreading_it_N02
+tests/unit/main/project/recent-round3.test.ts :: N-02 the name is bounded before it is spread test_recent_add_clamps_astral_names_to_256_code_points_and_drops_a_split_surrogate_N02
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_add_then_list_returns_newest_first_with_exists_true
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_add_when_the_list_cannot_be_read_keeps_the_file_and_reports_the_error_M4
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_concurrent_adds_all_land
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_corrupt_file_is_an_empty_list_and_bad_entries_are_dropped
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_corrupt_file_is_moved_aside_before_the_next_add_overwrites_it_M4
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_has_trusts_only_stored_entries_not_arbitrary_paths
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_list_a_directory_or_dangling_link_counts_as_not_existing
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_list_capped_20
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_list_marks_deleted_file_exists_false
+tests/unit/main/project/settings-and-recent.test.ts :: recent test_recent_remove_drops_only_that_entry_and_unknown_path_is_a_noop
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_concurrent_writes_both_land
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_corrupt_file_resets_defaults
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_file_with_one_bad_field_keeps_the_valid_fields
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_missing_file_returns_defaults
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_autosave_over_30_returns_VALIDATION_ERROR
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"autosaveIntervalSec":0}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"autosaveIntervalSec":1.5}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"autosaveIntervalSec":31}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"cacheLimitBytes":-1}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"defaultQuality":3}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"locale":"fr"}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"schemaVersion":2}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_invalid_{"unknown":1}_returns_VALIDATION_ERROR_and_keeps_file
+tests/unit/main/project/settings-and-recent.test.ts :: settings test_settings_set_then_get_round_trips_and_merges_with_existing
+tests/unit/main/project/settings-round3.test.ts :: L2 recent:remove is bound through removeRecentResult test_settingsIpc_recent_remove_removes_the_entry_and_returns_ok_L2
+tests/unit/main/project/settings-round3.test.ts :: L2 recent:remove is bound through removeRecentResult test_settingsIpc_recent_remove_returns_a_typed_error_when_the_list_is_unreadable_L2
+tests/unit/main/project/settings-round3.test.ts :: L4 the snapshot before configureSettings test_settings_getSettingsSnapshot_before_configureSettings_returns_the_defaults_L4
+tests/unit/main/project/settings-round3.test.ts :: L5 a failed write changes neither the snapshot nor the listeners test_settings_write_that_fails_on_disk_keeps_the_snapshot_and_calls_no_listener_L5
+tests/unit/main/project/settings-snapshot.test.ts :: settings change listeners test_settings_module_level_snapshot_and_listeners_follow_configureSettings_and_writeSettings
+tests/unit/main/project/settings-snapshot.test.ts :: settings change listeners test_settings_onChange_listener_gets_the_new_settings_after_a_successful_write_only
+tests/unit/main/project/settings-snapshot.test.ts :: settings change listeners test_settings_onChange_unsubscribe_stops_calls_and_a_throwing_listener_does_not_break_the_write
+tests/unit/main/project/settings-snapshot.test.ts :: settings snapshot test_settings_snapshot_before_any_file_is_the_defaults
+tests/unit/main/project/settings-snapshot.test.ts :: settings snapshot test_settings_snapshot_follows_every_successful_write_and_is_a_copy
+tests/unit/main/project/settings-snapshot.test.ts :: settings snapshot test_settings_snapshot_ignores_a_rejected_write
+tests/unit/main/project/settings-snapshot.test.ts :: settings snapshot test_settings_snapshot_is_loaded_from_an_existing_file_at_creation
+tests/unit/main/project/settings-snapshot.test.ts :: settings snapshot test_settings_snapshot_of_a_corrupt_file_is_the_defaults
+tests/unit/main/renderer-url.test.ts :: rendererUrl test_rendererUrl_packaged_ignores_ELECTRON_RENDERER_URL
+tests/unit/main/renderer-url.test.ts :: rendererUrl test_rendererUrl_unpackaged_honours_ELECTRON_RENDERER_URL
+tests/unit/main/renderer-url.test.ts :: rendererUrl test_rendererUrl_unset_or_empty_returns_undefined
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_appended_extension_hitting_a_dangling_symlink_is_refused
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_appended_extension_hitting_an_existing_file_is_refused_N01
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_dangling_link_to_other_extension_is_refused
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_export_mp4_link_to_other_extension_is_refused
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_input_check_uses_the_canonical_path_through_symlinks
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_link_to_a_media_input_named_beto_json_is_refused_by_the_extension_rule_alone
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_link_to_a_real_file_with_the_right_extension_is_accepted_for_the_link_name
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_missing_extension_is_appended_when_the_result_is_new
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_panel_path_with_extension_is_accepted_even_if_it_exists
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_bare_name_gets_beto_json
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_converted_name_hitting_an_existing_project_is_refused_N01
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_existing_plain_json_is_never_the_target_after_conversion
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_link_to_non_project_file_is_refused
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_panel_added_json_is_converted_to_beto_json
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_panel_confirmed_existing_beto_json_is_accepted
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_project_trimmed_name_hitting_an_existing_project_is_refused_N01
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_target_that_is_a_protected_input_is_refused
+tests/unit/main/save-target.test.ts :: saveTarget test_saveTarget_unresolvable_path_is_refused
+tests/unit/main/security/url-log-fields.test.ts :: urlLogFields test_urlLogFields_host_is_capped_at_253_characters
+tests/unit/main/security/url-log-fields.test.ts :: urlLogFields test_urlLogFields_short_host_is_logged_whole_with_its_port
+tests/unit/main/security/web-contents-hardening-logging.test.ts :: web contents hardening logging test_hardening_blocked_navigation_to_a_file_url_logs_the_scheme_only
+tests/unit/main/security/web-contents-hardening-logging.test.ts :: web contents hardening logging test_hardening_blocked_navigation_to_text_that_is_not_a_url_logs_no_part_of_it
+tests/unit/main/security/web-contents-hardening-logging.test.ts :: web contents hardening logging test_hardening_blocked_window_open_logs_scheme_and_host_but_not_path_query_or_credentials
+tests/unit/main/security/web-contents-hardening-logging.test.ts :: web contents hardening logging test_hardening_navigation_inside_the_app_origin_is_allowed_and_not_logged
+tests/unit/main/summarize-skipped.test.ts :: summarizeSkipped test_summarizeSkipped_caps_the_number_of_distinct_extensions
+tests/unit/main/summarize-skipped.test.ts :: summarizeSkipped test_summarizeSkipped_extensionless_name_and_dotted_directory_leak_no_path_fragment
+tests/unit/main/summarize-skipped.test.ts :: summarizeSkipped test_summarizeSkipped_reports_count_and_lowercase_extensions_only
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_app_origin_pages_are_trusted
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_dev_server_origin_trusted_only_when_configured
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_dev_url_with_opaque_origin_scheme_is_never_trusted_L5
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_file_urls_are_never_trusted_any_more
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_https_dev_server_origin_is_accepted_and_garbage_dev_url_trusts_nothing
+tests/unit/main/trusted-sender.test.ts :: trustedSender test_trustedSender_other_origins_and_empty_are_rejected
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_directory_named_like_media_is_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_empty_input_returns_empty_lists
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_grant_that_returns_another_path_than_the_vetted_one_is_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_missing_file_is_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_mixed_batch_splits_into_granted_and_skipped_without_overlap
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_mixed_case_extension_is_accepted
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_regular_media_file_is_granted_and_returned
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_relative_or_unusable_path_is_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_same_file_spelled_several_ways_is_returned_and_granted_once
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_symlink_to_a_directory_is_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_symlink_to_non_media_is_skipped_and_reports_the_picked_path_not_the_target
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_symlink_to_real_media_is_granted_on_the_canonical_target
+tests/unit/main/vet-media-paths.test.ts :: vetMediaPaths test_vetMediaPaths_wrong_extension_is_skipped_and_not_granted
+tests/unit/main/vet-media-paths.test.ts :: vetPaths for project files test_vetPaths_plain_json_and_directory_are_skipped
+tests/unit/main/vet-media-paths.test.ts :: vetPaths for project files test_vetPaths_symlink_to_a_non_project_file_is_skipped_even_when_the_link_name_ends_beto_json
+tests/unit/main/vet-media-paths.test.ts :: vetPaths for project files test_vetPaths_symlink_to_a_real_beto_json_is_granted_on_the_canonical_target
+tests/unit/main/window/send-to-renderer.test.ts :: sendToRenderer test_sendToRenderer_delivers_to_the_main_window_only
+tests/unit/main/window/send-to-renderer.test.ts :: sendToRenderer test_sendToRenderer_without_a_main_window_or_with_a_destroyed_one_sends_nothing_and_does_not_throw
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_buildCatalog_duplicate_key_across_files_throws
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_buildCatalog_merges_feature_files_by_locale
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_interpolate_replaces_known_params_and_keeps_unknown_placeholders
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_known_key_returns_vietnamese_by_default_and_english_after_setLocale
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_missing_key_returns_key
+tests/unit/renderer/i18n.test.ts :: i18n test_i18n_real_catalogs_vi_and_en_have_identical_keys
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_cancelled_dialog_does_nothing_and_skipped_files_are_reported
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_command_rejected_by_the_project_store_is_a_notice
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_dropped_files_are_registered_first_and_only_granted_paths_are_imported
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_failed_files_become_notices_and_good_files_are_still_added
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_ipc_error_is_a_notice_and_busy_is_cleared
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_no_open_project_notifies_and_calls_nothing
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_opening_a_project_asks_ensureDerived_for_its_assets_then_refreshes_and_tracks_jobs
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_pick_then_import_adds_assets_tracks_jobs_and_uses_project_fps
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_project_not_saved_yet_sends_no_projectPath
+tests/unit/renderer/media-bin/import-flow.test.ts :: importFlow test_importFlow_project_without_assets_does_not_call_ensureDerived
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_badges_vfr_4k_and_audio
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_baseName_takes_last_segment
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_export_jobs_are_ignored_by_the_bin
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_failed_job_yields_a_notice_but_cancel_does_not
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_formatDuration_minutes_seconds_and_hours
+tests/unit/renderer/media-bin/media-bin-model.test.ts :: mediaBinModel test_mediaBinModel_job_events_track_progress_and_remove_on_done
+tests/unit/renderer/preview/audio-engine.test.ts :: audioEngine test_audioEngine_resume_and_attach_after_dispose_open_no_new_context
+tests/unit/renderer/preview/audio-engine.test.ts :: audioEngine test_audioEngine_resume_opens_one_context_and_reports_running
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_drift_over_1_frame_requests_video_resync
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_drift_threshold_follows_project_fps
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_drift_under_1_frame_no_resync
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_nowUs_advances_with_source_while_running_and_freezes_when_stopped
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_nowUs_is_integer_microseconds
+tests/unit/renderer/preview/clock.test.ts :: clock test_clock_seek_while_running_re_anchors_to_the_new_position
+tests/unit/renderer/preview/decoder-counts.test.ts :: decoderCounts test_decoderCounts_byClip_keeps_each_clip_apart_so_a_stalled_track_is_not_averaged_away
+tests/unit/renderer/preview/decoder-counts.test.ts :: decoderCounts test_decoderCounts_byClip_survives_the_clip_losing_its_element
+tests/unit/renderer/preview/decoder-counts.test.ts :: decoderCounts test_decoderCounts_element_without_a_frame_callback_counts_nothing
+tests/unit/renderer/preview/decoder-counts.test.ts :: decoderCounts test_decoderCounts_totals_survive_an_element_moving_to_the_next_clip
+tests/unit/renderer/preview/decoder-counts.test.ts :: decoderCounts test_engineDebug_snapshot_exposes_the_decoder_frames_of_every_clip
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_activeVideoAt_keeps_track_order_and_skips_hidden_tracks
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_clip_starting_1us_after_a_grid_frame_owns_that_frame
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_maxPoolElements_is_two_per_video_track_plus_one_per_audio_track
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_no_gap_at_a_cut_between_touching_clips_around_an_odd_frame
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_sourceTime_is_clamped_inside_the_clip
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_sourceTime_is_sourceIn_plus_offset_into_the_clip
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_wantedClips_flags_visual_and_audible_like_activeItemsAt
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_wantedClips_never_returns_a_url_that_is_not_beto_media
+tests/unit/renderer/preview/frame-plan.test.ts :: framePlan test_framePlan_wantedClips_prerolls_next_clip_only_within_1s_of_its_start
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_gap_with_no_clip_wanted_has_an_empty_wanted_list
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_lost_context_still_reports_the_wanted_clip
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_stats_fed_with_a_real_gap_report_no_drops
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_stats_fed_with_a_wanted_clip_that_has_no_element_report_the_slots_as_dropped
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_uploaded_layer_is_reported_fresh_under_its_clip_id
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_wanted_clip_whose_element_has_no_data_is_still_wanted
+tests/unit/renderer/preview/frame-renderer.test.ts :: frameRenderer draw outcome test_frameRenderer_wanted_clip_without_an_element_is_still_wanted
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_a_failed_frame_in_a_gap_still_counts_as_dropped
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_a_layer_that_is_wanted_only_in_some_slots_is_judged_only_there
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_frames_exactly_on_slot_edges_for_10s_report_no_drops
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_fresh_frames_at_slot_edge_with_quantised_audio_clock_reports_no_drops
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_gap_with_nothing_on_screen_is_idle_not_dropped
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_one_of_two_tracks_stalled_for_four_frames_counts_four_dropped
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_one_track_stalled_for_the_whole_run_reports_every_slot_dropped
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_phase_of_the_video_against_the_slot_grid_does_not_matter
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_real_gap_is_counted_for_every_start_phase
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_real_gap_of_missing_frames_still_counts_as_dropped
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_seek_while_playing_is_not_counted_as_dropped_frames
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_steady_30fps_content_on_a_60hz_display_drops_nothing
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_stop_freezes_the_numbers_and_start_begins_a_new_window
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_ticks_without_content_are_not_presented_frames
+tests/unit/renderer/preview/frame-stats.test.ts :: frameStats test_frameStats_two_layers_updating_in_the_same_slot_count_once
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_a_new_compositor_on_the_same_canvas_after_dispose_draws
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_closed_overlay_bitmap_is_skipped_not_uploaded
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_context_loss_stops_drawing_and_restore_rebuilds_and_reports
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_dispose_deletes_every_texture_and_program_but_leaves_the_context_alive
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_overlay_textures_are_capped_and_the_evicted_ones_deleted
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_recycled_element_uploads_again_after_releaseTexture
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_releaseTexture_deletes_the_gpu_texture_once
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_render_reports_clip_id_and_content_time_of_each_uploaded_layer_only
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_restore_that_fails_stays_lost_reports_and_does_not_throw
+tests/unit/renderer/preview/gl-compositor.test.ts :: glCompositor test_glCompositor_same_element_and_same_frameId_uploads_once
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_contentTimelineUs_before_any_presented_frame_uses_the_fallback
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_contentTimelineUs_maps_the_presented_mediaTime_to_the_timeline
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_isDrawable_element_with_current_data_is_drawable_even_before_the_first_callback
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_isDrawable_frame_presented_while_the_element_still_reports_seeking_is_drawable
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_isDrawable_nothing_presented_and_no_data_is_not_drawable
+tests/unit/renderer/preview/layers.test.ts :: layers test_layers_isDrawable_unknown_video_size_is_not_drawable
+tests/unit/renderer/preview/layout.test.ts :: layout test_layout_fitContain_landscape_source_in_vertical_project_is_letterboxed
+tests/unit/renderer/preview/layout.test.ts :: layout test_layout_fitContain_portrait_source_is_pillarboxed_centered
+tests/unit/renderer/preview/layout.test.ts :: layout test_layout_fitContain_same_aspect_fills_the_box
+tests/unit/renderer/preview/layout.test.ts :: layout test_layout_fitContain_unknown_source_size_returns_null
+tests/unit/renderer/preview/passes-stub.test.ts :: passStubs test_passStubs_identity_values
+tests/unit/renderer/preview/playback-bridge.test.ts :: playbackBridge test_playbackBridge_dispose_stops_listening
+tests/unit/renderer/preview/playback-bridge.test.ts :: playbackBridge test_playbackBridge_engine_end_does_not_restart_playback
+tests/unit/renderer/preview/playback-bridge.test.ts :: playbackBridge test_playbackBridge_markSynced_stops_a_hook_driven_seek_from_being_repeated
+tests/unit/renderer/preview/playback-bridge.test.ts :: playbackBridge test_playbackBridge_store_play_and_pause_drive_the_engine
+tests/unit/renderer/preview/playback-bridge.test.ts :: playbackBridge test_playbackBridge_user_seek_reaches_the_engine_but_the_engines_own_time_does_not_echo_back
+tests/unit/renderer/preview/playback-controller-stats.test.ts :: playbackController frame statistics, stalls versus gaps (M-1) test_playbackController_stats_a_draw_that_rejects_is_counted_as_dropped_even_over_a_gap
+tests/unit/renderer/preview/playback-controller-stats.test.ts :: playbackController frame statistics, stalls versus gaps (M-1) test_playbackController_stats_nothing_wanted_is_a_gap_and_drops_nothing
+tests/unit/renderer/preview/playback-controller-stats.test.ts :: playbackController frame statistics, stalls versus gaps (M-1) test_playbackController_stats_wanted_clip_that_never_delivers_a_frame_is_counted_as_dropped
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController captureFrame (M4) test_playbackController_capture_succeeds_when_the_retry_gets_the_frame
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController captureFrame (M4) test_playbackController_capture_whose_frame_never_arrives_retries_once_then_throws_timeout
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController captureFrame (M4) test_playbackController_capture_with_a_ready_frame_syncs_once
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController context that never restores (R-5) test_playbackController_context_lost_for_120_frames_stops_playback_cleanly_and_reports_codes
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController context that never restores (R-5) test_playbackController_context_restored_before_the_limit_keeps_playing_and_resets_the_streak
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController context that never restores (R-5) test_playbackController_lost_context_still_syncs_the_pool_so_audio_and_clips_keep_following_the_clock
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController dispose (M2) test_playbackController_dispose_while_audio_resumes_never_syncs_the_pool_afterwards
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController dispose (M2) test_playbackController_refresh_after_dispose_does_not_sync
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController dispose (M2) test_playbackController_seek_play_and_capture_after_dispose_do_nothing
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController frame loop errors (M3) test_playbackController_a_rejected_draw_is_contained_and_counted
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController frame loop errors (M3) test_playbackController_persistent_failure_stops_playback_cleanly_and_tells_the_ui
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController frame loop errors (M3) test_playbackController_recovery_resets_the_failure_streak
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController frame loop errors (M3) test_playbackController_tick_with_a_throwing_sync_keeps_the_loop_alive_and_reports_a_code
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController frame statistics (AC-015 counter) test_playbackController_stats_count_the_content_time_of_each_drawn_frame_not_the_clock_reading
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController play and seek (M1) test_playbackController_pause_after_a_seek_during_resume_keeps_the_clock_stopped
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController play and seek (M1) test_playbackController_play_runs_the_clock_once_audio_resumed_and_the_frame_settled
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController play and seek (M1) test_playbackController_seek_while_play_is_waiting_for_audio_still_starts_the_clock_at_the_seek_target
+tests/unit/renderer/preview/playback-controller.test.ts :: playbackController play and seek (M1) test_playbackController_seek_while_running_restarts_the_clock_at_the_new_position
+tests/unit/renderer/preview/pool-deps.test.ts :: poolDeps test_poolDeps_element_leaving_its_clip_loses_its_texture_and_its_sound
+tests/unit/renderer/preview/pool-deps.test.ts :: poolDeps test_poolDeps_new_element_is_routed_into_audio_and_destroyed_with_the_pool
+tests/unit/renderer/preview/transport-model.test.ts :: transportModel test_transportModel_formatTimecode_shows_minutes_seconds_and_frames
+tests/unit/renderer/preview/transport-model.test.ts :: transportModel test_transportModel_resolveTransportKey_ignores_typing_modifiers_and_native_controls
+tests/unit/renderer/preview/transport-model.test.ts :: transportModel test_transportModel_resolveTransportKey_maps_space_and_arrows
+tests/unit/renderer/preview/transport-model.test.ts :: transportModel test_transportModel_stepFrameUs_from_an_off_grid_playhead_snaps_first
+tests/unit/renderer/preview/transport-model.test.ts :: transportModel test_transportModel_stepFrameUs_moves_one_frame_on_the_grid_and_clamps
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_a_second_sync_during_a_seek_still_reports_that_seek_as_pending
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_dispose_empties_every_element
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_entry_has_no_mediaTime_before_the_first_presented_frame
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_entry_keeps_the_mediaTime_of_the_last_presented_frame_until_released
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_never_creates_more_elements_than_the_cap_and_keeps_active_clips_first
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_paused_does_not_reseek_an_element_already_on_the_frame
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_playing_element_is_resynced_only_past_one_frame_and_not_more_than_once_per_cooldown
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_playing_starts_active_element_at_source_time_and_parks_preroll_paused
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_preroll_next_clip_1s_before_cut
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_releases_elements_outside_window
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_seek_of_a_clip_that_is_not_drawn_is_not_awaited
+tests/unit/renderer/preview/video-pool.test.ts :: videoPool test_videoPool_source_time_equals_sourceIn_plus_offset
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_clean_state_cancels_the_pending_timer
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_dispose_cancels_the_timer
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_edit_during_a_save_schedules_another_save
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_failed_save_retries_at_the_next_interval
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_interval_is_clamped_to_1_30_seconds
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_more_edits_do_not_postpone_the_save
+tests/unit/renderer/project/autosave-scheduler.test.ts :: autosaveScheduler test_autosaveScheduler_pending_change_saves_after_the_interval
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_16x9_60fps_has_1920x1080
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_9x16_30fps_has_1080x1920_and_schemaVersion1
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_has_2_video_2_audio_1_text_1_subtitle_tracks_in_order
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_is_empty_and_ids_are_unique_per_call
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_name_"   "_becomes_"Untitled"
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_name_"  Chuyến đi  "_becomes_"Chuyến đi"
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_name_""_becomes_"Untitled"
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_result_passes_schema_and_constraints
+tests/unit/renderer/project/create-new-project.test.ts :: createNewProject test_createNewProject_timestamps_are_equal_iso_dates
+tests/unit/renderer/project/needs-save.test.ts :: needsSave test_needsSave_dirty_project_is_true
+tests/unit/renderer/project/needs-save.test.ts :: needsSave test_needsSave_edited_new_project_is_true
+tests/unit/renderer/project/needs-save.test.ts :: needsSave test_needsSave_no_project_is_false
+tests/unit/renderer/project/needs-save.test.ts :: needsSave test_needsSave_pristine_new_project_is_false_so_open_and_new_do_not_nag
+tests/unit/renderer/project/needs-save.test.ts :: needsSave test_needsSave_saved_clean_project_is_false
+tests/unit/renderer/project/project-actions-recover.test.ts :: recoverProject dirty state test_projectActions_recover_opens_dirty_with_nothing_to_undo
+tests/unit/renderer/project/project-actions-recover.test.ts :: recoverProject dirty state test_projectActions_recover_then_save_reads_clean_and_stays_clean_until_an_edit
+tests/unit/renderer/project/project-actions-recover.test.ts :: recoverProject dirty state test_projectActions_recover_then_undo_still_reads_dirty_R7
+tests/unit/renderer/project/project-actions-save-race.test.ts :: saveProject with edits during the write test_projectActions_edit_during_save_then_undo_once_equals_the_file_and_reads_clean_without_marker_entry
+tests/unit/renderer/project/project-actions-save-race.test.ts :: saveProject with edits during the write test_projectActions_edit_made_while_a_save_is_in_flight_stays_dirty_M1
+tests/unit/renderer/project/project-actions-save-race.test.ts :: saveProject with edits during the write test_projectActions_edit_while_the_save_as_dialog_is_open_stays_dirty
+tests/unit/renderer/project/project-actions-save-race.test.ts :: saveProject with edits during the write test_projectActions_two_edits_during_save_then_undo_once_still_reads_dirty
+tests/unit/renderer/project/project-actions.test.ts :: M3 discard happens only after the replacing action succeeded test_projectActions_discard_then_failed_open_keeps_the_autosave_M3
+tests/unit/renderer/project/project-actions.test.ts :: M3 discard happens only after the replacing action succeeded test_projectActions_discard_then_new_project_created_deletes_the_old_autosave_M3
+tests/unit/renderer/project/project-actions.test.ts :: M3 discard happens only after the replacing action succeeded test_projectActions_discard_then_new_project_dialog_cancelled_keeps_the_autosave_M3
+tests/unit/renderer/project/project-actions.test.ts :: M3 discard happens only after the replacing action succeeded test_projectActions_discard_then_recover_failure_keeps_the_autosave_M3
+tests/unit/renderer/project/project-actions.test.ts :: M3 discard happens only after the replacing action succeeded test_projectActions_discard_then_successful_open_deletes_the_old_autosave_M3
+tests/unit/renderer/project/project-actions.test.ts :: guardUnsaved test_projectActions_guardUnsaved_cancel_stops_and_touches_nothing
+tests/unit/renderer/project/project-actions.test.ts :: guardUnsaved test_projectActions_guardUnsaved_discard_proceeds_but_defers_the_autosave_delete_M3
+tests/unit/renderer/project/project-actions.test.ts :: guardUnsaved test_projectActions_guardUnsaved_no_project_or_clean_project_proceeds_without_asking
+tests/unit/renderer/project/project-actions.test.ts :: guardUnsaved test_projectActions_guardUnsaved_save_saves_then_proceeds
+tests/unit/renderer/project/project-actions.test.ts :: guardUnsaved test_projectActions_guardUnsaved_save_that_fails_does_not_proceed
+tests/unit/renderer/project/project-actions.test.ts :: saveProject test_projectActions_saveProject_denied_by_main_falls_back_to_save_as
+tests/unit/renderer/project/project-actions.test.ts :: saveProject test_projectActions_saveProject_other_failure_keeps_the_project_dirty_and_shows_an_error
+tests/unit/renderer/project/project-actions.test.ts :: saveProject test_projectActions_saveProject_without_a_path_goes_straight_to_save_as
+tests/unit/renderer/project/project-actions.test.ts :: saveProject test_projectActions_save_with_no_edit_during_the_call_marks_the_project_clean
+tests/unit/renderer/registries.test.ts :: inspectorRegistry test_inspectorRegistry_collect_duplicate_id_throws
+tests/unit/renderer/registries.test.ts :: inspectorRegistry test_inspectorRegistry_collect_sorts_by_order_and_sectionsFor_filters_by_selection
+tests/unit/renderer/registries.test.ts :: toolbarRegistry test_toolbarRegistry_collect_duplicate_id_throws
+tests/unit/renderer/registries.test.ts :: toolbarRegistry test_toolbarRegistry_collect_sorts_by_order_then_id_across_modules
+tests/unit/renderer/relink-commands.test.ts :: relativePathFrom test_relativePathFrom_/a/b/c/p.beto.json_to_/a/x/a.mp4_is_../../x/a.mp4
+tests/unit/renderer/relink-commands.test.ts :: relativePathFrom test_relativePathFrom_/p.beto.json_to_/a.mp4_is_a.mp4
+tests/unit/renderer/relink-commands.test.ts :: relativePathFrom test_relativePathFrom_/projects/p.beto.json_to_/media/a.mp4_is_../media/a.mp4
+tests/unit/renderer/relink-commands.test.ts :: relativePathFrom test_relativePathFrom_/projects/p.beto.json_to_/projects/media/a.mp4_is_media/a.mp4
+tests/unit/renderer/relink-commands.test.ts :: relativePathFrom test_relativePathFrom_unsaved_project_is_null
+tests/unit/renderer/relink-commands.test.ts :: relinkAssetCommand test_relinkAssetCommand_takes_the_new_fingerprint_and_probe
+tests/unit/renderer/relink-commands.test.ts :: relinkAssetCommand test_relinkAssetCommand_unknown_asset_is_rejected_and_project_unchanged
+tests/unit/renderer/relink-commands.test.ts :: relinkAssetCommand test_relinkAssetCommand_updates_paths_keeps_asset_id_and_undo_restores
+tests/unit/renderer/relink-commands.test.ts :: relinkAssetCommand test_relinkAssetsCommand_many_assets_is_one_undo_step
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore job:done listener test_derivedStore_job_done_refreshes_a_known_asset_but_not_exports_or_unknown_assets
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore job:done listener test_derivedStore_job_done_with_a_failing_refresh_leaves_no_unhandled_rejection
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore job:done listener test_derivedStore_known_assets_are_bounded_oldest_unused_is_forgotten
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore job:done listener test_derivedStore_known_assets_job_done_counts_as_use_so_a_busy_asset_survives_eviction
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore ordering test_derivedStore_refresh_answer_arriving_late_from_an_older_request_is_dropped_L6
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_one_failing_asset_does_not_block_the_others
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_CACHE_MISS_means_no_derived_file_and_clears_a_previous_value
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_error_without_previous_value_is_an_error_state_not_empty
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_other_error_surfaces_an_error_state_and_keeps_the_previous_urls
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_rejected_invoke_becomes_an_error_state_without_rejecting
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_relative_path_from_main_becomes_an_error_state_without_rejecting
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_success_after_error_clears_the_error
+tests/unit/renderer/state/derived-store.test.ts :: derivedStore refreshDerived test_derivedStore_refresh_success_stores_media_urls_and_numbers
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markDirty_on_a_closed_store_changes_nothing
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markDirty_reads_dirty_without_a_history_entry
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markDirty_stays_dirty_through_edit_undo_redo
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markDirty_then_markSaved_reads_clean
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_adds_no_history_entry
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_after_edit_during_save_stays_dirty
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_after_edit_during_save_undo_to_saved_position_reads_clean_and_past_it_dirty
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_cursor_from_a_closed_project_is_ignored
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_cursor_from_a_replaced_project_is_ignored
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_cursor_taken_after_trimming_still_tracks_the_saved_position
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_cursor_that_fell_off_history_limit_stays_dirty_through_undo
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_two_edits_during_save_undo_once_is_still_dirty
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_with_current_cursor_marks_clean_and_sets_path
+tests/unit/renderer/state/project-store-cursor.test.ts :: projectStore save cursor test_projectStore_markSaved_without_cursor_still_marks_current_position_saved
+tests/unit/renderer/state/project-store.test.ts :: playbackStore test_playbackStore_play_pause_toggle_and_notify
+tests/unit/renderer/state/project-store.test.ts :: playbackStore test_playbackStore_seek_rounds_and_clamps_to_non_negative_integer_us
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_apply_throwing_command_returns_INTERNAL_state_unchanged
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_apply_valid_command_marks_dirty_and_enables_undo
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_apply_violation_returns_VALIDATION_ERROR_state_unchanged
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_apply_without_project_returns_VALIDATION_ERROR
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_dirty_follows_saved_position_through_undo_redo
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_history_capped_at_200
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_load_resets_history_and_close_clears_project
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_new_command_after_undo_clears_redo
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_selection_dropped_when_entity_removed_by_undo
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_subscribe_notifies_on_change_until_unsubscribed
+tests/unit/renderer/state/project-store.test.ts :: projectStore test_projectStore_undo_redo_150_steps_restores_states
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_fits_on_track_rejects_overlap_accepts_touching_and_ignores_self
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_lane_at_y_picks_same_kind_lane_under_pointer_else_origin
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_lane_at_y_skips_locked_lanes_and_stays_on_origin
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_trim_bounds_clip_end_limited_by_next_clip_and_asset_length
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_trim_bounds_clip_start_limited_by_previous_clip_and_source_start
+tests/unit/renderer/timeline/drag-math.test.ts :: drag math test_dragMath_trim_bounds_overlay_and_cue_not_limited_by_neighbours
+tests/unit/renderer/timeline/drag-session.test.ts :: drag guard test_dragGuard_release_of_a_replaced_drag_does_not_free_the_new_one
+tests/unit/renderer/timeline/drag-session.test.ts :: drag guard test_dragGuard_same_pointer_pressing_again_cancels_the_stale_drag_and_starts_the_new_one
+tests/unit/renderer/timeline/drag-session.test.ts :: drag guard test_dragGuard_second_pointer_cannot_start_while_a_drag_is_active
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_escape_restores_and_commits_nothing
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_escape_then_pointerup_commits_nothing
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_other_key_does_nothing
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_other_pointer_cannot_end_or_cancel_the_drag
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_pointercancel_restores_and_commits_nothing
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_pointerup_commits_once_after_restore
+tests/unit/renderer/timeline/drag-session.test.ts :: drag session test_dragSession_pointerup_without_a_moved_target_restores_and_commits_nothing
+tests/unit/renderer/timeline/drag-session.test.ts :: item style snapshot test_dragSession_restore_item_style_puts_back_left_width_transform_and_clears_invalid
+tests/unit/renderer/timeline/snap-then-command-flush.test.ts :: snap then command test_snapMove_end_stuck_start_survives_moveItem_33334us_clip_before_frame7_neighbour
+tests/unit/renderer/timeline/snap-then-command-flush.test.ts :: snap then command test_snapMove_then_moveItem_flush_for_300_seeded_frame_length_pairs_never_overlaps_or_gaps
+tests/unit/renderer/timeline/snap.test.ts :: snapMoveStartUs test_snapMove_clip_end_near_neighbor_start_snaps_end_to_it
+tests/unit/renderer/timeline/snap.test.ts :: snapMoveStartUs test_snapMove_closer_of_start_and_end_wins
+tests/unit/renderer/timeline/snap.test.ts :: snapMoveStartUs test_snapMove_disabled_returns_frame_aligned_start
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_30fps_drop_anywhere_start_is_round_n_1e6_over_fps
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_60fps_grid_is_round_n_1e6_over_60
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_9px_from_edge_uses_frame_grid
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_disabled_still_frame_aligned
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_playhead_within_threshold_sticks_to_playhead_frame
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_two_edges_in_range_picks_nearest
+tests/unit/renderer/timeline/snap.test.ts :: snapPositionUs test_snap_within_8px_of_clip_edge_sticks_to_edge
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_add_track_and_set_flag_go_through_store
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_commit_move_overlap_sets_localized_reject_notice_and_keeps_state
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_commit_move_success_returns_true_and_clears_notice
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_commit_trim_updates_clip
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_delete_selected_uses_ripple_flag
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_delete_selected_without_ripple_keeps_gap
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_delete_text_overlay_and_cue_selection
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_drop_audio_asset_on_video_track_sets_wrongTrack_notice
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_drop_unknown_asset_or_locked_track_is_refused
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_drop_video_asset_on_video_track_places_snapped_clip
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_drop_without_snap_is_frame_aligned
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_split_on_locked_track_blocked
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_split_playhead_outside_selected_clip_sets_notice_no_edit
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_split_selected_at_playhead_cuts_clip_at_frame
+tests/unit/renderer/timeline/timeline-actions.test.ts :: timeline actions test_actions_split_without_selection_sets_notice
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_B_with_ripple_C_starts_at_A_end
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_clip_referenced_by_transition_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_overlay_and_cue_with_ripple_shifts_later_ones_on_same_track
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_ripple_keeps_gap_before_deleted_and_other_tracks_untouched
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_two_adjacent_with_ripple_shifts_later_by_both
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: delete test_delete_without_ripple_leaves_gap
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: tracks test_addTrack_subtitle_has_default_style
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: tracks test_addTrack_video_gets_next_order_and_name
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: tracks test_setTrackFlags_changes_only_given_flags
+tests/unit/renderer/timeline/timeline-commands-delete-tracks.test.ts :: tracks test_setTrackFlags_same_values_adds_no_history_entry
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_audio_asset_clip_to_video_track_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_negative_start_clamped_to_zero
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_onto_occupied_range_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_start_equal_to_neighbour_edge_kept_exact_not_regridded
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_textOverlay_and_cue_supported
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_to_free_space_snaps_start_and_keeps_duration
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_to_other_video_track_changes_track
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: move test_moveItem_unknown_id_returns_INTERNAL_state_unchanged
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: place test_placeClip_asset_not_whole_frames_drops_tail_partial_frame_so_end_stays_on_grid
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: place test_placeClip_negative_start_clamped_to_zero
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: place test_placeClip_onto_occupied_range_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-place-move.test.ts :: place test_placeClip_sets_source_range_full_asset_and_snapped_start
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: split test_split_at_clip_edge_rejected_no_zero_length
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: split test_split_at_playhead_creates_two_clips_out1_equals_in2
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: split test_split_moves_fade_out_and_outgoing_transition_to_second_half
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: split test_split_outside_clip_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: trim test_trim_beyond_source_duration_clamped
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: trim test_trim_end_into_neighbour_rejected_VALIDATION_ERROR
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: trim test_trim_overlay_and_cue_edges_supported_min_one_frame
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: trim test_trim_past_opposite_edge_keeps_one_frame_never_zero_length
+tests/unit/renderer/timeline/timeline-commands-trim-split.test.ts :: trim test_trim_start_15_frames_end_10_frames_updates_source_in_out
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M1 split keeps at least one frame on both halves test_actions_split_near_off_grid_end_refused_with_notice_and_no_history
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M1 split keeps at least one frame on both halves test_split_command_exactly_one_frame_each_side_accepted
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M1 split keeps at least one frame on both halves test_split_command_leaving_one_microsecond_half_refused_state_unchanged
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M2 a locked track refuses a moved item test_actions_commit_move_onto_locked_track_refused_notice_locked_state_unchanged
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M2 a locked track refuses a moved item test_actions_commit_move_within_locked_source_track_refused
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M3 split fade-out test_split_second_half_shorter_than_fade_out_clamps_fade_out_and_passes_constraints
+tests/unit/renderer/timeline/timeline-fix-round1.test.ts :: M4 bin drop uses the placed clip length test_actions_drop_asset_not_whole_frames_lands_flush_with_neighbour_start
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-1 a bin drop that sticks by its end keeps the exact start test_actions_drop_asset_133334us_next_to_frame53_neighbour_lands_flush_exact
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-2 locks on the source track and on trim test_actions_commit_move_from_locked_source_to_unlocked_destination_refused
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-2 locks on the source track and on trim test_actions_commit_trim_on_locked_track_refused_state_unchanged
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-2 locks on the source track and on trim test_actions_commit_trim_on_unlocked_track_still_works
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-3 split refusal is pinned and tolerates 1 us under one frame test_split_half_one_microsecond_under_a_frame_accepted_by_command_and_action
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-3 split refusal is pinned and tolerates 1 us under one frame test_split_half_two_microseconds_under_a_frame_still_refused
+tests/unit/renderer/timeline/timeline-fix-round2.test.ts :: R1-3 split refusal is pinned and tolerates 1 us under one frame test_split_sliver_refusal_is_INTERNAL_with_fixed_reason_and_state_unchanged
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_clamp_zoom_stays_in_range_and_rejects_nan
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_content_width_covers_duration_plus_room_and_at_least_viewport
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_px_to_us_never_negative_zero_or_fractional
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_quantize_window_rounds_outwards_and_floors_at_zero
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_ruler_label_m_ss_with_tenths_only_below_one_second_steps
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_ruler_step_gives_at_least_70px_between_labels_at_every_zoom
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_us_to_px_roundtrip_at_zoom_levels
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_visible_items_includes_item_straddling_left_edge
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_visible_items_only_in_viewport
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_visible_items_touching_range_boundary_excluded
+tests/unit/renderer/timeline/timeline-geometry.test.ts :: timeline geometry test_geometry_visible_range_overscan_widens_both_sides_and_floors_at_zero
+tests/unit/renderer/timeline/timeline-items.test.ts :: timeline items test_items_align_grid_unless_exact_edge_of_another_item
+tests/unit/renderer/timeline/timeline-items.test.ts :: timeline items test_items_by_track_sorted_by_start
+tests/unit/renderer/timeline/timeline-items.test.ts :: timeline items test_items_collect_edges_excludes_dragged_item_and_includes_zero
+tests/unit/renderer/timeline/timeline-items.test.ts :: timeline items test_items_list_covers_clips_overlays_and_cues_with_end_times
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_cmd_s_and_other_modified_keys_are_not_split
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_cmd_z_is_undo_and_cmd_shift_z_is_redo
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_ignored_when_focus_is_in_text_input
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_is_editable_target_checkbox_radio_and_button_inputs_do_not_block_shortcuts
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_is_editable_target_detects_inputs_textareas_selects_and_contenteditable
+tests/unit/renderer/timeline/timeline-keymap.test.ts :: timeline keymap test_keymap_s_splits_delete_and_backspace_delete
+tests/unit/renderer/timeline/timeline-locales.test.ts :: timeline notices and labels test_notice_every_constraint_code_has_vi_and_en_message
+tests/unit/renderer/timeline/timeline-locales.test.ts :: timeline notices and labels test_notice_unknown_or_missing_code_falls_back_to_generic_key
+tests/unit/renderer/timeline/timeline-locales.test.ts :: timeline notices and labels test_trackHeader_glyphs_are_localised_short_labels_in_both_languages
+tests/unit/renderer/timeline/timeline-view-model.test.ts :: timeline view model test_viewModel_items_have_labels_and_sorted_by_start
+tests/unit/renderer/timeline/timeline-view-model.test.ts :: timeline view model test_viewModel_track_height_per_kind_is_positive
+tests/unit/renderer/timeline/timeline-view-model.test.ts :: timeline view model test_viewModel_tracks_grouped_video_audio_text_subtitle_each_by_order
+tests/unit/renderer/timeline/undo-redo.test.ts :: timeline undo/redo test_timeline_50_edits_undo50_equals_initial_redo50_equals_final
+tests/unit/renderer/timeline/undo-redo.test.ts :: timeline undo/redo test_timeline_ripple_delete_undo_restores_positions
+tests/unit/renderer/timeline/undo-redo.test.ts :: timeline undo/redo test_timeline_split_undo_removes_second_clip_and_restores_source_out
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_changelog_has_a_row_for_the_current_version
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_channel_names_match_api_contract_doc
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_dialog_registerDropped_is_documented
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_dialog_responses_declare_skipped_in_doc_and_in_types
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_error_codes_match_api_contract_doc
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_project_dialogs_document_the_beto_json_extension
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_retryable_codes_match_api_contract_doc
+tests/unit/shared/ipc-contract.test.ts :: ipcContract test_ipcContract_version_is_2_and_doc_states_the_same_version
+tests/unit/shared/media-url.test.ts :: mediaUrl test_dndMime_asset_drag_mime_is_contract_value
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_dot_dot_segment_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_empty_segment_double_slash_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_encoded_slash_or_backslash_in_segment_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_other_host_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_other_scheme_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_fromMediaUrl_root_only_throws
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_roundtrip_/Users/an/Movies/clip.mp4_returns_same_path
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_roundtrip_/Users/an/My Videos/chuyến đi #1 (50%).mp4_returns_same_path
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_roundtrip_/tmp/a?b=c&d.mov_returns_same_path
+tests/unit/shared/media-url.test.ts :: mediaUrl test_mediaUrl_toMediaUrl_relative_path_throws
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_clip_on_text_track_returns_REF_MISSING
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_clip_with_missing_asset_returns_REF_MISSING
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_crossfade_overlap_different_from_duration_returns_CLIP_OVERLAP
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_crossfade_overlap_equal_duration_allowed
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_fade_to_black_longer_than_clip_returns_TRANSITION_TOO_LONG
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_fades_longer_than_clip_returns_FADE_TOO_LONG
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_long_clip_overlapping_non_adjacent_clip_returns_CLIP_OVERLAP
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_overlap_same_track_returns_CLIP_OVERLAP
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_source_out_beyond_asset_returns_SOURCE_RANGE_INVALID
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_timeline_exactly_60min_allowed
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_timeline_over_60min_returns_TIMELINE_TOO_LONG
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_transition_longer_than_half_clip_returns_TRANSITION_TOO_LONG
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_transition_referencing_missing_clip_returns_REF_MISSING
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_valid_back_to_back_clips_returns_no_violations
+tests/unit/shared/project-constraints.test.ts :: projectConstraints test_constraints_zero_length_clip_text_and_cue_return_ZERO_LENGTH
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_chain_ends_at_the_current_version_with_schemaVersion_set
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_injected_chain_v0_to_v1_applies_in_order
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_input_is_not_mutated
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_missing_step_in_the_chain_returns_PROJECT_MIGRATION_FAILED
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_newer_version_returns_PROJECT_SCHEMA_UNSUPPORTED
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_"x"_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_[]_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_null_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_{"schemaVersion":"1"}_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_{"schemaVersion":-1}_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_{"schemaVersion":1.5}_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_not_a_project_document_{}_returns_PROJECT_SCHEMA_INVALID
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_step_returning_a_non_object_returns_PROJECT_MIGRATION_FAILED
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_step_throws_returns_PROJECT_MIGRATION_FAILED
+tests/unit/shared/project-migrations.test.ts :: migrations test_migrations_v1_fixture_validates_unchanged
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_aspect_dimension_mismatch_rejected
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_empty_builder_project_passes
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_float_time_field_rejected
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_missing_schemaVersion_rejected
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_newer_schemaVersion_rejected
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_non_object_rejected_with_errors
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_unknown_field_rejected
+tests/unit/shared/project-schema.test.ts :: projectSchema test_projectSchema_valid_builder_project_passes
+tests/unit/shared/time.test.ts :: time test_time_frameToUs_30fps_frame1_returns_33333
+tests/unit/shared/time.test.ts :: time test_time_frameToUs_60fps_frame1_returns_16667
+tests/unit/shared/time.test.ts :: time test_time_msToUs_converts_and_rounds_to_integer
+tests/unit/shared/time.test.ts :: time test_time_negative_zero_is_normalised_to_positive_zero
+tests/unit/shared/time.test.ts :: time test_time_non_finite_input_throws_instead_of_producing_garbage
+tests/unit/shared/time.test.ts :: time test_time_snapToFrameUs_between_frames_returns_nearest_frame_boundary
+tests/unit/shared/time.test.ts :: time test_time_usToFfmpegTime_formats_6_decimals
+tests/unit/shared/time.test.ts :: time test_time_usToFfmpegTime_negative_keeps_sign
+tests/unit/shared/time.test.ts :: time test_time_usToFrame_roundtrip_0_to_108000_frames_exact
+tests/unit/shared/time.test.ts :: time test_time_usToFrame_roundtrip_0_to_216000_frames_60fps_exact
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_audio_includes_audio_tracks_and_video_clips_with_sound_unless_muted
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_crossfade_returns_both_clips_in_time_order
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_hidden_video_track_is_skipped
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_interval_is_start_inclusive_end_exclusive
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_returns_text_overlays_and_subtitle_cue
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_activeItemsAt_returns_video_bottom_to_top
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_build_200_clips_does_linearithmic_work_not_quadratic
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_clipDurationUs_is_source_out_minus_in
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_duration_audio_only_project_uses_audio_end
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_duration_counts_text_and_cues_beyond_last_video
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_duration_empty_project_is_zero
+tests/unit/shared/timeline-index.test.ts :: timelineIndex test_timelineIndex_duration_ignores_longer_music

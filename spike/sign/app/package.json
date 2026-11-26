@@ -1,0 +1,8 @@
+{
+  "name": "beto-spike-sign-app",
+  "productName": "BETO",
+  "version": "0.0.1",
+  "description": "E5 stub: opens nothing, proves the bundled ffmpeg can be spawned from Resources",
+  "author": "BETO spike",
+  "main": "main.js"
+}

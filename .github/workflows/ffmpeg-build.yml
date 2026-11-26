@@ -1,0 +1,74 @@
+# Builds the LGPL FFmpeg 9.0.2, enforces the licence gate (AC-034) and runs the script tests on macos-15.
+# Fixture generation is a separate job that is switched off (see `fixtures`). Not executed yet: nothing is pushed.
+name: ffmpeg-build
+
+on:
+  push:
+    paths:
+      - 'scripts/ffmpeg/**'
+      - 'scripts/fixtures/**'
+      - '.github/workflows/ffmpeg-build.yml'
+  pull_request:
+    paths:
+      - 'scripts/ffmpeg/**'
+      - 'scripts/fixtures/**'
+      - '.github/workflows/ffmpeg-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15 # arm64
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Restore FFmpeg build cache
+        id: ffmpeg-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: vendor/ffmpeg
+          key: ffmpeg-n9.0.2-${{ hashFiles('scripts/ffmpeg/**') }}
+
+      - name: Build FFmpeg 9.0.2 (LGPL, shared)
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ffmpeg/build-ffmpeg-lgpl.sh
+
+      - name: Licence gate (fails on --enable-gpl, nonfree, libx264, libx265, libfdk, wrong version, missing encoders, any demuxer/protocol/filter outside the allow-list or missing from it)
+        run: node scripts/ffmpeg/check-ffmpeg-buildconf.mjs vendor/ffmpeg/bin/ffmpeg
+
+      - name: Mach-O check (minos 13.0, dependencies only in /usr/lib, /System, @rpath, executable rpath)
+        run: node scripts/ffmpeg/check-macho-bundle.mjs vendor/ffmpeg
+
+      - name: Unit tests
+        run: node --test 'scripts/**/*.test.mjs'
+
+  fixtures:
+    # waiting for P00 step 18: VideoToolbox on virtual macos-15 unverified; owner has not allowed pushing spike/adr-001
+    # Enable (remove `if: false`) once VideoToolbox is confirmed on the runner, or move runs-on to the self-hosted M1.
+    if: false
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Restore FFmpeg build cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: vendor/ffmpeg
+          key: ffmpeg-n9.0.2-${{ hashFiles('scripts/ffmpeg/**') }}
+          fail-on-cache-miss: true
+
+      - name: Generate deterministic fixtures
+        run: node scripts/fixtures/generate-fixtures.mjs

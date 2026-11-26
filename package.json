@@ -1,0 +1,61 @@
+{
+  "name": "beto",
+  "productName": "BETO",
+  "version": "0.1.0",
+  "description": "BETO - desktop video editor for short vlogs (macOS arm64)",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test:unit": "vitest run --project unit",
+    "test:scripts": "node --test 'scripts/**/*.test.mjs'",
+    "test:integration": "node scripts/build-tools/run-awake.mjs -- npm run test:integration:run --",
+    "test:integration:run": "vitest run --project integration",
+    "test:e2e": "node scripts/build-tools/run-awake.mjs -- npm run test:e2e:run --",
+    "test:e2e:run": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=e2e",
+    "test:golden": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=golden",
+    "test:perf": "node scripts/build-tools/run-awake.mjs -- npm run test:perf:run --",
+    "test:perf:run": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=perf",
+    "ffmpeg:build": "bash scripts/ffmpeg/build-ffmpeg-lgpl.sh",
+    "ffmpeg:check-license": "node scripts/ffmpeg/check-ffmpeg-buildconf.mjs vendor/ffmpeg/bin/ffmpeg",
+    "fixtures:gen": "node scripts/fixtures/generate-fixtures.mjs",
+    "check:test-hooks": "node --no-warnings tests/support/assert-no-test-hooks.ts",
+    "gate:release": "node scripts/build-tools/with-out-lock.mjs -- npm run gate:release:unlocked",
+    "gate:release:unlocked": "node scripts/build-tools/clean-out.mjs && electron-vite build && npm run check:test-hooks",
+    "e2e:locked": "node scripts/build-tools/with-out-lock.mjs -- npm run test:e2e --",
+    "perf:locked": "node scripts/build-tools/with-out-lock.mjs -- npm run test:perf --",
+    "dist": "electron-vite build && npm run check:test-hooks && electron-builder --mac dmg zip --arm64 --publish never",
+    "verify:dist": "bash scripts/release/verify-dist-signing.sh"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "electron": "45.3.0",
+    "immer": "11.2.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.0",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron-vite": "6.0.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

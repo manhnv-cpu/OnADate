@@ -1,0 +1,94 @@
+name: ci-verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, typecheck and unit tests need no Electron binary and no FFmpeg: Linux is enough.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      # A production build must not contain the e2e test hooks (AC-039 security check). Node script, so no rg/grep needed.
+      - run: npm run build
+      - run: npm run check:test-hooks
+
+  # scripts/**/*.test.mjs (FFmpeg build guards, fixture builders): pure Node tests, no ffmpeg binary and no Electron needed.
+  # Its own job so a failure here is not mistaken for a lint/typecheck/unit failure (and `verify` stays small).
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:scripts
+
+  # AC-039 and the other e2e specs need real Electron but NO FFmpeg, so this job is enabled now.
+  e2e:
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e
+
+  # FFmpeg integration on macOS arm64.
+  # DISABLED (`if: false`): waiting for P00 step 18 - VideoToolbox on macos-15 is unverified, and the owner has not allowed
+  # pushing spike/adr-001 to run that check. Enable by deleting the `if: false` line once a macOS arm64 runner is confirmed
+  # (macos-15, or a self-hosted [self-hosted, macOS, ARM64] runner).
+  integration:
+    if: false
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The LGPL FFmpeg build (P02) is cached by the hash of its build scripts; a miss skips the FFmpeg-dependent steps.
+      - name: Restore FFmpeg build
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: vendor/ffmpeg
+          key: ffmpeg-n9.0.2-${{ hashFiles('scripts/ffmpeg/**') }}
+      - name: Generate fixtures
+        if: steps.ffmpeg.outputs.cache-hit == 'true'
+        run: npm run fixtures:gen
+      - name: Integration tests (real FFmpeg)
+        if: steps.ffmpeg.outputs.cache-hit == 'true'
+        run: npm run test:integration

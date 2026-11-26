@@ -1,0 +1,14 @@
+{
+  "app.title": "BETO",
+  "toolbar.undo": "Undo",
+  "toolbar.redo": "Redo",
+  "panel.project": "Project",
+  "panel.mediaBin": "Media bin",
+  "panel.timeline": "Timeline",
+  "panel.preview": "Preview",
+  "panel.inspector": "Inspector",
+  "panel.export": "Export",
+  "panel.relink": "Relink media",
+  "panel.about": "About",
+  "inspector.empty": "Select an item on the timeline to edit it."
+}

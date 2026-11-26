@@ -1,0 +1,21 @@
+{
+  "relink.title": "Liên kết lại media",
+  "relink.body": "Không tìm thấy {count} tệp media của dự án. Chọn thư mục chứa chúng, hoặc chọn từng tệp.",
+  "relink.searchFolder": "Tìm trong thư mục",
+  "relink.searching": "Đang tìm trong thư mục…",
+  "relink.pickFile": "Chọn file",
+  "relink.later": "Để sau",
+  "relink.reopen": "Còn {count} media thiếu. Liên kết lại",
+  "relink.notFoundInFolder": "Chưa tìm thấy trong thư mục",
+  "relink.mismatch.warning": "Tệp này không khớp với media gốc (nội dung hoặc thời lượng khác). Clip đang dùng media này có thể bị lệch.",
+  "relink.mismatch.accept": "Vẫn dùng file này",
+  "relink.mismatch.cancel": "Huỷ",
+  "relink.result": "Đã liên kết {found} media, còn {unresolved} chưa tìm thấy.",
+  "relink.error.generic": "Không thể liên kết lại media.",
+  "relink.error.MEDIA_NOT_FOUND": "Không tìm thấy hoặc không đọc được tệp đã chọn.",
+  "relink.error.MEDIA_PROBE_FAILED": "Không đọc được tệp này như một tệp media.",
+  "relink.error.MEDIA_UNSUPPORTED": "Định dạng tệp này chưa được hỗ trợ.",
+  "relink.error.IO_PERMISSION_DENIED": "Không có quyền đọc thư mục đã chọn.",
+  "relink.error.JOB_RUNNING": "Đang có một lượt tìm khác, hãy thử lại sau.",
+  "relink.error.VALIDATION_ERROR": "Tệp này không dùng được cho các clip hiện có (ngắn hơn đoạn clip đang dùng)."
+}

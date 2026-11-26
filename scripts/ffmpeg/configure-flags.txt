@@ -1,0 +1,100 @@
+# Single source of truth for the FFmpeg 9.0.2 configure line (ADR-002, NFR-009).
+# One flag per line, '#' = comment, no spaces inside a flag. build-ffmpeg-lgpl.sh prepends --prefix=<--out> and writes the
+# result to <out>/ffmpeg-configure.txt. check-ffmpeg-buildconf.mjs treats this file as an ALLOW-LIST: the built
+# `-buildconf` must equal it (plus --prefix), and the demuxers/protocols enabled below are the only ones allowed to exist.
+# NEVER add --enable-gpl / --enable-nonfree / --enable-version3 / --enable-libx264 / --enable-libx265 / --enable-libfdk-aac
+# (LGPL 2.1 only, owner decision) and never --enable-static.
+#
+# Base line = spike P00 (W1): LGPL, dynamic, VideoToolbox + AudioToolbox.
+--enable-shared
+--disable-static
+--enable-videotoolbox
+--enable-audiotoolbox
+--disable-ffplay
+--disable-doc
+--disable-network
+# Reproducible: nothing is picked up from the build machine (Homebrew, pkg-config). Only what BETO needs:
+# zlib = PNG text overlays (decoder) and compressed MOV headers.
+--disable-autodetect
+--enable-zlib
+# Attack surface (security audit S-05): a crafted "video" must not read other files or open the network.
+# Demuxers = the formats BETO opens (src/main/dialog: mp4 mov m4v mp3 m4a aac wav) + image2 for PNG text overlays read as files (ADR-005)
+# + concat (segment export, P08) + rawvideo (fixture generator pipe). No matroska/hls/dash/rtsp.
+--disable-demuxers
+--enable-demuxer=mov,mp3,aac,wav,image2,concat,rawvideo
+# Protocols = local files and pipes only. The concat DEMUXER is used, never the concat protocol.
+--disable-protocols
+--enable-protocol=file,pipe
+# Input devices: only lavfi (fixture generator sources). No avfoundation camera/screen capture.
+--disable-indevs
+--enable-indev=lavfi
+--disable-outdevs
+# Filters = ALLOW-LIST (security finding N1): every filter is off except the ones below, and the gate compares `ffmpeg -filters`
+# to this list (+ buffer/abuffer/buffersink/abuffersink, always built in). A string that reaches a filter option must not read or
+# write files: movie/amovie, lut3d/haldclut, sendcmd/asendcmd, sofalizer, curves, arnndn, fieldhint read them; metadata/ametadata,
+# psnr, vmafmotion write them. They stay named in --disable-filter below as a second guard. `eq` is GPL-only (OQ-016):
+# colour grading = lutyuv + hue. The app builds graphs from typed numbers/enums only (text is rasterised to PNG).
+--disable-filters
+# Video chain per clip (P08 export, P04 proxy): setpts/fps/scale/pad/format/setsar, trim also auto-inserted for -ss/-t.
+--enable-filter=setpts
+--enable-filter=fps
+--enable-filter=scale
+--enable-filter=pad
+--enable-filter=format
+--enable-filter=setsar
+--enable-filter=trim
+# Join + gap source + overlays (P08, P10): concat filter, color=black / transparent gaps, overlay of PNG text.
+--enable-filter=concat
+--enable-filter=color
+--enable-filter=overlay
+# ffmpeg CLI inserts null/anull when a stream has no -vf/-af (fftools/ffmpeg_mux_init.c).
+--enable-filter=null
+--enable-filter=anull
+# Transitions + colour (P12): xfade, fade from/to black, lutyuv + hue.
+--enable-filter=xfade
+--enable-filter=fade
+--enable-filter=lutyuv
+--enable-filter=hue
+# Autorotate of phone clips (fftools/ffmpeg_filter.c inserts transpose for 90/270, hflip/vflip for 180, rotate for odd angles) and
+# container cropping (crop). NOTE: FFmpeg's ./configure `ffmpeg_select` forces aformat anull atrim crop format hflip null rotate
+# transpose trim vflip on whenever the ffmpeg program is built, so they cannot be disabled and are listed here so the gate expects them.
+--enable-filter=transpose
+--enable-filter=hflip
+--enable-filter=vflip
+--enable-filter=rotate
+--enable-filter=crop
+# Thumbnail sprite (P04): fps=1,scale,tile.
+--enable-filter=tile
+# Audio chain (P08 / P11): asetpts, atrim, aresample (also auto-inserted for -ar/-ac), aformat (auto-inserted), gain, fades, delay, mix, pad.
+--enable-filter=asetpts
+--enable-filter=atrim
+--enable-filter=aresample
+--enable-filter=aformat
+--enable-filter=volume
+--enable-filter=afade
+--enable-filter=adelay
+--enable-filter=amix
+--enable-filter=apad
+# Measurements read from the log: av-sync beeps (P08), mean level (P11, fixtures). Print to the log only, write no file.
+--enable-filter=silencedetect
+--enable-filter=volumedetect
+# Test-only filters (security audit C-1): marked so P08 can assert no app graph uses them; they still ship in this binary.
+# Golden tests (P09/P10/P12): SSIM of preview PNG vs export PNG. Its stats_file option writes a file: app code never sets it.
+# @test-only-begin
+--enable-filter=ssim
+# Fixture generator only (scripts/fixtures): synthetic audio/video sources and channel mapping.
+--enable-filter=aevalsrc
+--enable-filter=sine
+--enable-filter=testsrc2
+--enable-filter=pan
+# @test-only-end
+# VFR timestamps in the fixture generator (settb + setpts); also the P12 fallback for xfade, so NOT test-only.
+--enable-filter=settb
+# Extra guard: stays disabled even if a later edit lists it above.
+--disable-filter=movie,amovie,lut3d,haldclut,sendcmd,asendcmd,sofalizer,curves,arnndn,fieldhint,psnr,vmafmotion,metadata,ametadata
+# Relocatable layout Resources/bin/ffmpeg + Resources/lib/*.dylib (ADR-002 amendment, LGPL dynamic-link checklist):
+--install-name-dir=@rpath
+--extra-ldflags=-Wl,-rpath,@executable_path/../lib
+# macOS 13+ (ADR-001): also exported as MACOSX_DEPLOYMENT_TARGET=13.0 by the build script.
+--extra-cflags=-mmacosx-version-min=13.0
+--extra-ldflags=-mmacosx-version-min=13.0
