@@ -23,10 +23,11 @@ export interface ExportHarness extends MediaHarness {
   asset(fixtureName: string, probe?: Partial<MediaAsset['probe']>): MediaAsset;
   /** A write-granted path under the harness dir (what dialog:saveExport would have returned). */
   outPath(name: string): string;
-  start(project: ProjectV1, o?: { out?: string; presetId?: ExportPresetId; quality?: ExportQuality; overwrite?: boolean; outputPath?: string }): Promise<Result<{ jobId: JobId }>>;
+  /** `rasters` = the text pictures of the request (ExportRequest.rasters); `burnSubtitles` defaults to true. */
+  start(project: ProjectV1, o?: { out?: string; presetId?: ExportPresetId; quality?: ExportQuality; overwrite?: boolean; outputPath?: string; rasters?: ExportRequest['rasters']; burnSubtitles?: boolean }): Promise<Result<{ jobId: JobId }>>;
   wait(jobId: JobId, timeoutMs?: number): Promise<JobOutcome>;
-  /** start() + wait(); throws when the export did not start. */
-  run(project: ProjectV1, o?: Parameters<ExportHarness['start']>[1]): Promise<{ jobId: JobId; outcome: JobOutcome; output: string }>;
+  /** start() + wait(); throws when the export did not start. `waitTimeoutMs` is wait()'s deadline (default 600 s). */
+  run(project: ProjectV1, o?: Parameters<ExportHarness['start']>[1], waitTimeoutMs?: number): Promise<{ jobId: JobId; outcome: JobOutcome; output: string }>;
 }
 
 export function setupExportHarness(o: { segmentRule?: SegmentRule } = {}): ExportHarness {
@@ -45,10 +46,10 @@ export function setupExportHarness(o: { segmentRule?: SegmentRule } = {}): Expor
       project,
       presetId: opts.presetId ?? '1080p',
       quality: opts.quality ?? 1,
-      burnSubtitles: true,
+      burnSubtitles: opts.burnSubtitles ?? true,
       outputPath: opts.outputPath ?? outPath(opts.out ?? 'export.mp4'),
       overwrite: opts.overwrite ?? false,
-      rasters: [],
+      rasters: opts.rasters ?? [],
     } satisfies ExportRequest);
   const wait: ExportHarness['wait'] = async (jobId, timeoutMs = 600_000) => {
     const deadline = Date.now() + timeoutMs;
@@ -74,11 +75,11 @@ export function setupExportHarness(o: { segmentRule?: SegmentRule } = {}): Expor
     outPath,
     start,
     wait,
-    async run(project, opts) {
+    async run(project, opts, waitTimeoutMs) {
       const output = opts?.outputPath ?? outPath(opts?.out ?? 'export.mp4');
       const started = await start(project, { ...opts, outputPath: output });
       if (!started.ok) throw new Error(`export did not start: ${started.error.code} ${JSON.stringify(started.error.details ?? {})}`);
-      return { jobId: started.data.jobId, outcome: await wait(started.data.jobId), output };
+      return { jobId: started.data.jobId, outcome: await wait(started.data.jobId, waitTimeoutMs), output };
     },
     cleanup: () => {
       clearGrants();

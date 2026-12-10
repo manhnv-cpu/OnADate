@@ -14,6 +14,8 @@ let h: ExportHarness;
 beforeAll(() => void (h = setupExportHarness()));
 afterAll(() => h.cleanup());
 const S = 1_000_000;
+// The 60 min export takes ~11 min on the reference machine, past the harness default wait of 600 s; the test timeout (3_600_000) stays the outer bound.
+const LONG_EXPORT_WAIT_MS = 3_500_000;
 
 function oneClip(assetPath: string, seconds: number) {
   const asset = makeAsset({ originalPath: allowRead(assetPath) });
@@ -42,11 +44,15 @@ describe('export A/V sync', () => {
     const source = join(process.env.BETO_LONG_FIXTURE_DIR ?? resolve(__dirname, '../../fixtures/media/generated'), 'beepflash-1080p30-60min.mp4');
     if (!existsSync(source)) throw new Error('beepflash-1080p30-60min.mp4 is missing: run `npm run fixtures:gen -- --long`');
     // Act
-    const { outcome, output } = await h.run(oneClip(source, 3600), { out: 'beepflash60.mp4' });
+    const t0 = Date.now();
+    const { outcome, output } = await h.run(oneClip(source, 3600), { out: 'beepflash60.mp4' }, LONG_EXPORT_WAIT_MS);
+    const exportWallS = (Date.now() - t0) / 1000;
+    const m = outcome.done ? await measureAvOffsetFrames(output, 30) : undefined;
+    // Evidence line (vitest prints test stdout): written before the assertions so it is there on failure too.
+    process.stdout.write(`[AC-036] export_wall_s=${exportWallS.toFixed(1)} events=${m?.events} maxAbsOffsetFrames=${m?.maxAbsOffsetFrames}\n`);
     // Assert
     expect(outcome).toMatchObject({ done: true });
-    const m = await measureAvOffsetFrames(output, 30);
-    expect(m.events).toBe(360);
-    expect(m.maxAbsOffsetFrames).toBeLessThanOrEqual(1);
+    expect(m?.events).toBe(360);
+    expect(m?.maxAbsOffsetFrames).toBeLessThanOrEqual(1);
   }, 3_600_000);
 });

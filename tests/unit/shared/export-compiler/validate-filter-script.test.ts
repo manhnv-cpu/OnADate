@@ -1,5 +1,6 @@
 // S-01 (audit T-014): every filter graph the compiler emits is checked against a closed schema before anything is spawned.
 import { describe, expect, it } from 'vitest';
+import { FILTER_OPTION_SCHEMA } from '@shared/export-compiler/filter-option-schema';
 import { validateFilterScript } from '@shared/export-compiler/validate-filter-script';
 
 const reason = (g: string): string | undefined => {
@@ -72,7 +73,7 @@ describe('validateFilterScript', () => {
       'color=c=black:s=1920x1080:r=30:d=1.5[g0]',
       '[g0][c1]concat=n=2:v=1:a=0[t0]',
       '[t0][t1]overlay=x=0:y=0:format=auto[o]',
-      '[0:a]asetpts=expr=PTS-STARTPTS,aresample=osr=48000,adelay=delays=1500:all=1[a0]',
+      '[0:a]asetpts=expr=PTS-STARTPTS,aresample=osr=48000,adelay=delays=72000S:all=1,asetpts=expr=N/SR/TB[a0]',
       '[a0][a1]amix=inputs=2:normalize=0:duration=longest,apad,atrim=end=12.5[aout]',
     ].join(';');
     // Act + Assert
@@ -95,5 +96,24 @@ describe('validateFilterScript', () => {
 
   it.each(['', ';', '[0:v][o]'])('test_validateFilterScript_empty_or_filterless_graph_%j_rejected', (graph) => {
     expect(validateFilterScript(graph).ok).toBe(false);
+  });
+
+  it('test_validateFilterScript_empty_or_kind_name_value_rejected_for_every_schema_option', () => {
+    // Arrange: every filter.option of the closed schema, with the values a fail-open `kind.includes(value)` would let through (L-01)
+    const values = ['', 'number', 'size', 'lutyuv-linear', 'adelay-samples'];
+    const graphs = Object.entries(FILTER_OPTION_SCHEMA).flatMap(([filter, options]) => Object.keys(options).flatMap((option) => values.map((v) => `[0:v]${filter}=${option}=${v}[o]`)));
+    // Act
+    const accepted = graphs.filter((g) => validateFilterScript(g).ok);
+    // Assert
+    expect(graphs.length).toBeGreaterThan(0);
+    expect(accepted).toEqual([]);
+  });
+
+  it('test_validateFilterScript_enum_option_equal_to_kind_name_rejected', () => {
+    // Arrange: a kind name is never itself an allowed literal of an enum option
+    const graph = '[0:v]format=pix_fmts=lutyuv-linear[o]';
+    // Act + Assert
+    expect(reason(graph)).toBe('value-not-allowed');
+    expect(reason('[0:v]pad=w=1:h=1:x=lutyuv-linear:y=(oh-ih)/2[o]')).toBe('value-not-allowed');
   });
 });

@@ -1,5 +1,5 @@
 // Decision logic of project-actions.ts with the IPC boundary (`api`) replaced; the project store and UI store are real.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fail, ok } from '../../../../src/shared/app-error';
 import type { ChannelName, Result } from '../../../../src/shared/ipc-contract';
 import { makeProject } from '../../../support/project-builder';
@@ -18,9 +18,10 @@ vi.mock('../../../../src/renderer/api', () => ({
 }));
 
 import { projectStore } from '../../../../src/renderer/state/project-store';
+import { dismissToast, getToasts } from '../../../../src/renderer/features/notifications/notify-store';
 import { projectUi } from '../../../../src/renderer/features/project/project-ui-store';
 import {
-  cancelNewProject, commitDiscard, createProject, guardUnsaved, openProjectPath, recoverProject, saveProject, startNewProject,
+  cancelNewProject, commitDiscard, createProject, guardUnsaved, openProjectFromDialog, openProjectPath, recoverProject, saveProject, saveProjectAs, startNewProject,
 } from '../../../../src/renderer/features/project/project-actions';
 
 const on = (channel: ChannelName, ...handlers: Handler[]): void => void mocks.handlers.set(channel, handlers);
@@ -42,8 +43,12 @@ beforeEach(() => {
   mocks.calls.length = 0;
   mocks.handlers.clear();
   projectStore.close();
-  projectUi.set({ decision: null, pendingDiscardId: null, newDialogOpen: false, error: null, recovery: [] });
+  projectUi.set({ decision: null, pendingDiscardId: null, newDialogOpen: false, recovery: [] });
 });
+afterEach(() => {
+  for (const toast of [...getToasts()]) dismissToast(toast.id); // the toast store is a module singleton
+});
+const toastCodes = (): string[] => getToasts().map((t) => t.code);
 
 describe('saveProject', () => {
   it('test_projectActions_saveProject_denied_by_main_falls_back_to_save_as', async () => {
@@ -57,6 +62,7 @@ describe('saveProject', () => {
     expect(saved).toBe(true);
     expect(channels()).toEqual(['project:save', 'dialog:saveProject', 'project:save']);
     expect(projectStore.getState()).toMatchObject({ path: '/work/b.beto.json', dirty: false });
+    expect(toastCodes()).toEqual(['IO_PERMISSION_DENIED']); // the refusal is shown before Save As takes over
   });
 
   it('test_projectActions_saveProject_without_a_path_goes_straight_to_save_as', async () => {
@@ -73,7 +79,17 @@ describe('saveProject', () => {
     expect(await saveProject()).toBe(false);
     expect(channels()).toEqual(['project:save']); // no Save As fallback for a full disk
     expect(projectStore.getState().dirty).toBe(true);
-    expect(projectUi.get().error).not.toBeNull();
+    expect(toastCodes()).toEqual(['DISK_FULL']); // T-089: a one-shot error is a toast (language-aware), not status bar text
+  });
+
+  it('test_projectActions_openProjectPath_parse_failure_raises_a_toast_with_the_error_code', async () => {
+    // Arrange
+    on('project:open', () => fail('PROJECT_PARSE_ERROR', 'bad json'));
+    // Act
+    const opened = await openProjectPath('/work/bad.beto.json');
+    // Assert
+    expect(opened).toBe(false);
+    expect(toastCodes()).toEqual(['PROJECT_PARSE_ERROR']);
   });
 
   it('test_projectActions_save_with_no_edit_during_the_call_marks_the_project_clean', async () => {
@@ -81,6 +97,45 @@ describe('saveProject', () => {
     on('project:save', () => ok({ savedAt: 'now' }));
     await saveProject();
     expect(projectStore.getState().dirty).toBe(false);
+  });
+});
+
+describe('one-shot project errors are toasts (T-089)', () => {
+  it('test_projectActions_openProjectFromDialog_dialog_failure_raises_a_toast_and_opens_nothing', async () => {
+    // Arrange
+    on('dialog:openProject', () => fail('IO_PERMISSION_DENIED', 'no'));
+    // Act
+    await openProjectFromDialog();
+    // Assert
+    expect(toastCodes()).toEqual(['IO_PERMISSION_DENIED']);
+    expect(channels()).toEqual(['dialog:openProject']);
+  });
+
+  it('test_projectActions_saveProjectAs_dialog_failure_raises_a_toast_and_writes_nothing', async () => {
+    // Arrange
+    openDirtyProject(null);
+    on('dialog:saveProject', () => fail('INTERNAL', 'boom'));
+    // Act
+    const saved = await saveProjectAs();
+    // Assert
+    expect(saved).toBe(false);
+    expect(toastCodes()).toEqual(['INTERNAL']);
+    expect(channels()).toEqual(['dialog:saveProject']);
+    expect(projectStore.getState().dirty).toBe(true);
+  });
+
+  it('test_projectActions_recoverProject_failure_raises_a_toast_and_keeps_the_open_project', async () => {
+    // Arrange
+    openDirtyProject(null);
+    answerLater('discard');
+    on('project:recover', () => fail('PROJECT_SCHEMA_INVALID', 'bad'));
+    const item = { projectId: 'p-1', originalPath: '/work/r.beto.json', autosavePath: '/autosave/r.json', savedAt: 'now' };
+    // Act
+    const recovered = await recoverProject(item);
+    // Assert
+    expect(recovered).toBe(false);
+    expect(toastCodes()).toEqual(['PROJECT_SCHEMA_INVALID']);
+    expect(projectStore.getState().project?.name).toBe('edited');
   });
 });
 

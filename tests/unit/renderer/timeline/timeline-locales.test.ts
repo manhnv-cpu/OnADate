@@ -1,5 +1,5 @@
 // M3 + L-b: every refusal the store can give has a message in both languages, unknown codes fall back to a generic one,
-// and the track-header glyphs are translated.
+// and the track-header flags keep an on/off label in both languages (their glyph strings are gone: icons since P14b).
 import { describe, expect, it } from 'vitest';
 import { catalog } from '../../../../src/renderer/i18n/i18n';
 import { rejectNoticeKey } from '../../../../src/renderer/features/timeline/timeline-actions';
@@ -21,14 +21,16 @@ describe('timeline notices and labels', () => {
     expect(rejectNoticeKey({ violations: [{ code: 'CLIP_OVERLAP' }] })).toBe('timeline.notice.rejected.CLIP_OVERLAP');
   });
 
-  it('test_trackHeader_glyphs_are_localised_short_labels_in_both_languages', () => {
-    for (const flag of ['muted', 'locked', 'hidden']) {
-      const vi = catalog.vi[`timeline.track.glyph.${flag}`];
-      const en = catalog.en[`timeline.track.glyph.${flag}`];
-      expect(vi && en).toBeTruthy();
-      expect(vi?.length).toBeLessThanOrEqual(3);
-      expect(en?.length).toBeLessThanOrEqual(3);
+  it('test_trackHeader_flag_on_off_labels_exist_in_both_languages', () => {
+    for (const key of ['mute', 'unmute', 'lock', 'unlock', 'hide', 'show']) {
+      for (const locale of ['vi', 'en'] as const) expect(catalog[locale][`timeline.track.${key}`], `${locale} ${key}`).toBeTruthy();
     }
-    expect(catalog.vi['timeline.track.glyph.locked']).not.toBe(catalog.en['timeline.track.glyph.locked']);
+  });
+
+  it('test_trackHeader_glyph_keys_removed_from_catalog', () => {
+    // the flags are drawn as icons now; the one-letter glyph strings must not linger in either catalog
+    for (const locale of ['vi', 'en'] as const) {
+      expect(Object.keys(catalog[locale]).filter((k) => k.startsWith('timeline.track.glyph.'))).toEqual([]);
+    }
   });
 });

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAudioEngine } from '../../../../src/renderer/preview-engine/audio-engine';
 
 let created = 0;
+let ramps: unknown[][] = [];
+let steps: unknown[][] = [];
 class FakeAudioContext {
   state = 'suspended';
   currentTime = 0;
@@ -12,7 +14,12 @@ class FakeAudioContext {
     created += 1;
   }
   createGain() {
-    return { gain: { value: 0, setValueAtTime: () => undefined }, connect: (n: unknown) => n, disconnect: () => undefined };
+    const gain = {
+      value: 0,
+      setValueAtTime: (...args: unknown[]) => void steps.push(args),
+      setTargetAtTime: (...args: unknown[]) => void ramps.push(args),
+    };
+    return { gain, connect: (n: unknown) => n, disconnect: () => undefined };
   }
   createMediaElementSource() {
     return { connect: (n: unknown) => n, disconnect: () => undefined };
@@ -29,6 +36,8 @@ class FakeAudioContext {
 
 beforeEach(() => {
   created = 0;
+  ramps = [];
+  steps = [];
   vi.stubGlobal('AudioContext', FakeAudioContext);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -56,5 +65,19 @@ describe('audioEngine', () => {
     expect(created).toBe(1);
     expect(audio.sourceCount()).toBe(0);
     expect(audio.state()).toBe('none');
+  });
+
+  it('test_audioEngine_setGain_ramps_with_10ms_time_constant', () => {
+    // Arrange: one attached element (the stand-in context's time is 0)
+    const audio = createAudioEngine();
+    const el = {} as HTMLMediaElement;
+    audio.attach(el);
+    // Act: gain goes to 0.5, a repeat of the same value, then to 0.25
+    audio.setGain(el, 0.5);
+    audio.setGain(el, 0.5);
+    audio.setGain(el, 0.25);
+    // Assert: a smoothed ramp (time constant 10 ms) instead of a step per frame; an unchanged gain is not scheduled again
+    expect(ramps).toEqual([[0.5, 0, 0.01], [0.25, 0, 0.01]]);
+    expect(steps).toEqual([]);
   });
 });

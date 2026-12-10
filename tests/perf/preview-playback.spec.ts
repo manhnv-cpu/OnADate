@@ -2,7 +2,7 @@
 //  - AC-015: 2 video tracks (1080p30 proxies) + the clip's own audio + a music track, 60 s of playback: >= 30 fps content rate
 //    and at most 5% dropped frames. The 30 fps rate is the content's own rate, so "fps" can only approach 30 from below by the
 //    drop share: the check is `dropped <= 5%` and `fps >= 30 * 0.95` (the audio-visual clock is the master, frames are not repeated).
-//    The text-overlay variant is measured again in P14.
+//    P14: the scene carries 3 text overlays on a text track (AC-015 as worded), rasterised and composited while it plays.
 //    The decoder is asked as well (rVFC presented frames, getVideoPlaybackQuality dropped frames), PER VIDEO TRACK and judged on
 //    the WORST track, never on an average over the tracks (one track losing 5% would move the average by 2.5%): if the statistics
 //    and the decoder disagree the counter is wrong; if the decoder itself dropped frames the loss is real. The statistics call a
@@ -17,7 +17,7 @@ import { dispose } from '../e2e/timeline/timeline-helpers';
 import { hook, importWithProxies, loadComposition } from '../e2e/preview/preview-helpers';
 import type { PreviewDebugInfo } from '../../src/renderer/preview-engine/engine-types';
 import { frameToUs } from '../../src/shared/time';
-import { makeClip, makeTrack } from '../support/project-builder';
+import { makeClip, makeTextOverlay, makeTrack } from '../support/project-builder';
 
 const CODED = 'coded-1080p30-h264-10s.mp4';
 const MUSIC = 'music-7min.m4a';
@@ -28,6 +28,7 @@ const SEEK_COUNT = 50;
 /** The statistics' slot count and the decoder's own frame count of EVERY video track may differ by this share: preroll and seek frames, clip edges. */
 const COUNTER_AGREEMENT = 0.05;
 const TIMELINE_US = 60_000_000;
+const TEXT_OVERLAYS = 3; // AC-015 as worded in P14: 3 text overlays during the run
 
 let launched: LaunchedApp;
 test.beforeEach(async () => {
@@ -63,8 +64,9 @@ function trackDecoder(byClip: PreviewDebugInfo['decoderFramesByClip'], clipIds: 
   return total;
 }
 
-/** V1 and V2: six 10 s clips each (60 s); V1 keeps its audio, V2 is silent; A1: 60 s of music. Two audio sources at any time. Returns the clip ids of each video track. */
-async function openScene(): Promise<string[][]> {
+/** V1 and V2: six 10 s clips each (60 s); V1 keeps its audio, V2 is silent; A1: 60 s of music. Two audio sources at any time. `textCount` overlays (T1)
+ * of 15 s are spread over the minute, so text is on screen for most of the run. Returns the clip ids of each video track. */
+async function openScene(textCount = 0): Promise<string[][]> {
   const page = launched.page;
   const assets = await importWithProxies(launched, [CODED, MUSIC]);
   const video = assets.get(CODED);
@@ -75,7 +77,9 @@ async function openScene(): Promise<string[][]> {
     Array.from({ length: 6 }, (_, i) => makeClip({ trackId, assetId: video.id, timelineStartUs: i * 10_000_000, sourceInUs: 0, sourceOutUs: 10_000_000, audioEnabled }));
   const musicClip = makeClip({ trackId: a1.id, assetId: music.id, timelineStartUs: 0, sourceInUs: 0, sourceOutUs: TIMELINE_US });
   const [row1, row2] = [row(v1.id, true), row(v2.id, false)];
-  await loadComposition(page, { assets: [video, music], tracks: [v1, v2, a1], clips: [...row1, ...row2, musicClip] });
+  const t1 = makeTrack('text', { order: 3, name: 'T1' });
+  const textOverlays = Array.from({ length: textCount }, (_, i) => makeTextOverlay({ trackId: t1.id, timelineStartUs: 3_000_000 + i * 20_000_000, durationUs: 15_000_000, text: `Tiêu đề số ${i + 1}` }));
+  await loadComposition(page, { assets: [video, music], tracks: textCount > 0 ? [v1, v2, a1, t1] : [v1, v2, a1], clips: [...row1, ...row2, musicClip], textOverlays });
   return [row1.map((c) => c.id), row2.map((c) => c.id)];
 }
 
@@ -87,7 +91,8 @@ test('test_perf_preview_2tracks_1080p30_2audio_60s_fps_ge_28_5_drop_le_5pct', as
   test.setTimeout(300_000);
   const testInfo = test.info();
   const page = launched.page;
-  const trackClips = await openScene();
+  const trackClips = await openScene(TEXT_OVERLAYS);
+  expect((await hook<{ project: { textOverlays: unknown[] } }>(page, 'getProjectState')).project.textOverlays, 'the text overlays are in the measured project').toHaveLength(TEXT_OVERLAYS);
   await hook<number>(page, 'seekAndWait', 0);
   // Act: play the whole 60 s through the real transport
   await page.getByTestId('preview-play').click();
@@ -104,7 +109,7 @@ test('test_perf_preview_2tracks_1080p30_2audio_60s_fps_ge_28_5_drop_le_5pct', as
   const worstDroppedRatio = Math.max(...tracks.map((t) => t.droppedRatio));
   const minTrackPresented = Math.min(...tracks.map((t) => t.presented));
   const decoder = { presented: debug.decoderFramesPresented, dropped: debug.decoderFramesDropped, tracks, minTrackPresented, worstVsSlots, worstDroppedRatio };
-  const result = { ac: 'AC-015', ...stats, dropRatio, decoder, thresholds: { fps: FPS_THRESHOLD, dropRatio: DROP_THRESHOLD }, machine: machine() };
+  const result = { ac: 'AC-015', textOverlays: TEXT_OVERLAYS, ...stats, dropRatio, decoder, thresholds: { fps: FPS_THRESHOLD, dropRatio: DROP_THRESHOLD }, machine: machine() };
   process.stdout.write(`PERF_JSON ${JSON.stringify(result)}\n`);
   await testInfo.attach('ac015.json', { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
   // Assert

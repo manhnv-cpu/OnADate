@@ -58,6 +58,17 @@ describe('export dialog model', () => {
     expect(exportErrorKey('UPDATE_NETWORK_ERROR', null)).toBe('export.error.generic');
   });
 
+  it('test_exportUi_refused_text_picture_shows_the_text_feature_message', () => {
+    // Arrange: main refuses export:start with VALIDATION_ERROR + a `raster-*` reason (export-raster-check.ts); owner decision D1
+    // Act + Assert: the readable text-picture message, not the generic validation one; other reasons and codes are unchanged
+    expect(exportErrorKey('VALIDATION_ERROR', 'raster-too-large')).toBe('text.raster.refused.tooLarge');
+    expect(exportErrorKey('VALIDATION_ERROR', 'raster-not-png')).toBe('text.raster.refused.invalid');
+    expect(exportErrorKey('VALIDATION_ERROR', 'raster-missing')).toBe('text.raster.refused.mismatch');
+    expect(exportErrorKey('VALIDATION_ERROR', 'too-many-inputs')).toBe('export.error.VALIDATION_ERROR');
+    expect(exportErrorKey('VALIDATION_ERROR', null)).toBe('export.error.VALIDATION_ERROR');
+    expect(exportErrorKey('INTERNAL', 'raster-too-large')).toBe('export.error.INTERNAL');
+  });
+
   it('test_exportUi_eta_and_suggested_name_formats', () => {
     expect(formatEta(65)).toBe('1:05');
     expect(formatEta(3723)).toBe('1:02:03');

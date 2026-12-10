@@ -151,4 +151,37 @@ describe('glCompositor', () => {
     expect(gl.errorCount()).toBe(1);
     expect(hooks.events).toEqual(['lost', 'restoreFailed']);
   });
+
+  it('test_glCompositor_layer_with_still_draws_full_frame_quad_from_still_texture', () => {
+    // Arrange: a still layer (no <video> at all) on a 1920x1080 canvas
+    const { fake, gl } = setup();
+    const still = bitmap(1920, 1080).bitmap;
+    const stillLayer: GlLayer = { clipId: 'c', still, frameId: 0, contentUs: 0, opacity: 1, blackMix: 0, bcs: [0, 1, 1] };
+    // Act
+    const result = gl.render([stillLayer], []);
+    // Assert: the bitmap itself went to the GPU (not premultiplied), then ONE full-frame kind-0 quad: rect 0,0,W,H
+    const uploads = fake.calls.filter((c) => c.name === 'texImage2D');
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]?.args.at(-1)).toBe(still);
+    const premultiply = fake.calls.filter((c) => c.name === 'pixelStorei').at(-1);
+    expect(premultiply?.args[1]).toBe(false);
+    const rects = fake.calls.filter((c) => c.name === 'uniform4f');
+    expect(rects.at(-1)?.args.slice(1)).toEqual([0, 0, 1920, 1080]);
+    expect(fake.calls.filter((c) => c.name === 'uniform1i').at(-1)?.args[1]).toBe(0);
+    expect(fake.count('drawArrays')).toBe(1);
+    // Assert: a still is not a decoder frame: the statistics hear nothing about it
+    expect(result).toEqual({ uploaded: 1, fresh: [] });
+  });
+
+  it('test_glCompositor_same_still_drawn_twice_uploads_once', () => {
+    // Arrange
+    const { fake, gl } = setup();
+    const still = bitmap(1920, 1080).bitmap;
+    const stillLayer: GlLayer = { clipId: 'c', still, frameId: 0, contentUs: 0, opacity: 1, blackMix: 0, bcs: [0, 1, 1] };
+    // Act
+    gl.render([stillLayer], []);
+    gl.render([stillLayer], []);
+    // Assert
+    expect(fake.uploads()).toBe(1);
+  });
 });

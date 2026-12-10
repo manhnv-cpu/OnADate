@@ -23,10 +23,10 @@ beforeAll(() => void (h = setupMediaHarness()));
 afterAll(() => h.cleanup());
 beforeEach(() => void (spawned.length = 0));
 
-const run = async (paths: string[], projectFps: 30 | 60 = 30) => {
+const run = async (paths: string[], projectFps: 30 | 60 = 30, idleMs?: number) => {
   const r = await importMedia({ paths, projectFps });
   if (!r.ok) throw new Error(`import failed: ${r.error.code}`);
-  await h.idle();
+  await h.idle(idleMs);
   return r.data;
 };
 const derivedOf = async (asset: MediaAsset) => {
@@ -141,7 +141,8 @@ describe('mediaImport derived files', () => {
 
   it('test_proxy_vfr_5min_av_offset_le_1_frame', async () => {
     // Arrange + Act: AC-037 proxy part. VFR 5 min clip, flash + beep every 10 s starting at t=0
-    const data = await run([fixture('beepflash-1080p30-vfr-5min.mp4')]);
+    // Budget 300 s: parallel test files share one h264_videotoolbox hardware encoder, proxy took ~125 s under the full suite vs ~26 s alone (debugger-261209-proxy-vfr-flake-under-load.md)
+    const data = await run([fixture('beepflash-1080p30-vfr-5min.mp4')], 30, 300_000);
     const proxy = (data.assets[0] ? await derivedOf(data.assets[0]) : null)?.proxyPath ?? '/missing';
     const flashes = flashTimesSeconds(proxy, 30);
     const beeps = beepTimesSeconds(proxy);
@@ -151,5 +152,5 @@ describe('mediaImport derived files', () => {
     const offsets = beeps.map((b, i) => Math.abs(b - (flashes[i] ?? Number.NaN)));
     expect(Math.max(...offsets)).toBeLessThanOrEqual(1 / 30);
     expect(ffprobeJson(proxy, 'stream=r_frame_rate,avg_frame_rate').streams[0]).toMatchObject({ r_frame_rate: '30/1', avg_frame_rate: '30/1' });
-  }, 120_000);
+  }, 330_000);
 });

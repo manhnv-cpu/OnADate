@@ -6,7 +6,7 @@ import { makeAsset, makeClip, makeProject, makeTrack } from '../../support/proje
 import type { LaunchedApp } from '../support/launch-app';
 
 export const PX_PER_SECOND = 50; // default zoom
-export const HEADER_PX = 148;
+export const HEADER_PX = 160;
 
 export interface Scene {
   project: ProjectV1;

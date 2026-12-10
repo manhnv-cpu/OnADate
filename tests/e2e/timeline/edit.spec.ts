@@ -96,7 +96,8 @@ test('test_timeline_split_key_S_creates_two_clips', async () => {
 test('test_timeline_delete_key_with_ripple_closes_the_gap', async () => {
   // Arrange: ripple on; A (0..4 s) selected, B at 10 s
   const page = launched.page;
-  await page.getByTestId('timeline-ripple').check();
+  await page.getByTestId('timeline-ripple').click();
+  await expect(page.getByTestId('timeline-ripple')).toHaveAttribute('aria-pressed', 'true');
   await itemLocator(page, scene.clipA.id).click({ position: { x: 60, y: 20 } });
   // Act
   await page.keyboard.press('Delete');
@@ -145,7 +146,7 @@ test('test_timeline_track_lock_blocks_drag_and_add_track_button_adds_track', asy
   // Act
   await page.getByRole('button', { name: 'Khoá track V1' }).click();
   await dragBy(page, itemLocator(page, scene.clipB.id), -100);
-  await page.getByRole('toolbar').getByRole('button', { name: '+ Track video', exact: true }).click();
+  await page.getByRole('group', { name: 'Thao tác dòng thời gian' }).getByRole('button', { name: '+ Track video', exact: true }).click();
   // Assert
   const p = await currentProject(page);
   expect(p.tracks.find((t) => t.id === scene.v1.id)?.locked).toBe(true);
