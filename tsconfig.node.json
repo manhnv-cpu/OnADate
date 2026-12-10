@@ -11,6 +11,7 @@
     "tests/support/**/*",
     "tests/unit/main/**/*",
     "tests/unit/shared/**/*",
+    "tests/unit/golden/**/*",
     "tests/integration/**/*",
     "tests/e2e/**/*",
     "tests/golden/**/*",

@@ -94,7 +94,7 @@ Crossfade chồng 2 clip `durationUs` (ngữ nghĩa `xfade`): `to.timelineStartU
 | `style` | `TextStyle` | |
 | `position` | `{ x: number; y: number; anchor: 'center' \| 'topLeft' }` | 0..1 |
 
-`TextStyle = { fontId: string; sizeRel: number /* theo chiều cao khung */; color: '#RRGGBBAA'; background: '#RRGGBBAA' \| null; align: 'left'\|'center'\|'right'; bold: boolean; outlinePx: number }`. `fontId` trỏ font đóng gói (OQ-007).
+`TextStyle = { fontId: string; sizeRel: number /* theo chiều cao khung */; color: '#RRGGBBAA'; background: '#RRGGBBAA' \| null; align: 'left'\|'center'\|'right'; bold: boolean; outlinePx: number }`. `fontId` trỏ font đóng gói (OQ-007). `outlinePx` tính bằng pixel trên khung cao 1080; độ rộng viền thật = `outlinePx * frameHeight / 1080` (`src/renderer/text-rasterizer/text-layout.ts:48-54`).
 
 ### SubtitleCue
 | Trường | Kiểu | Ghi chú |

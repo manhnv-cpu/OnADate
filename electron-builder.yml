@@ -1,0 +1,36 @@
+# BETO local build (phase 13b): ad-hoc signed .app, no DMG, no notarize, no update feed. Run via `npm run dist`
+# (scripts/release/run-electron-builder.mjs adds identity/version from BETO_SIGN_IDENTITY / BETO_BUILD_VERSION as argv).
+appId: vn.beto.editor
+productName: BETO
+directories: { output: dist }
+electronVersion: 45.3.0
+electronDist: node_modules/electron/dist
+npmRebuild: false
+asar: true
+files: [out/**/*, package.json]
+extraResources:
+  - { from: vendor/ffmpeg/bin, to: bin }
+  - { from: vendor/ffmpeg/lib, to: lib, filter: ["*.dylib"] }
+  - { from: licenses, to: licenses }
+  - { from: vendor/ffmpeg/ffmpeg-configure.txt, to: licenses/ffmpeg/ffmpeg-configure.txt }
+mac:
+  target: [{ target: dir, arch: [arm64] }]
+  category: public.app-category.video
+  icon: build/icon.icns
+  identity: "-"
+  hardenedRuntime: false            # D2: no Team ID, so library validation would block Electron Framework and the ffmpeg dylibs
+  entitlements: build/entitlements.empty.plist         # explicit empty dict: without these two keys electron-builder signs with its
+  entitlementsInherit: build/entitlements.empty.plist  # 3-key template incl. disable-library-validation (audit S-01)
+  gatekeeperAssess: false
+  notarize: false
+  minimumSystemVersion: "13.0"
+afterPack: ./scripts/release/after-pack-remove-default-app.mjs
+publish: null
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
