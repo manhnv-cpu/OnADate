@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETO · Demo làm mới giao diện (T-075)</title>
+<!--
+  T-075 visual refresh demo. One static file: no build, no network, no web font, no external image.
+  Direction "Phòng dựng ánh đèn tungsten": floating rounded panels on a darker frame, amber (tungsten) only for the one
+  primary action, selection and the timecode; tally-red playhead; video clips drawn as film strip.
+  Same feature set and DOM roles as design/editor-ui-demo.html (T-067). Token names extend 14a's list (D1); new names are marked NEW.
+  Themes: [data-theme="dark"] (default) and [data-theme="light"]. The preview stage and the timecode deck stay dark in both.
+  Font: macOS system stack (D3). Spacing: 4/8 grid. Track heights 64/48/36/36 unchanged (timeline geometry).
+  Thumbnails are CSS gradients (placeholders), not media.
+  URL switches for screenshots: ?screen=welcome|editor|export|about &theme=dark|light &data=busy|empty &export=setup|progress|done|error
+-->
+<style>
+/* ---------- shared scale ---------- */
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 20px; --fs-2xl: 30px; --fs-tc: 20px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 40px;
+  --h-ctl: 28px; --h-ctl-sm: 24px; --h-panel-head: 38px; --h-toolbar: 52px; --h-status: 28px;
+  --track-head: 160px; --ruler: 28px; --gutter: 8px;
+  --r-sm: 5px; --r-md: 7px; --r-lg: 12px; --r-xl: 16px;
+  --dur-fast: 120ms; --dur-mid: 180ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+  /* fixed in both themes: the deck is a hardware-style display, the stage shows video */
+  --deck-bg: #0E0D0C; --deck-tx: #F2B544; --deck-tx2: #A09A90; --video-black: #000000;
+  --chip-bg: rgba(12, 11, 10, .74); --chip-tx: #F2EFE9;
+}
+/* ---------- theme: dark (default) ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121110; --s1: #1C1B19; --s2: #252321; --s3: #2F2C29; --s-press: #3A3733;
+  --lane: #171615; --lane-alt: #1A1918;
+  --line: #2E2B28; --line-strong: #6E6961; --panel-edge: rgba(255, 255, 255, .05);
+  --tx: #F2EFE9; --tx2: #BDB6AC; --tx3: #A09A90;
+  --primary: #F2B544; --primary-hi: #F8CB6E; --primary-hover: #F7C664; --primary-press: #DFA136; --on-primary: #1E1606;
+  --accent-tx: #F2B544; --accent-soft: rgba(242, 181, 68, .14); --accent-line: #8C6A2C;
+  --select: #F2B544; --playhead: #FF5B4F; --focus: #8AB4FF;
+  --danger: #FFA294; --danger-bg: #3A1F1C; --danger-line: #6E3A33;
+  --warn: #F5CF7A; --warn-bg: #33291A; --warn-line: #6A5427;
+  --ok: #7FD1A8; --ok-bg: #1B3329;
+  --stage-surround: #0B0A0A;
+  --v-body: #2A4560; --v-edge: #6AA3D6; --a-body: #1E4A3C; --a-edge: #52B892;
+  --t-body: #553C26; --t-edge: #E09A5A; --s-body: #3F3566; --s-edge: #A892E6;
+  --item-tx: #F2EFE9; --wave: #86D3B0; --gain-line: #F2B544;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 6px 18px rgba(0, 0, 0, .28);
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  --scrim: rgba(6, 5, 5, .62);
+  --glow: rgba(242, 181, 68, .10);
+}
+/* ---------- theme: light ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #DEDCD8; --s1: #F8F7F5; --s2: #FFFFFF; --s3: #EEECE8; --s-press: #E4E1DC;
+  --lane: #FFFFFF; --lane-alt: #FAF9F7;
+  --line: #E1DED9; --line-strong: #8A857D; --panel-edge: rgba(0, 0, 0, .06);
+  --tx: #1A1816; --tx2: #4A4640; --tx3: #67625A;
+  --primary: #F2B544; --primary-hi: #F8CB6E; --primary-hover: #F5C35F; --primary-press: #E0A030; --on-primary: #1E1606;
+  --accent-tx: #8A5600; --accent-soft: rgba(242, 181, 68, .22); --accent-line: #B98325;
+  --select: #9C6410; --playhead: #D93025; --focus: #1D5FD0;
+  --danger: #A3241A; --danger-bg: #FCEAE7; --danger-line: #F0B9B0;
+  --warn: #7A4A00; --warn-bg: #FBF0D9; --warn-line: #E8C982;
+  --ok: #1D6B47; --ok-bg: #E3F4EA;
+  --stage-surround: #141312;
+  --v-body: #D3E4F5; --v-edge: #4F86BE; --a-body: #D2EEE2; --a-edge: #3A9070;
+  --t-body: #F7E3CC; --t-edge: #B9783D; --s-body: #E6E0F5; --s-edge: #7D6BB3;
+  --item-tx: #1A1816; --wave: #2F8A64; --gain-line: #8A5600;
+  --shadow-panel: 0 1px 2px rgba(30, 24, 16, .06), 0 6px 18px rgba(30, 24, 16, .07);
+  --shadow-pop: 0 24px 64px rgba(30, 24, 16, .22), 0 0 0 1px rgba(0, 0, 0, .06);
+  --scrim: rgba(40, 36, 30, .38);
+  --glow: rgba(242, 181, 68, .20);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font-ui); font-size: var(--fs-md); line-height: 1.4; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); -webkit-font-smoothing: antialiased; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+svg.i { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.fill { fill: currentColor; stroke: none; }
+svg.i.lg { width: 20px; height: 20px; }
+kbd { font: 500 var(--fs-xs) var(--font-ui); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--tx3); background: var(--s1); }
+
+/* ---------- demo bar (not part of the design) ---------- */
+.demo { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 14px; background: #0A0909; color: #D6D2CB; font-size: 12px; border-bottom: 1px solid #2A2826; }
+.demo strong { color: #fff; font-weight: 600; }
+.demo fieldset { display: flex; align-items: center; gap: 2px; margin: 0; padding: 2px; border: 1px solid #3A3734; border-radius: 7px; }
+.demo legend { float: left; padding: 0 6px 0 4px; color: #A8A39B; }
+.demo label { position: relative; }
+.demo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.demo label span { display: block; padding: 3px 10px; border-radius: 5px; }
+.demo input:checked + span { background: #F0EDE8; color: #111; }
+.demo input:focus-visible + span { outline: 2px solid #8AB4FF; outline-offset: 1px; }
+.demo .exp-only { display: none; }
+.demo[data-screen="export"] .exp-only { display: flex; }
+
+/* ---------- buttons ---------- */
+button { font: inherit; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--h-ctl); padding: 0 10px; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--tx2); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; cursor: default;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.btn.sec { background: var(--s2); border-color: var(--line); color: var(--tx); box-shadow: 0 1px 1px rgba(0, 0, 0, .12); }
+.btn.pri { background: linear-gradient(180deg, var(--primary-hi), var(--primary)); color: var(--on-primary); font-weight: 600; border-color: rgba(0, 0, 0, .18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 2px rgba(0, 0, 0, .25), 0 4px 14px rgba(242, 181, 68, .22); }
+.btn.ico { width: var(--h-ctl); padding: 0; }
+.btn.sm { height: var(--h-ctl-sm); padding: 0 8px; font-size: var(--fs-sm); }
+.btn.sm.ico { width: var(--h-ctl-sm); padding: 0; }
+.btn.lg { height: 36px; padding: 0 16px; font-size: var(--fs-md); border-radius: 9px; }
+.btn.danger { color: var(--danger); }
+.btn.block { width: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { background: var(--s3); color: var(--tx); }
+  .btn.pri:not(:disabled):hover { background: linear-gradient(180deg, var(--primary-hi), var(--primary-hover)); color: var(--on-primary); }
+  .btn.danger:not(:disabled):hover { background: var(--danger-bg); color: var(--danger); }
+}
+.btn:not(:disabled):active { background: var(--s-press); }
+.btn.pri:not(:disabled):active { background: var(--primary-press); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-tx); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; }
+.btn.pri:disabled { background: var(--s3); color: var(--tx3); box-shadow: none; border-color: var(--line); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- app frame and screens ---------- */
+.app { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--bg); }
+.screen { position: absolute; inset: 0; display: none; }
+.app[data-screen="welcome"] #scr-welcome { display: block; }
+.app:not([data-screen="welcome"]) #scr-editor { display: grid; }
+.screen { animation: screen-in var(--dur-mid) var(--ease-out); }
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- placeholder scenes (CSS only) ---------- */
+.sc { background-color: #333; }
+.sc-beach { background: radial-gradient(circle at 78% 22%, #FFF3C4 0 6%, transparent 7%), linear-gradient(180deg, #A9DAF2 0%, #74B9E2 40%, #2D7DB2 52%, #4FA6CB 60%, #EAD3A7 67%, #D3B583 100%); }
+.sc-bridge { background: radial-gradient(ellipse 30% 8% at 50% 62%, rgba(255, 196, 92, .9), transparent 70%), radial-gradient(circle at 20% 30%, #E9EEF9 0 1%, transparent 1.5%), radial-gradient(circle at 70% 18%, #E9EEF9 0 .8%, transparent 1.3%), linear-gradient(180deg, #0B1530 0%, #1E2F5E 58%, #0A1022 60%, #14244F 100%); }
+.sc-hoian { background: radial-gradient(circle at 22% 38%, #FFB547 0 6%, transparent 7%), radial-gradient(circle at 48% 30%, #FF5E3A 0 5%, transparent 6%), radial-gradient(circle at 74% 40%, #FFD36B 0 6%, transparent 7%), linear-gradient(180deg, #2B1712 0%, #6A2D1E 55%, #2A1510 100%); }
+.sc-interview { background: radial-gradient(ellipse 18% 28% at 46% 46%, #C9A58A, transparent 70%), linear-gradient(135deg, #5F7064 0%, #2F3A33 100%); }
+.sc-fire { background: radial-gradient(ellipse 24% 20% at 60% 44%, #FFD27A, #FF7A2E 45%, transparent 70%), linear-gradient(180deg, #0D1226 0%, #1B1F3F 55%, #0B0E1C 100%); }
+.sc-audio { background: linear-gradient(135deg, var(--a-body), color-mix(in srgb, var(--a-body) 65%, var(--a-edge))); display: grid; place-items: center; color: var(--wave); }
+
+/* =====================================================================
+   WELCOME / PROJECT LIBRARY
+   ===================================================================== */
+#scr-welcome { overflow: auto; background: radial-gradient(900px 420px at 12% -8%, var(--glow), transparent 65%), var(--bg); }
+.wl { max-width: 1180px; margin: 0 auto; padding: var(--sp-5) var(--sp-7) var(--sp-7); }
+.wl-top { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-6); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+.brand svg { width: 36px; height: 36px; }
+.ver { padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--tx2); font-size: var(--fs-xs); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.grow { flex: 1 1 auto; }
+.wl-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: stretch; margin-bottom: var(--sp-5); }
+.wl-hero h1 { margin: 0 0 var(--sp-2); font-size: var(--fs-2xl); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.wl-hero .lead { margin: 0 0 var(--sp-4); color: var(--tx2); font-size: var(--fs-lg); max-width: 34ch; }
+.wl-hero .acts { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.wl-hero .acts small { color: var(--tx3); font-size: var(--fs-sm); }
+.create { position: relative; display: grid; grid-template-rows: 1fr auto; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--panel-edge); border-radius: var(--r-xl); background: var(--s1); color: var(--tx); text-align: left; box-shadow: var(--shadow-panel); cursor: default;
+  transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.create .art { display: grid; place-items: center; min-height: 128px; border-radius: 10px; background: var(--stage-surround); overflow: hidden; }
+.create .art span { display: block; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 10px 24px rgba(0, 0, 0, .45); }
+.create .art .land { width: 62%; aspect-ratio: 16 / 9; }
+.create .art .port { height: 108px; aspect-ratio: 9 / 16; }
+.create b { display: block; font-size: var(--fs-lg); font-weight: 600; }
+.create .cap { display: flex; align-items: center; gap: var(--sp-3); }
+.create .cap span:first-child { flex: 1; min-width: 0; }
+.create small { color: var(--tx2); font-size: var(--fs-sm); }
+.plus { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(180deg, var(--primary-hi), var(--primary)); color: var(--on-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 8px rgba(242, 181, 68, .3); }
+@media (hover: hover) and (pointer: fine) { .create:hover { transform: translateY(-2px); border-color: var(--accent-line); box-shadow: var(--shadow-panel), 0 12px 28px rgba(0, 0, 0, .22); } }
+.create:active { transform: translateY(0); }
+
+.banner { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-3) 10px var(--sp-4); margin-bottom: var(--sp-6); border: 1px solid var(--warn-line); border-radius: var(--r-lg); background: var(--warn-bg); color: var(--warn); }
+.banner p { margin: 0; flex: 1; color: var(--tx); }
+.banner p b { color: var(--warn); }
+.sec-head { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.sec-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.01em; }
+.sec-head .count { color: var(--tx3); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.recent { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-4); }
+.proj { position: relative; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--panel-edge); box-shadow: var(--shadow-panel); overflow: hidden;
+  transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out); }
+.proj > button { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; cursor: default; }
+.proj > button:focus-visible { outline-offset: -2px; border-radius: var(--r-lg); }
+.proj .th { position: relative; aspect-ratio: 16 / 10; background: var(--stage-surround); display: grid; place-items: center; overflow: hidden; }
+.proj .th > .sc:not(.portframe) { position: absolute; inset: 0; }
+.proj .th.port > .sc:not(.portframe) { filter: blur(14px) brightness(.55); transform: scale(1.2); }
+.proj .th .portframe { position: relative; height: 86%; aspect-ratio: 9 / 16; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 6px 18px rgba(0, 0, 0, .5); }
+.proj .tags { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 4px; justify-content: space-between; }
+.chip { padding: 1px 6px; border-radius: 5px; background: var(--chip-bg); color: var(--chip-tx); font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.proj .info { padding: 10px var(--sp-3) var(--sp-3); }
+.proj .info b { display: block; font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj .info span { display: block; color: var(--tx2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; margin-top: 2px; }
+@media (hover: hover) and (pointer: fine) { .proj:not(.missing):hover { transform: translateY(-2px); box-shadow: var(--shadow-panel), 0 12px 28px rgba(0, 0, 0, .2); } }
+.proj.missing .th > .sc { filter: grayscale(1) brightness(.45); }
+.proj.missing .th .miss { position: relative; display: grid; justify-items: center; gap: 4px; color: #F5CF7A; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+.proj.missing .info span { color: var(--tx3); }
+.proj.missing .rm { margin: 0 var(--sp-3) var(--sp-3); }
+.wl-empty { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-7) var(--sp-4); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--tx2); text-align: center; }
+.wl-empty svg { width: 28px; height: 28px; color: var(--tx3); }
+.wl-empty p { margin: 0; }
+
+/* =====================================================================
+   EDITOR
+   ===================================================================== */
+#scr-editor { grid-template-rows: var(--h-toolbar) minmax(0, 1fr) var(--h-status); }
+.toolbar { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); min-width: 0; }
+.wordmark { display: flex; align-items: center; gap: var(--sp-2); margin-right: var(--sp-1); font-weight: 700; letter-spacing: .04em; font-size: var(--fs-md); }
+.wordmark svg { width: 26px; height: 26px; }
+.island { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--s1); border: 1px solid var(--panel-edge); box-shadow: var(--shadow-panel); }
+@media (max-width: 1279px) { .collapse .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .collapse .btn { width: var(--h-ctl); padding: 0; } }
+
+.workspace { display: grid; min-height: 0; gap: var(--gutter); padding: 0 var(--gutter) var(--gutter);
+  grid-template-columns: clamp(232px, 18vw, 288px) minmax(0, 1fr) clamp(288px, 22vw, 340px);
+  grid-template-rows: minmax(0, 1fr) clamp(240px, 38vh, 340px); }
+.panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--s1); border: 1px solid var(--panel-edge); border-radius: var(--r-lg); box-shadow: var(--shadow-panel); overflow: hidden; }
+.panel-head { flex: 0 0 var(--h-panel-head); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
+.panel-head .meta { color: var(--tx3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--sp-3); }
+.timeline-panel { grid-column: 1 / -1; }
+
+/* media bin */
+.bin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.asset { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border-radius: var(--r-md); }
+@media (hover: hover) and (pointer: fine) { .asset:hover { background: var(--s2); } }
+.asset[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--select); }
+.asset .thumb { position: relative; width: 72px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.asset .thumb .dur { position: absolute; right: 2px; bottom: 2px; padding: 0 3px; border-radius: 3px; background: var(--chip-bg); color: var(--chip-tx); font-size: 10px; font-weight: 600; line-height: 14px; font-variant-numeric: tabular-nums; }
+.asset > span:nth-child(2) { min-width: 0; }
+.asset .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); font-weight: 500; }
+.asset .meta { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; margin-top: 2px; color: var(--tx2); font-size: var(--fs-xs); }
+.badge { padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 10px; line-height: 14px; font-weight: 650; letter-spacing: .02em; color: var(--tx2); }
+.job { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--tx2); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 62%; border-radius: 2px; background: var(--focus); }
+.notice { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-2) var(--sp-2) var(--sp-2) 10px; margin-bottom: var(--sp-2); border: 1px solid var(--danger-line); border-radius: var(--r-md); background: var(--danger-bg); color: var(--danger); font-size: var(--fs-sm); }
+.notice.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); }
+.notice svg.i { margin-top: 1px; }
+.notice p { margin: 0; flex: 1; }
+.empty { display: grid; gap: var(--sp-3); justify-items: start; color: var(--tx2); font-size: var(--fs-sm); padding: var(--sp-2) 0; }
+.empty p { margin: 0; }
+.drop { display: grid; justify-items: center; gap: var(--sp-2); width: 100%; padding: var(--sp-5) var(--sp-3); border: 1px dashed var(--line-strong); border-radius: var(--r-md); text-align: center; }
+
+/* preview */
+.preview .panel-body { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: var(--sp-4); background: radial-gradient(ellipse at 50% 40%, #1B1917, var(--stage-surround) 70%); container-type: size; }
+.frame { position: relative; overflow: hidden; background: var(--video-black); aspect-ratio: 16 / 9; width: min(100cqw, 100cqh * 16 / 9); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 18px 40px rgba(0, 0, 0, .55); }
+.app[data-aspect="916"] .frame { aspect-ratio: 9 / 16; width: min(100cqw, 100cqh * 9 / 16); }
+.frame .sc { position: absolute; inset: 0; }
+.ov-title { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); color: #fff; font-weight: 700; font-size: clamp(14px, 4.2cqh, 30px); text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .6); white-space: nowrap; }
+.ov-sub { position: absolute; left: 50%; top: 90%; transform: translate(-50%, -50%); width: max-content; max-width: 90%; padding: 2px 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: clamp(10px, 2.7cqh, 18px); text-align: center; border-radius: 2px; }
+.stage-msg { position: absolute; inset: auto 0 var(--sp-3); margin: 0; text-align: center; color: #C9C4BC; font-size: var(--fs-sm); }
+.transport { display: flex; align-items: center; gap: var(--sp-2); padding: 10px var(--sp-3); border-top: 1px solid var(--line); background: var(--s1); }
+.play { width: 36px; height: 36px; border-radius: 50%; padding: 0; background: var(--s2); border-color: var(--line-strong); color: var(--tx); }
+.play[aria-pressed="true"] { background: linear-gradient(180deg, var(--primary-hi), var(--primary)); border-color: rgba(0, 0, 0, .2); color: var(--on-primary); }
+.deck { display: flex; align-items: baseline; gap: 6px; padding: 5px 10px; margin: 0 var(--sp-1); border-radius: 8px; background: var(--deck-bg); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7), 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck b { font-size: var(--fs-tc); font-weight: 500; letter-spacing: .03em; color: var(--deck-tx); text-shadow: 0 0 14px rgba(242, 181, 68, .35); }
+.deck span { font-size: var(--fs-sm); color: var(--deck-tx2); }
+.seek { flex: 1 1 auto; }
+.fmt { color: var(--tx3); font-size: var(--fs-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* range input; --p = filled percent, set by script */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; margin: 0; min-width: 0; --p: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--primary) 0 var(--p), var(--line) var(--p) 100%); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #FFFFFF; border: 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .4); }
+input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+input[type="range"]:disabled { opacity: .45; }
+
+/* inspector */
+.sel-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; padding: var(--sp-2); margin-bottom: var(--sp-3); border-radius: var(--r-md); background: var(--s2); border: 1px solid var(--line); }
+.sel-card .thumb { width: 64px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); }
+.sel-card b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-card span { font-size: var(--fs-xs); color: var(--tx2); font-variant-numeric: tabular-nums; }
+.isec { padding: var(--sp-1) 0 var(--sp-4); margin-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.isec:last-child { border-bottom: 0; margin-bottom: 0; }
+.isec h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); font-size: var(--fs-lg); font-weight: 600; }
+.isec h3 svg { color: var(--accent-tx); }
+.isec h4 { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--tx2); }
+.isec h4:first-of-type { margin-top: 0; }
+.fld { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 4px var(--sp-2); align-items: center; margin-bottom: 10px; }
+.fld label { font-size: var(--fs-sm); color: var(--tx2); }
+.fld input[type="range"] { grid-column: 1 / -1; }
+.num { width: 72px; height: var(--h-ctl-sm); padding: 0 7px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--s2); color: var(--tx); font: inherit; font-size: var(--fs-sm); text-align: right; font-variant-numeric: tabular-nums; transition: border-color var(--dur-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .num:not(:disabled):hover { border-color: var(--tx3); } }
+.num:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.num[aria-invalid="true"] { border-color: var(--danger); }
+.num:disabled { opacity: .45; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.row2 .fld { grid-template-columns: 1fr; }
+.row2 .num { width: 100%; }
+.sec-actions { display: flex; justify-content: flex-end; }
+.hint { font-size: var(--fs-xs); color: var(--tx3); margin: 0 0 var(--sp-3); }
+
+/* timeline */
+.tl-tools { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.vsep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; flex: 0 0 auto; }
+@media (max-width: 1279px) { .tl-tools .collapse .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .tl-tools .collapse .btn { width: auto; padding: 0 6px; } }
+.kind-i { margin-left: -6px; display: none; }
+@media (max-width: 1279px) { .kind-i { display: block; } }
+.zoom { display: flex; align-items: center; gap: 2px; color: var(--tx3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.tl-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; background: var(--lane); }
+.tl-canvas { position: relative; min-width: 100%; }
+.tl-row { display: flex; border-bottom: 1px solid var(--line); }
+.tl-head { position: sticky; left: 0; z-index: 4; flex: 0 0 var(--track-head); width: var(--track-head); display: flex; align-items: center; gap: 2px; padding: 0 var(--sp-1) 0 var(--sp-2); background: var(--s1); border-right: 1px solid var(--line); }
+.tl-head .kind { width: 3px; align-self: stretch; margin: 7px 7px 7px 0; border-radius: 2px; }
+.tl-head .nm { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-row.is-hidden .tl-lane { opacity: .35; }
+.tl-row.is-locked .tl-lane { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--tx3) 12%, transparent) 6px 7px); }
+.tl-lane { position: relative; flex: 0 0 auto; }
+.tl-row:nth-child(even) .tl-lane { background-color: var(--lane-alt); }
+.ruler { height: var(--ruler); cursor: col-resize; background: var(--s1); }
+.tick { position: absolute; bottom: 0; height: 5px; border-left: 1px solid var(--line-strong); }
+.tick.major { height: 11px; }
+.tick.major span { position: absolute; left: 4px; bottom: 9px; font-size: var(--fs-xs); color: var(--tx3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item { position: absolute; top: 4px; overflow: hidden; border-radius: 6px; border: 1px solid var(--edge); background: var(--body); color: var(--item-tx); cursor: grab; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.item.k-video { --body: var(--v-body); --edge: var(--v-edge); }
+.item.k-audio { --body: var(--a-body); --edge: var(--a-edge); }
+.item.k-text { --body: var(--t-body); --edge: var(--t-edge); }
+.item.k-subtitle { --body: var(--s-body); --edge: var(--s-edge); }
+.item .tiles { position: absolute; inset: 0; background-size: 64px 100%; background-repeat: repeat-x; }
+.item .lbl-chip { position: absolute; left: 4px; top: 4px; z-index: 2; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 8px); padding: 1px 6px; border-radius: 4px; background: var(--chip-bg); color: var(--chip-tx); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .lbl-chip svg.i { width: 12px; height: 12px; }
+.item.k-text .lbl-chip, .item.k-subtitle .lbl-chip { background: transparent; color: var(--item-tx); top: 50%; transform: translateY(-50%); padding: 0 6px; }
+.item.k-audio .lbl-chip { top: 3px; }
+/* film strip: perforations top and bottom of every video clip */
+.item.k-video::before, .item.k-video::after { content: ""; position: absolute; left: 0; right: 0; height: 7px; z-index: 1;
+  background: repeating-linear-gradient(90deg, rgba(237, 234, 228, .5) 0 4px, transparent 4px 10px) 3px 50% / 100% 3px no-repeat, #0D0C0B; }
+.item.k-video::before { top: 0; } .item.k-video::after { bottom: 0; }
+.item.k-video .tiles { top: 7px; bottom: 7px; box-shadow: inset 1px 0 0 rgba(0, 0, 0, .35); }
+.item.k-video .lbl-chip { top: 10px; }
+.grip { position: absolute; top: 0; bottom: 0; width: 9px; z-index: 3; cursor: ew-resize; display: grid; place-items: center; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.grip::before { content: ""; width: 3px; height: 40%; max-height: 18px; border-radius: 2px; background: var(--select); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.grip.s { left: 0; } .grip.e { right: 0; }
+@media (hover: hover) and (pointer: fine) { .item:hover .grip { opacity: 1; } }
+.item[aria-pressed="true"] .grip { opacity: 1; }
+.item[aria-pressed="true"] { border-color: var(--select); box-shadow: 0 0 0 1px var(--select), 0 0 0 4px color-mix(in srgb, var(--select) 22%, transparent), 0 4px 12px rgba(0, 0, 0, .35); z-index: 2; }
+.item:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; z-index: 3; }
+.tl-row.is-locked .item { cursor: not-allowed; }
+.fade { position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none; }
+.fade.in { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .8), transparent); }
+.fade.out { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, .8), transparent); }
+.fade svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fade line { stroke: #fff; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.fade-knob { position: absolute; top: 2px; width: 10px; height: 10px; z-index: 3; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, .6); transform: translateX(-50%); }
+.xfade { position: absolute; z-index: 3; display: grid; place-items: center; border: 1px solid var(--select); border-radius: var(--r-sm); background: color-mix(in srgb, var(--s1) 72%, transparent); color: var(--tx); padding: 0; cursor: pointer; backdrop-filter: blur(2px); }
+.xfade svg { width: 100%; height: 100%; }
+.xfade line { stroke: currentColor; stroke-width: 1.5; }
+@media (hover: hover) and (pointer: fine) { .xfade:hover { background: var(--s1); } }
+.wave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wave .bars { fill: var(--wave); opacity: .9; }
+.wave .gain { fill: none; stroke: var(--gain-line); stroke-width: 1.5; }
+.wave .shade { fill: rgba(0, 0, 0, .28); }
+[data-theme="light"] .wave .shade { fill: rgba(255, 255, 255, .6); }
+.playhead { position: absolute; top: 0; bottom: 0; width: 0; z-index: 5; border-left: 2px solid var(--playhead); pointer-events: none; transform: translateX(-1px); box-shadow: 0 0 8px color-mix(in srgb, var(--playhead) 45%, transparent); }
+.playhead::before { content: ""; position: absolute; top: 0; left: -7px; width: 12px; height: 14px; background: var(--playhead); clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
+
+/* status bar */
+.status { display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-3); font-size: var(--fs-sm); color: var(--tx2); white-space: nowrap; min-width: 0; }
+.status .proj-name { color: var(--tx); font-weight: 600; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin: 0 6px 1px 8px; vertical-align: middle; }
+.status .btn { height: 22px; font-size: var(--fs-sm); }
+.status .warnlink { color: var(--warn); }
+
+/* data state */
+.only-empty { display: none; }
+.app[data-state="empty"] .only-empty { display: revert; }
+.app[data-state="empty"] .empty.only-empty, .app[data-state="empty"] .wl-empty.only-empty { display: grid; }
+.app[data-state="empty"] .only-busy { display: none !important; }
+
+/* =====================================================================
+   DIALOGS (export, about, new project)
+   ===================================================================== */
+.scrim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--sp-5); background: var(--scrim); backdrop-filter: blur(3px); opacity: 0; transition: opacity var(--dur-mid) var(--ease-out); }
+.scrim[hidden] { display: none; }
+.scrim.open { opacity: 1; }
+.dialog { width: min(560px, 100%); max-height: calc(100% - 16px); display: flex; flex-direction: column; border-radius: var(--r-xl); background: var(--s1); color: var(--tx); box-shadow: var(--shadow-pop); overflow: hidden;
+  transform: scale(.97); transition: transform var(--dur-mid) var(--ease-out); }
+.scrim.open .dialog { transform: none; }
+.dialog.wide { width: min(680px, 100%); }
+.dlg-head { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4) var(--sp-4) var(--sp-3) var(--sp-5); }
+.dlg-head .tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-tx); flex: 0 0 auto; }
+.dlg-head h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.dlg-head p { margin: 2px 0 0; color: var(--tx2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.dlg-head > div { flex: 1; min-width: 0; }
+.dlg-body { padding: var(--sp-2) var(--sp-5) var(--sp-4); overflow: auto; }
+.dlg-foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--s1) 70%, var(--bg)); }
+.dlg-foot .note { margin-right: auto; color: var(--tx3); font-size: var(--fs-sm); }
+fieldset.grp { border: 0; margin: 0 0 var(--sp-4); padding: 0; min-width: 0; }
+fieldset.grp legend { padding: 0; margin-bottom: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--tx2); }
+.choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.choice label { position: relative; display: grid; justify-items: center; gap: 6px; padding: var(--sp-3) var(--sp-2) 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s2); text-align: center; cursor: default; transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.choice .shape { display: block; border: 1.5px solid var(--tx3); border-radius: 3px; }
+.choice .shape.w { width: 44px; height: 25px; } .choice .shape.w.s { width: 36px; height: 20px; } .choice .shape.t { width: 20px; height: 36px; }
+.choice b { font-size: var(--fs-md); font-weight: 600; }
+.choice small { color: var(--tx2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .choice label:hover { border-color: var(--line-strong); } }
+.choice label:has(input:checked) { border-color: var(--select); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--select); }
+.choice label:has(input:checked) .shape { border-color: var(--accent-tx); background: color-mix(in srgb, var(--primary) 25%, transparent); }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; gap: 2px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); }
+.seg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg label { position: relative; display: block; padding: 6px 8px; border-radius: 7px; text-align: center; font-size: var(--fs-sm); font-weight: 500; color: var(--tx2); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.seg label:has(input:checked) { background: var(--s2); color: var(--tx); box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 0 0 1px var(--line); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.switch-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s2); }
+.switch-row > span:first-child { flex: 1; }
+.switch-row b { display: block; font-weight: 500; }
+.switch-row small { color: var(--tx2); font-size: var(--fs-xs); }
+.switch { position: relative; width: 38px; height: 22px; flex: 0 0 auto; }
+.switch input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.switch i { position: absolute; inset: 0; border-radius: 11px; background: var(--s3); border: 1px solid var(--line-strong); transition: background-color var(--dur-fast) var(--ease-out); pointer-events: none; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); transition: transform var(--dur-mid) var(--ease-out); }
+.switch input:checked + i { background: var(--primary); border-color: rgba(0, 0, 0, .2); }
+.switch input:checked + i::after { transform: translateX(16px); }
+.switch input:focus-visible + i { outline: 2px solid var(--focus); outline-offset: 2px; }
+.field { display: grid; gap: 6px; margin-bottom: var(--sp-4); }
+.field label { font-size: var(--fs-sm); font-weight: 600; color: var(--tx2); }
+.txt, .sel { height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--s2); color: var(--tx); font: inherit; }
+.txt:focus-visible, .sel:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* export states */
+.xs { display: none; }
+#dlg-export[data-state="setup"] .xs-setup, #dlg-export[data-state="progress"] .xs-progress,
+#dlg-export[data-state="done"] .xs-done, #dlg-export[data-state="error"] .xs-error { display: block; }
+#dlg-export[data-state="setup"] .xf-setup, #dlg-export[data-state="progress"] .xf-progress,
+#dlg-export[data-state="done"] .xf-done, #dlg-export[data-state="error"] .xf-error { display: flex; }
+.xf { display: none; gap: var(--sp-2); }
+.prog { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-4); align-items: center; padding: var(--sp-2) 0 var(--sp-3); }
+.prog .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-sm); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.prog .pct { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.prog .pct b { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.prog .pct span { color: var(--tx2); font-size: var(--fs-sm); }
+.pbar { height: 8px; border-radius: 4px; background: var(--s3); overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 42%; border-radius: 4px; background: linear-gradient(90deg, var(--primary-press), var(--primary-hi)); transition: width var(--dur-mid) var(--ease-out); }
+.prog small { display: block; margin-top: 6px; color: var(--tx3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.result { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3); border-radius: var(--r-md); }
+.result.ok { background: var(--ok-bg); color: var(--ok); }
+.result.bad { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-line); }
+.result b { display: block; color: var(--tx); font-weight: 600; }
+.result p { margin: 2px 0 0; color: var(--tx2); font-size: var(--fs-sm); }
+.result .ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.result .ring svg { color: var(--s1); }
+/* about */
+.about-hero { display: flex; gap: var(--sp-4); align-items: center; padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.about-hero svg { width: 72px; height: 72px; flex: 0 0 auto; }
+.about-hero h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+.about-hero p { margin: 2px 0 0; color: var(--tx2); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px var(--sp-4); margin: 0 0 var(--sp-4); font-size: var(--fs-sm); }
+.kv dt { color: var(--tx2); }
+.kv dd { margin: 0; color: var(--tx); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kv code, .mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.lgpl { margin: 0 0 var(--sp-4); padding: var(--sp-3); border-radius: var(--r-md); background: var(--s2); border: 1px solid var(--line); color: var(--tx2); font-size: var(--fs-sm); }
+.lgpl b { color: var(--tx); }
+details.cfg { margin-bottom: var(--sp-4); font-size: var(--fs-sm); }
+details.cfg summary { cursor: default; color: var(--tx2); font-weight: 600; padding: 4px 0; border-radius: 4px; }
+details.cfg pre { margin: var(--sp-2) 0 0; padding: var(--sp-3); border-radius: var(--r-md); background: var(--deck-bg); color: #D6D1C9; font-family: var(--font-mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+table.lic { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+table.lic caption { text-align: left; font-weight: 600; color: var(--tx2); margin-bottom: var(--sp-2); }
+table.lic th { text-align: left; font-weight: 600; color: var(--tx2); background: var(--s2); padding: 7px 10px; border-bottom: 1px solid var(--line); }
+table.lic td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+table.lic tr:last-child td { border-bottom: 0; }
+table.lic tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--s2) 50%, transparent); }
+.lic-tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--fs-xs); font-weight: 600; background: var(--s3); color: var(--tx); }
+.lic-tag.lgpl-t { background: var(--accent-soft); color: var(--accent-tx); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* keep opacity and colour, drop movement */
+  .create, .proj, .dialog, .switch i::after, .pbar i { transition: none; transform: none !important; }
+  .scrim.open .dialog { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Demo controls (not part of the app) -->
+<div class="demo" id="demo" role="region" aria-label="Điều khiển bản demo" data-screen="editor">
+  <strong>BETO · demo làm mới giao diện (T-075)</strong>
+  <fieldset><legend>Màn hình</legend>
+    <label><input type="radio" name="screen" value="welcome"><span>Bắt đầu</span></label>
+    <label><input type="radio" name="screen" value="editor" checked><span>Màn dựng</span></label>
+    <label><input type="radio" name="screen" value="export"><span>Xuất video</span></label>
+    <label><input type="radio" name="screen" value="about"><span>Giới thiệu</span></label>
+  </fieldset>
+  <fieldset><legend>Giao diện</legend>
+    <label><input type="radio" name="theme" value="dark" checked><span>Tối</span></label>
+    <label><input type="radio" name="theme" value="light"><span>Sáng</span></label>
+  </fieldset>
+  <fieldset><legend>Dữ liệu</legend>
+    <label><input type="radio" name="data" value="busy" checked><span>Có dự án</span></label>
+    <label><input type="radio" name="data" value="empty"><span>Trống</span></label>
+  </fieldset>
+  <fieldset class="exp-only"><legend>Trạng thái xuất</legend>
+    <label><input type="radio" name="export" value="setup" checked><span>Thiết lập</span></label>
+    <label><input type="radio" name="export" value="progress"><span>Đang xuất</span></label>
+    <label><input type="radio" name="export" value="done"><span>Xong</span></label>
+    <label><input type="radio" name="export" value="error"><span>Lỗi</span></label>
+  </fieldset>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="aiBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34302C"/><stop offset="1" stop-color="#121110"/></linearGradient>
+    <radialGradient id="aiGlow" cx=".5" cy=".52" r=".42"><stop offset="0" stop-color="#F2B544" stop-opacity=".55"/><stop offset="1" stop-color="#F2B544" stop-opacity="0"/></radialGradient>
+    <linearGradient id="aiAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset=".55" stop-color="#F2B544"/><stop offset="1" stop-color="#DB8F24"/></linearGradient>
+  </defs>
+  <!-- app icon, option A (same drawing as icon-option-a.svg; rounded rect stands in for the squircle at UI sizes) -->
+  <symbol id="app-icon" viewBox="100 100 824 824"><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#aiBg)"/><circle cx="512" cy="530" r="400" fill="url(#aiGlow)"/><rect x="232" y="292" width="560" height="440" rx="72" fill="url(#aiAmber)"/><g fill="#2A1C08" fill-opacity=".82"><rect x="306" y="324" width="44" height="30" rx="9"/><rect x="390" y="324" width="44" height="30" rx="9"/><rect x="474" y="324" width="44" height="30" rx="9"/><rect x="558" y="324" width="44" height="30" rx="9"/><rect x="642" y="324" width="44" height="30" rx="9"/><rect x="306" y="670" width="44" height="30" rx="9"/><rect x="390" y="670" width="44" height="30" rx="9"/><rect x="474" y="670" width="44" height="30" rx="9"/><rect x="558" y="670" width="44" height="30" rx="9"/><rect x="642" y="670" width="44" height="30" rx="9"/></g><path d="M452 410 Q452 392 468 401 L618 494 Q634 512 618 530 L468 623 Q452 632 452 614 Z" fill="#1E1606"/></symbol>
+  <!-- one icon set, 16 px grid, 1.5 stroke (T-067 set + sun, moon, check, info, clock, folder-film) -->
+  <symbol id="i-new" viewBox="0 0 16 16"><path d="M9 1.75H4.5c-.97 0-1.75.78-1.75 1.75v9c0 .97.78 1.75 1.75 1.75h7c.97 0 1.75-.78 1.75-1.75V6L9 1.75ZM9 1.75V6h4.25M8 8.25v3.5M6.25 10h3.5"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h3l1.5 1.75h5c.83 0 1.5.67 1.5 1.5v6.25c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M3.25 2.25h7.5l3 3v7.5c0 .55-.45 1-1 1h-9.5c-.55 0-1-.45-1-1v-9.5c0-.55.45-1 1-1ZM5.25 2.25v3h5v-3M5 13.75v-4h6v4"/></symbol>
+  <symbol id="i-saveas" viewBox="0 0 16 16"><path d="M7 13.75H3.25c-.55 0-1-.45-1-1v-9.5c0-.55.45-1 1-1h7.5l3 3v2M5.25 2.25v3h5v-3M9.5 14l.45-1.8 3.3-3.3 1.35 1.35-3.3 3.3Z"/></symbol>
+  <symbol id="i-import" viewBox="0 0 16 16"><path d="M8 1.75v7.5M5 6.25l3 3 3-3M1.75 9.5h3l1 1.75h4.5l1-1.75h3v3c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5 2.5 6.5l3 3M2.75 6.5h6.75a3.75 3.75 0 0 1 0 7.5H7"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5H6.5a3.75 3.75 0 0 0 0 7.5H9"/></symbol>
+  <symbol id="i-split" viewBox="0 0 16 16"><circle cx="4" cy="4.5" r="1.75"/><circle cx="4" cy="11.5" r="1.75"/><path d="M5.5 5.5 13.5 12M5.5 10.5 13.5 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5M6.25 4.25v-1.5h3.5v1.5M4 4.25l.6 9.1c.05.5.46.9.97.9h4.86c.5 0 .92-.4.97-.9l.6-9.1M6.75 7v4.5M9.25 7v4.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M3 3.25h10M8 3.25v10M6 13.25h4"/></symbol>
+  <symbol id="i-srt-in" viewBox="0 0 16 16"><path d="M1.75 4.75h6M1.75 7.75h4M1.75 10.75h6M12 2.5v8M9.5 8.25 12 10.75l2.5-2.5M9.5 13.5h5"/></symbol>
+  <symbol id="i-srt-out" viewBox="0 0 16 16"><path d="M1.75 4.75h6M1.75 7.75h4M1.75 10.75h6M12 10.75v-8M9.5 5 12 2.5 14.5 5M9.5 13.5h5"/></symbol>
+  <symbol id="i-export" viewBox="0 0 16 16"><path d="M8 10V1.75M5 4.75l3-3 3 3M5.5 7H3.75c-.55 0-1 .45-1 1v5.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V8c0-.55-.45-1-1-1H10.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 2.9v10.2c0 .4.45.65.8.43l8-5.1a.5.5 0 0 0 0-.86l-8-5.1A.5.5 0 0 0 5 2.9Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><rect x="3.75" y="2.75" width="3" height="10.5" rx=".75"/><rect x="9.25" y="2.75" width="3" height="10.5" rx=".75"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><rect x="2.5" y="3" width="1.75" height="10" rx=".6"/><path d="M13 3.6v8.8c0 .4-.45.63-.78.4L5.9 8.4a.5.5 0 0 1 0-.8l6.32-4.4c.33-.23.78 0 .78.4Z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 16 16"><rect x="11.75" y="3" width="1.75" height="10" rx=".6"/><path d="M3 3.6v8.8c0 .4.45.63.78.4l6.32-4.4a.5.5 0 0 0 0-.8L3.78 3.2C3.45 2.97 3 3.2 3 3.6Z"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 16 16"><path d="M2.25 6v4h2.5l3.5 3V3l-3.5 3ZM10.5 5.75a3 3 0 0 1 0 4.5M12.25 3.75a5.5 5.5 0 0 1 0 8.5"/></symbol>
+  <symbol id="i-spk-off" viewBox="0 0 16 16"><path d="M2.25 6v4h2.5l3.5 3V3l-3.5 3ZM10.5 6l4 4M14.5 6l-4 4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M4 7.25h8v6.5H4ZM5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 16 16"><path d="M4 7.25h8v6.5H4ZM5.5 7.25V5a2.5 2.5 0 0 1 4.9-.7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.25 8 3.25 14.5 8 14.5 8 12 12.75 8 12.75 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M1.5 8S4 3.25 8 3.25 14.5 8 14.5 8 12 12.75 8 12.75 1.5 8 1.5 8ZM2.5 2.5l11 11"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 16 16"><path d="M3 2.75v5a5 5 0 0 0 10 0v-5h-3v5a2 2 0 0 1-4 0v-5ZM3 5.25h3M10 5.25h3"/></symbol>
+  <symbol id="i-ripple" viewBox="0 0 16 16"><path d="M1.75 4.5h3.5v7h-3.5M14.25 4.5h-3.5v7h3.5M9.5 8H6.75M8 6.5 6.5 8 8 9.5"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5M5 7h4M7 5v4"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5M5 7h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2 14.5 13.5h-13ZM8 6.5v3M8 11.5v.01"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.75 3.25v3h3M3.1 6.25A5.25 5.25 0 1 1 3.75 10.5"/></symbol>
+  <symbol id="i-detach" viewBox="0 0 16 16"><path d="M7 4.25l1.25-1.25a2.65 2.65 0 0 1 3.75 3.75L10.75 8M9 11.75l-1.25 1.25a2.65 2.65 0 0 1-3.75-3.75L5.25 8M2 5.5h1.5M5.5 2v1.5M14 10.5h-1.5M10.5 14v-1.5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v10.5H2.25ZM5 2.75v10.5M11 2.75v10.5M2.25 6H5M2.25 10H5M11 6h2.75M11 10h2.75"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 16 16"><path d="M1.75 3.75h12.5v8.5H1.75ZM4.25 9.25h4.5M10.25 9.25h1.5M4.25 6.75h1.5M7.25 6.75h4.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 16 16"><path d="M6 12V3.5l7-1.5v8.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.75 5.75 0 1 1 6.4 2.5a4.6 4.6 0 0 0 7.1 7.1Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.25 8.5l3 3 6.5-7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4M8 4.75v.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></symbol>
+</svg>
+
+<div class="app" id="app" data-screen="editor" data-aspect="169" data-state="busy">
+
+  <!-- =================== WELCOME / PROJECT LIBRARY =================== -->
+  <section class="screen" id="scr-welcome" aria-labelledby="wl-h1">
+    <div class="wl">
+      <div class="wl-top">
+        <span class="brand"><svg aria-hidden="true"><use href="#app-icon"/></svg>BETO <span class="ver">0.1.0</span></span>
+        <span class="grow"></span>
+        <button class="btn ico" type="button" data-theme-toggle aria-label="Chuyển sang giao diện sáng" title="Đổi giao diện sáng / tối"><svg class="i"><use href="#i-sun"/></svg></button>
+        <button class="btn" type="button" data-open="dlg-about"><svg class="i"><use href="#i-info"/></svg>Giới thiệu</button>
+      </div>
+
+      <div class="wl-hero">
+        <div>
+          <h1 id="wl-h1">Bắt đầu dựng video</h1>
+          <p class="lead">Chọn khung hình cho dự án mới, hoặc mở tiếp một dự án đang làm. Mọi thứ chạy trên máy Mac của bạn.</p>
+          <div class="acts">
+            <button class="btn sec lg" type="button" data-go="editor"><svg class="i"><use href="#i-open"/></svg>Mở dự án…</button>
+            <small><kbd>⌘</kbd> <kbd>O</kbd></small>
+          </div>
+        </div>
+        <button class="create" type="button" data-open="dlg-new" data-aspect="169">
+          <span class="art"><span class="land sc sc-beach"></span></span>
+          <span class="cap"><span><b>Dự án ngang 16:9</b><small>1920×1080 · YouTube, máy tính</small></span><span class="plus" aria-hidden="true"><svg class="i"><use href="#i-plus"/></svg></span></span>
+        </button>
+        <button class="create" type="button" data-open="dlg-new" data-aspect="916">
+          <span class="art"><span class="port sc sc-hoian"></span></span>
+          <span class="cap"><span><b>Dự án dọc 9:16</b><small>1080×1920 · Reels, TikTok, Shorts</small></span><span class="plus" aria-hidden="true"><svg class="i"><use href="#i-plus"/></svg></span></span>
+        </button>
+      </div>
+
+      <div class="banner only-busy" role="status">
+        <svg class="i lg" aria-hidden="true"><use href="#i-reset"/></svg>
+        <p><b>Khôi phục dự án chưa lưu?</b> Lần làm việc trước với “Vlog Đà Nẵng” kết thúc khi chưa lưu.</p>
+        <button class="btn sm" type="button">Bỏ</button>
+        <button class="btn sm" type="button">Để sau</button>
+        <button class="btn sm sec" type="button" data-go="editor">Khôi phục</button>
+      </div>
+
+      <div class="sec-head"><h2>Gần đây</h2><span class="count only-busy">5 dự án</span></div>
+      <ul class="recent only-busy" aria-label="Dự án gần đây">
+        <li class="proj"><button type="button" data-go="editor" aria-label="Mở Vlog Đà Nẵng">
+          <span class="th"><span class="sc sc-beach"></span><span class="tags"><span class="chip">16:9</span><span class="chip">01:04</span></span></span>
+          <span class="info"><b>Vlog Đà Nẵng</b><span>Sửa lúc 14:32 · 08/12/2026</span></span></button></li>
+        <li class="proj"><button type="button" data-go="editor" aria-label="Mở Phố cổ Hội An lên đèn">
+          <span class="th port"><span class="sc sc-hoian"></span><span class="portframe sc sc-hoian"></span><span class="tags"><span class="chip">9:16</span><span class="chip">00:42</span></span></span>
+          <span class="info"><b>Phố cổ Hội An lên đèn</b><span>Sửa lúc 21:05 · 05/12/2026</span></span></button></li>
+        <li class="proj"><button type="button" data-go="editor" aria-label="Mở Phỏng vấn bà Năm ở Sơn Trà">
+          <span class="th"><span class="sc sc-interview"></span><span class="tags"><span class="chip">16:9</span><span class="chip">03:05</span></span></span>
+          <span class="info"><b>Phỏng vấn bà Năm ở Sơn Trà</b><span>Sửa lúc 09:18 · 28/11/2026</span></span></button></li>
+        <li class="proj"><button type="button" data-go="editor" aria-label="Mở Cầu Rồng phun lửa">
+          <span class="th port"><span class="sc sc-fire"></span><span class="portframe sc sc-fire"></span><span class="tags"><span class="chip">9:16</span><span class="chip">00:30</span></span></span>
+          <span class="info"><b>Cầu Rồng phun lửa</b><span>Sửa lúc 22:47 · 22/11/2026</span></span></button></li>
+        <li class="proj missing">
+          <span class="th"><span class="sc sc-bridge"></span><span class="miss"><svg class="i lg" aria-hidden="true"><use href="#i-warn"/></svg>Không tìm thấy</span></span>
+          <span class="info"><b>Đám cưới Hải &amp; Ngân</b><span>~/Phim/BETO đã bị đổi tên hoặc xoá</span></span>
+          <button class="btn sm sec rm" type="button" aria-label="Xoá Đám cưới Hải &amp; Ngân khỏi danh sách gần đây"><svg class="i"><use href="#i-x"/></svg>Xoá khỏi danh sách</button></li>
+      </ul>
+      <div class="wl-empty only-empty"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><p>Chưa có dự án nào gần đây.</p><p style="color:var(--tx3);font-size:var(--fs-sm)">Tạo dự án ngang hoặc dọc ở trên để bắt đầu.</p></div>
+    </div>
+  </section>
+
+  <!-- =================== EDITOR =================== -->
+  <section class="screen" id="scr-editor" aria-label="Màn dựng">
+    <header class="toolbar" role="toolbar" aria-label="BETO">
+      <span class="wordmark"><svg aria-hidden="true"><use href="#app-icon"/></svg>BETO</span>
+      <div class="island collapse" role="group" aria-label="Dự án">
+        <button class="btn" type="button" title="Tạo mới (⌘N)" data-go="welcome"><svg class="i"><use href="#i-new"/></svg><span class="lbl">Tạo mới</span></button>
+        <button class="btn" type="button" title="Mở (⌘O)"><svg class="i"><use href="#i-open"/></svg><span class="lbl">Mở</span></button>
+        <button class="btn" type="button" title="Lưu (⌘S)"><svg class="i"><use href="#i-save"/></svg><span class="lbl">Lưu</span></button>
+        <button class="btn" type="button" title="Lưu thành… (⇧⌘S)"><svg class="i"><use href="#i-saveas"/></svg><span class="lbl">Lưu thành…</span></button>
+      </div>
+      <button class="btn sec" type="button"><svg class="i"><use href="#i-import"/></svg>Nhập media</button>
+      <div class="island" role="group" aria-label="Lịch sử">
+        <button class="btn ico" type="button" aria-label="Hoàn tác" title="Hoàn tác (⌘Z)"><svg class="i"><use href="#i-undo"/></svg></button>
+        <button class="btn ico" type="button" aria-label="Làm lại" title="Làm lại (⇧⌘Z)" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="island collapse" role="group" aria-label="Chữ và phụ đề">
+        <button class="btn" type="button" title="Thêm chữ tại đầu phát"><svg class="i"><use href="#i-text"/></svg><span class="lbl">Thêm chữ</span></button>
+        <button class="btn" type="button" title="Nhập SRT"><svg class="i"><use href="#i-srt-in"/></svg><span class="lbl">Nhập SRT</span></button>
+        <button class="btn" type="button" title="Xuất SRT"><svg class="i"><use href="#i-srt-out"/></svg><span class="lbl">Xuất SRT</span></button>
+      </div>
+      <span class="grow"></span>
+      <button class="btn ico" type="button" data-theme-toggle aria-label="Chuyển sang giao diện sáng" title="Đổi giao diện sáng / tối"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="btn pri" type="button" data-open="dlg-export" id="btnExport"><svg class="i"><use href="#i-export"/></svg>Xuất video</button>
+    </header>
+
+    <main class="workspace">
+      <!-- MEDIA BIN -->
+      <section class="panel" aria-labelledby="h-bin">
+        <div class="panel-head"><h2 id="h-bin">Thư viện media</h2><span class="meta only-busy">5</span><span class="grow"></span>
+          <button class="btn sm ico" type="button" aria-label="Nhập media" title="Nhập media"><svg class="i"><use href="#i-plus"/></svg></button></div>
+        <div class="panel-body">
+          <div class="notice only-busy" role="alert"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p>Đã bỏ qua 1 tệp (không phải media được hỗ trợ).</p>
+            <button class="btn sm ico" type="button" aria-label="Đóng thông báo"><svg class="i"><use href="#i-x"/></svg></button></div>
+          <ul class="bin-list only-busy" aria-label="Thư viện media">
+            <li class="asset" draggable="true" aria-current="true"><span class="thumb sc sc-beach" aria-hidden="true"><span class="dur">0:24</span></span><span><span class="name">bai-bien-my-khe.mp4</span><span class="meta">1920×1080</span></span></li>
+            <li class="asset" draggable="true"><span class="thumb sc sc-bridge" aria-hidden="true"><span class="dur">0:41</span></span><span><span class="name">cau-rong-dem.mp4</span><span class="meta"><span class="badge">4K</span>25 khung/giây</span></span></li>
+            <li class="asset" draggable="true"><span class="thumb sc sc-hoian" aria-hidden="true"><span class="dur">1:12</span></span><span><span class="name">pho-co-hoi-an.mov</span><span class="meta"><span class="badge">VFR</span>1920×1080</span></span></li>
+            <li class="asset" draggable="true"><span class="thumb sc sc-interview" aria-hidden="true"><span class="dur">3:05</span></span><span><span class="name" title="Phỏng vấn bà Năm ở Sơn Trà.mov">Phỏng vấn bà Năm ở Sơn Trà.mov</span><span class="meta"><span class="badge">4K</span><span class="badge">VFR</span></span></span>
+              <span class="job"><span class="bar" role="progressbar" aria-label="Bản proxy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i></i></span><span>Bản proxy 62%</span><button class="btn sm" type="button">Huỷ</button></span></li>
+            <li class="asset" draggable="true"><span class="thumb sc sc-audio" aria-hidden="true"><svg class="i"><use href="#i-music"/></svg><span class="dur">2:48</span></span><span><span class="name">nhac-nen-acoustic.m4a</span><span class="meta"><span class="badge">AUDIO</span>48 kHz</span></span></li>
+          </ul>
+          <div class="empty only-empty"><div class="drop"><svg class="i lg" aria-hidden="true"><use href="#i-import"/></svg><p>Chưa có media. Nhập tệp hoặc kéo thả vào đây.</p><button class="btn sec" type="button"><svg class="i"><use href="#i-import"/></svg>Nhập media</button></div></div>
+        </div>
+      </section>
+
+      <!-- PREVIEW -->
+      <section class="panel preview" aria-labelledby="h-prev">
+        <div class="panel-head"><h2 id="h-prev">Xem trước</h2><span class="grow"></span><span class="meta" id="fmt">16:9 · 1920×1080 · 30 khung/giây</span></div>
+        <div class="panel-body">
+          <div class="stage">
+            <div class="frame" role="img" aria-label="Xem trước khung hình dự án">
+              <div class="sc sc-beach only-busy"></div>
+              <div class="ov-title only-busy">Đà Nẵng, tháng 10</div>
+              <div class="ov-sub only-busy">Ăn quả nhớ kẻ trồng cây, đường ưu ái ở Đà Nẵng</div>
+              <p class="stage-msg only-empty" role="status">Thêm clip vào dòng thời gian để xem trước.</p>
+            </div>
+          </div>
+          <div class="transport" role="group" aria-label="Điều khiển phát">
+            <button class="btn ico" type="button" id="stepBack" aria-label="Lùi một khung" title="Lùi một khung (←)"><svg class="i fill"><use href="#i-back"/></svg></button>
+            <button class="btn ico play" type="button" id="play" aria-label="Phát" aria-pressed="false" title="Phát / Tạm dừng (Space)"><svg class="i fill"><use href="#i-play"/></svg></button>
+            <button class="btn ico" type="button" id="stepFwd" aria-label="Tiến một khung" title="Tiến một khung (→)"><svg class="i fill"><use href="#i-fwd"/></svg></button>
+            <span class="deck" aria-live="off"><b id="tc">00:10:06</b><span id="tcTotal">/ 01:04:00</span></span>
+            <input class="seek" id="seek" type="range" min="0" max="1920" step="1" value="306" aria-label="Vị trí đầu phát">
+          </div>
+        </div>
+      </section>
+
+      <!-- INSPECTOR -->
+      <aside class="panel" aria-labelledby="h-insp">
+        <div class="panel-head"><h2 id="h-insp">Thuộc tính</h2></div>
+        <div class="panel-body" id="insp">
+          <p class="empty only-empty">Chọn một mục trên dòng thời gian để chỉnh sửa.</p>
+          <div class="only-busy">
+            <div class="sel-card"><span class="thumb sc sc-beach" id="selThumb" aria-hidden="true"></span><span><b id="selName">bai-bien-my-khe.mp4</b><span id="selMeta">Video 1 · 00:00:00 → 00:18:00 · 18,0 giây</span></span></div>
+            <p class="hint" id="selNote" hidden>Bản demo chỉ vẽ Thuộc tính của clip video và clip âm thanh.</p>
+            <section class="isec" id="secFx" aria-labelledby="h-fx">
+              <h3 id="h-fx"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg>Hiệu ứng</h3>
+              <div role="group" aria-labelledby="h-color">
+                <h4 id="h-color">Chỉnh màu</h4>
+                <div class="fld"><label for="f-br">Độ sáng (−1 … 1)</label><input class="num" id="f-br" inputmode="decimal" value="0,10"><input type="range" min="-1" max="1" step="0.05" value="0.1" aria-label="Độ sáng" data-for="f-br"></div>
+                <div class="fld"><label for="f-ct">Tương phản (0 … 2)</label><input class="num" id="f-ct" inputmode="decimal" value="1,15"><input type="range" min="0" max="2" step="0.05" value="1.15" aria-label="Tương phản" data-for="f-ct"></div>
+                <div class="fld"><label for="f-sat">Độ bão hoà (0 … 3)</label><input class="num" id="f-sat" inputmode="decimal" value="1,20"><input type="range" min="0" max="3" step="0.05" value="1.2" aria-label="Độ bão hoà" data-for="f-sat"></div>
+                <div class="sec-actions"><button class="btn sm" type="button"><svg class="i"><use href="#i-reset"/></svg>Đặt lại màu</button></div>
+              </div>
+              <div role="group" aria-labelledby="h-tr">
+                <h4 id="h-tr">Chuyển cảnh</h4>
+                <div class="fld"><label for="f-fi">Hiện dần từ đen (giây, 0 = tắt)</label><input class="num" id="f-fi" inputmode="decimal" value="1,0"></div>
+                <div class="fld"><label for="f-fo">Tối dần về đen (giây, 0 = tắt)</label><input class="num" id="f-fo" inputmode="decimal" value="0"></div>
+                <div class="fld"><label for="f-xf">Chồng mờ với clip sau (giây, 0 = tắt)</label><input class="num" id="f-xf" inputmode="decimal" value="1,0"></div>
+              </div>
+            </section>
+            <section class="isec" id="secAu" aria-labelledby="h-au">
+              <h3 id="h-au"><svg class="i" aria-hidden="true"><use href="#i-spk"/></svg>Âm thanh</h3>
+              <div class="fld"><label for="f-cg">Âm lượng clip (dB)</label><input class="num" id="f-cg" inputmode="decimal" value="−3,0"><input type="range" min="-60" max="12" step="0.5" value="-3" aria-label="Âm lượng clip" data-for="f-cg"></div>
+              <div class="fld"><label for="f-tg">Âm lượng track “Video 1” (dB)</label><input class="num" id="f-tg" inputmode="decimal" value="0,0"><input type="range" min="-60" max="12" step="0.5" value="0" aria-label="Âm lượng track Video 1" data-for="f-tg"></div>
+              <div class="row2">
+                <div class="fld"><label for="f-afi">Mờ dần vào (giây)</label><input class="num" id="f-afi" inputmode="decimal" value="0,5"></div>
+                <div class="fld"><label for="f-afo">Mờ dần ra (giây)</label><input class="num" id="f-afo" inputmode="decimal" value="0,5"></div>
+              </div>
+              <button class="btn sec block" type="button" id="detach"><svg class="i"><use href="#i-detach"/></svg>Tách audio</button>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <!-- TIMELINE -->
+      <section class="panel timeline-panel" aria-labelledby="h-tl">
+        <div class="panel-head">
+          <h2 id="h-tl">Dòng thời gian</h2>
+          <span class="vsep" aria-hidden="true"></span>
+          <div class="tl-tools" role="toolbar" aria-label="Công cụ dòng thời gian">
+            <button class="btn sm" type="button" title="Cắt tại đầu phát (S)"><svg class="i"><use href="#i-split"/></svg>Cắt</button>
+            <button class="btn sm" type="button" title="Xoá (Delete)"><svg class="i"><use href="#i-trash"/></svg>Xoá</button>
+            <span class="vsep" aria-hidden="true"></span>
+            <button class="btn sm" type="button" aria-pressed="true" data-toggle><svg class="i"><use href="#i-magnet"/></svg>Bắt dính</button>
+            <button class="btn sm" type="button" aria-pressed="false" data-toggle><svg class="i"><use href="#i-ripple"/></svg>Xoá nối liền (ripple)</button>
+            <span class="vsep" aria-hidden="true"></span>
+            <span class="collapse" role="group" aria-label="Thêm track" style="display:flex;gap:2px">
+              <button class="btn sm" type="button" title="+ Track video" aria-label="+ Track video"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-film"/></svg><span class="lbl">Track video</span></button>
+              <button class="btn sm" type="button" title="+ Track âm thanh" aria-label="+ Track âm thanh"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-music"/></svg><span class="lbl">Track âm thanh</span></button>
+              <button class="btn sm" type="button" title="+ Track chữ" aria-label="+ Track chữ"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-text"/></svg><span class="lbl">Track chữ</span></button>
+              <button class="btn sm" type="button" title="+ Track phụ đề" aria-label="+ Track phụ đề"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-cc"/></svg><span class="lbl">Track phụ đề</span></button>
+            </span>
+          </div>
+          <span class="grow"></span>
+          <div class="zoom" role="group" aria-label="Thu phóng">
+            <button class="btn sm ico" type="button" id="zout" aria-label="Thu nhỏ" title="Thu nhỏ"><svg class="i"><use href="#i-zout"/></svg></button>
+            <span id="zlbl">18 px/giây</span>
+            <button class="btn sm ico" type="button" id="zin" aria-label="Phóng to" title="Phóng to"><svg class="i"><use href="#i-zin"/></svg></button>
+          </div>
+        </div>
+        <div class="tl-scroll" id="tlScroll"><div class="tl-canvas" id="tl"></div></div>
+      </section>
+    </main>
+
+    <footer class="status">
+      <span><span class="proj-name">Vlog Đà Nẵng</span><span class="dot" aria-hidden="true"></span>chưa lưu</span>
+      <span id="fmt2">1920×1080 · 30 khung/giây</span>
+      <button class="btn sm warnlink only-busy" type="button"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Còn 1 media thiếu. Liên kết lại</button>
+      <span class="grow"></span>
+      <button class="btn sm" type="button" data-open="dlg-about"><svg class="i"><use href="#i-info"/></svg>Giới thiệu</button>
+    </footer>
+  </section>
+
+  <!-- =================== DIALOG: NEW PROJECT =================== -->
+  <div class="scrim" id="dlg-new" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
+      <div class="dlg-head"><span class="tile" aria-hidden="true"><svg class="i lg"><use href="#i-new"/></svg></span><div><h2 id="new-title">Dự án mới</h2><p>Có thể đổi tên sau; tỉ lệ khung hình thì không.</p></div>
+        <button class="btn ico" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-body">
+        <div class="field"><label for="np-name">Tên dự án</label><input class="txt" id="np-name" value="Dự án 09/12/2026"></div>
+        <fieldset class="grp"><legend>Tỉ lệ khung hình</legend>
+          <div class="seg two"><label><input type="radio" name="np-aspect" value="169" checked>16:9 (ngang)</label><label><input type="radio" name="np-aspect" value="916">9:16 (dọc)</label></div>
+        </fieldset>
+        <div class="field"><label for="np-fps">Khung hình/giây</label><select class="sel" id="np-fps"><option>24</option><option>25</option><option selected>30</option><option>60</option></select></div>
+      </div>
+      <div class="dlg-foot"><button class="btn sec" type="button" data-close>Huỷ</button><button class="btn pri" type="button" data-go="editor">Tạo</button></div>
+    </div>
+  </div>
+
+  <!-- =================== DIALOG: EXPORT =================== -->
+  <div class="scrim" id="dlg-export-scrim" hidden>
+    <div class="dialog" id="dlg-export" role="dialog" aria-modal="true" aria-labelledby="exp-title" data-state="setup">
+      <div class="dlg-head"><span class="tile" aria-hidden="true"><svg class="i lg"><use href="#i-export"/></svg></span>
+        <div><h2 id="exp-title">Xuất video</h2><p>Vlog Đà Nẵng · 01:04:00 · 30 khung/giây</p></div>
+        <button class="btn ico" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-body">
+        <div class="xs xs-setup">
+          <fieldset class="grp"><legend>Kích thước</legend>
+            <div class="choice">
+              <label><input type="radio" name="preset" value="1080p" checked><span class="shape w"></span><b>Full HD</b><small>1920×1080</small></label>
+              <label><input type="radio" name="preset" value="720p"><span class="shape w s"></span><b>HD</b><small>1280×720</small></label>
+              <label><input type="radio" name="preset" value="v1080"><span class="shape t"></span><b>Dọc</b><small>1080×1920</small></label>
+            </div>
+          </fieldset>
+          <fieldset class="grp"><legend>Chất lượng</legend>
+            <div class="seg"><label><input type="radio" name="quality" value="low">Thấp (file nhỏ)</label><label><input type="radio" name="quality" value="std" checked>Vừa</label><label><input type="radio" name="quality" value="high">Cao (file lớn)</label></div>
+          </fieldset>
+          <div class="switch-row"><span><b id="burn-l">Ghi phụ đề vào video</b><small>Phụ đề thành một phần của hình, người xem không tắt được.</small></span>
+            <span class="switch"><input type="checkbox" role="switch" aria-labelledby="burn-l" checked><i></i></span></div>
+        </div>
+        <div class="xs xs-progress">
+          <div class="prog">
+            <span class="thumb sc sc-bridge" aria-hidden="true"></span>
+            <div>
+              <div class="pct"><b id="xpct">42%</b><span id="xeta">còn 1 phút 12 giây</span></div>
+              <div class="pbar" role="progressbar" aria-label="Tiến độ xuất" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i id="xbar"></i></div>
+              <small>Full HD 1920×1080 · Vừa · có phụ đề</small>
+            </div>
+          </div>
+          <p class="hint" style="margin:0">Có thể đóng hộp thoại; việc xuất vẫn chạy. Mở lại bằng “Xem tiến độ xuất”.</p>
+        </div>
+        <div class="xs xs-done">
+          <div class="result ok" role="status"><span class="ring"><svg class="i"><use href="#i-check"/></svg></span><div><b>Đã xuất xong.</b><p>Vlog Đà Nẵng.mp4 · 1920×1080 · 01:04:00</p></div></div>
+        </div>
+        <div class="xs xs-error">
+          <div class="result bad" role="alert"><svg class="i lg" aria-hidden="true"><use href="#i-warn"/></svg><div><b>Xuất video thất bại.</b><p>Thiếu một file media của project. Hãy liên kết lại rồi thử lại.</p></div></div>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <div class="xf xf-setup"><button class="btn sec" type="button" data-close>Huỷ</button><button class="btn pri" type="button" id="xStart"><svg class="i"><use href="#i-export"/></svg>Xuất</button></div>
+        <div class="xf xf-progress"><button class="btn danger" type="button" id="xCancel">Huỷ xuất</button><button class="btn sec" type="button" data-close>Đóng</button></div>
+        <div class="xf xf-done"><button class="btn sec" type="button" data-close>Đóng</button></div>
+        <div class="xf xf-error"><button class="btn" type="button" data-close>Đóng</button><button class="btn sec" type="button" data-close>Liên kết lại</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== DIALOG: ABOUT =================== -->
+  <div class="scrim" id="dlg-about" hidden>
+    <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="dlg-head"><div><h2 id="about-title">Giới thiệu BETO</h2></div>
+        <button class="btn ico" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="dlg-body">
+        <div class="about-hero"><svg aria-hidden="true"><use href="#app-icon"/></svg>
+          <div><h3>BETO</h3><p>Dựng video trên máy Mac, không cần mạng.</p></div></div>
+        <dl class="kv">
+          <dt>Phiên bản BETO</dt><dd>0.1.0</dd>
+          <dt>Phiên bản hợp đồng IPC</dt><dd>4</dd>
+          <dt>FFmpeg</dt><dd>9.0.2 · <span class="lic-tag lgpl-t">LGPL-2.1-or-later</span></dd>
+          <dt>Thư mục giấy phép</dt><dd><code>/Applications/BETO.app/Contents/Resources/licenses</code></dd>
+          <dt>Nguồn FFmpeg</dt><dd><code>ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz</code></dd>
+          <dt>sha256 của nguồn</dt><dd><code>8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e</code></dd>
+        </dl>
+        <p class="lgpl"><b>LGPL.</b> BETO dùng FFmpeg theo giấy phép LGPL-2.1-or-later, liên kết động với các thư viện libav*. Bạn có thể thay các thư viện trong Resources/lib bằng bản tự build từ cùng nguồn.</p>
+        <details class="cfg"><summary>Dòng cấu hình FFmpeg (ffmpeg -buildconf)</summary>
+          <pre>--enable-shared --disable-static --disable-gpl --disable-nonfree --disable-programs --enable-ffmpeg --enable-ffprobe (mẫu cho demo; app đọc dòng thật lúc chạy)</pre></details>
+        <table class="lic">
+          <caption>Giấy phép phần mềm bên thứ ba</caption>
+          <thead><tr><th scope="col">Thành phần</th><th scope="col">Giấy phép</th><th scope="col">Tệp giấy phép</th></tr></thead>
+          <tbody>
+            <tr><td>FFmpeg</td><td><span class="lic-tag lgpl-t">LGPL-2.1-or-later</span></td><td class="mono">ffmpeg/LGPL-2.1.txt</td></tr>
+            <tr><td>Be Vietnam Pro</td><td><span class="lic-tag">OFL-1.1</span></td><td class="mono">fonts/OFL-1.1.txt</td></tr>
+            <tr><td>Noto Sans</td><td><span class="lic-tag">OFL-1.1</span></td><td class="mono">fonts/OFL-1.1.txt</td></tr>
+            <tr><td>Noto Serif</td><td><span class="lic-tag">OFL-1.1</span></td><td class="mono">fonts/OFL-1.1.txt</td></tr>
+            <tr><td>electron</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+            <tr><td>react</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+            <tr><td>react-dom</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+            <tr><td>immer</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+            <tr><td>ajv</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+            <tr><td>ajv-formats</td><td><span class="lic-tag">MIT</span></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dlg-foot"><button class="btn sec" type="button" data-close data-autofocus>Đóng</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const demo = document.getElementById('demo');
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const FPS = 30, DUR = 64;
+  let pps = 18, t = 10.2, selected = 'c1';
+  const tracks = [
+    { id: 't1', kind: 'text', name: 'Chữ 1', h: 36, flags: ['locked', 'hidden'], items: [{ id: 'x1', s: 2, e: 14, label: 'Đà Nẵng, tháng 10' }] },
+    { id: 's1', kind: 'subtitle', name: 'Phụ đề 1', h: 36, flags: ['locked', 'hidden'], items: [
+      { id: 'q1', s: 9, e: 13, label: 'Ăn quả nhớ kẻ trồng cây, đường ưu ái ở Đà Nẵng' }, { id: 'q2', s: 20, e: 24, label: 'Cầu Rồng về đêm' },
+      { id: 'q3', s: 40, e: 45, label: 'Phố cổ Hội An lên đèn' }, { id: 'q4', s: 52, e: 57, label: 'Hẹn gặp lại Đà Nẵng' }] },
+    { id: 'v1', kind: 'video', name: 'Video 1', h: 64, flags: ['muted', 'locked', 'hidden'], items: [
+      { id: 'c1', s: 0, e: 18, label: 'bai-bien-my-khe.mp4', scene: 'beach', fadeIn: 1 },
+      { id: 'c2', s: 18, e: 38, label: 'cau-rong-dem.mp4', scene: 'bridge' },
+      { id: 'c3', s: 38, e: 64, label: 'pho-co-hoi-an.mov', scene: 'hoian', fadeOut: 1.5 }], xfades: [{ at: 18, d: 1, from: 'c1' }] },
+    { id: 'a1', kind: 'audio', name: 'Âm thanh 1', h: 48, flags: ['muted', 'locked'], items: [{ id: 'm1', s: 0, e: 64, label: 'nhac-nen-acoustic.m4a', fadeIn: 2, fadeOut: 3 }] },
+  ];
+  const state = { muted: {}, locked: {}, hidden: {} };
+  const FLAG = {
+    muted: { on: 'Bật tiếng track', off: 'Tắt tiếng track', iOn: 'i-spk-off', iOff: 'i-spk' },
+    locked: { on: 'Mở khoá track', off: 'Khoá track', iOn: 'i-lock', iOff: 'i-unlock' },
+    hidden: { on: 'Hiện track', off: 'Ẩn track', iOn: 'i-eye-off', iOff: 'i-eye' },
+  };
+  const KIND_EDGE = { video: '--v-edge', audio: '--a-edge', text: '--t-edge', subtitle: '--s-edge' };
+  const pad = (n) => String(n).padStart(2, '0');
+  const tc = (sec) => { const f = Math.round(sec * FPS); return `${pad(Math.floor(f / FPS / 60))}:${pad(Math.floor(f / FPS) % 60)}:${pad(f % FPS)}`; };
+  const vn = (x, d = 1) => x.toFixed(d).replace('.', ',').replace('-', '−');
+  const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+  function waveSvg(it, w, h) {
+    const bars = [];
+    const env = (x) => { const s = x / pps; let g = 1; if (s < it.fadeIn) g = s / it.fadeIn; if (s > (it.e - it.s) - it.fadeOut) g = ((it.e - it.s) - s) / it.fadeOut; return Math.max(0, g); };
+    for (let x = 1; x < w; x += 3) {
+      const a = 0.35 + 0.3 * Math.abs(Math.sin(x * 0.11)) + 0.25 * Math.abs(Math.sin(x * 0.037 + 1.3)) * Math.abs(Math.cos(x * 0.0071));
+      const bh = Math.max(1, a * (h - 16) * env(x));
+      bars.push(`M${x} ${(h + 10 - bh) / 2}h2v${bh}h-2Z`);
+    }
+    const fi = it.fadeIn * pps, fo = w - it.fadeOut * pps;
+    return `<svg class="wave" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="shade" d="M0 0H${fi}L0 ${h}Z M${fo} 0H${w}V${h}Z"/><path class="bars" d="${bars.join('')}"/><polyline class="gain" points="0,${h - 2} ${fi},4 ${fo},4 ${w},${h - 2}"/></svg>`;
+  }
+  function itemHtml(tr, it) {
+    const left = it.s * pps, w = (it.e - it.s) * pps, h = tr.h - 8;
+    const kindVi = { video: 'Clip', audio: 'Clip', text: 'Chữ', subtitle: 'Phụ đề' }[tr.kind];
+    let inner = '';
+    if (it.scene) inner += `<span class="tiles sc sc-${it.scene}" aria-hidden="true"></span>`;
+    if (tr.kind === 'audio') inner += waveSvg(it, w, h);
+    if (tr.kind === 'video' && it.fadeIn) inner += `<span class="fade in" style="width:${it.fadeIn * pps}px" title="Hiện dần từ đen: ${vn(it.fadeIn)} giây"><svg aria-hidden="true" viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="10" x2="10" y2="0"/></svg></span><span class="fade-knob" style="left:${it.fadeIn * pps}px" aria-hidden="true"></span>`;
+    if (tr.kind === 'video' && it.fadeOut) inner += `<span class="fade out" style="width:${it.fadeOut * pps}px" title="Tối dần về đen: ${vn(it.fadeOut)} giây"><svg aria-hidden="true" viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="0" x2="10" y2="10"/></svg></span><span class="fade-knob" style="left:${w - it.fadeOut * pps}px" aria-hidden="true"></span>`;
+    const icn = tr.kind === 'text' ? icon('i-text') : tr.kind === 'audio' ? icon('i-music') : '';
+    inner += `<span class="lbl-chip">${icn}${esc(it.label)}</span><span class="grip s" title="Cắt đầu"></span><span class="grip e" title="Cắt cuối"></span>`;
+    return `<div class="item k-${tr.kind}" role="button" tabindex="0" data-id="${it.id}" aria-pressed="${it.id === selected}" aria-label="${kindVi} ${esc(it.label)}" style="left:${left}px;width:${w}px;height:${h}px">${inner}</div>`;
+  }
+  function render() {
+    const lane = DUR * pps, major = pps >= 30 ? 2 : pps >= 12 ? 5 : 10;
+    let ticks = '';
+    for (let s = 0; s <= DUR; s += 1) {
+      const isMajor = s % major === 0;
+      ticks += `<span class="tick${isMajor ? ' major' : ''}" style="left:${s * pps}px">${isMajor ? `<span>${Math.floor(s / 60)}:${pad(s % 60)}</span>` : ''}</span>`;
+    }
+    let html = `<div class="tl-row"><div class="tl-head"></div><div class="tl-lane ruler" id="ruler" style="width:${lane}px" aria-label="Thước thời gian">${ticks}</div></div>`;
+    const empty = app.dataset.state === 'empty';
+    for (const tr of tracks) {
+      const flags = tr.flags.map((f) => {
+        const on = !!state[f][tr.id], d = FLAG[f];
+        return `<button class="btn sm ico" type="button" data-flag="${f}" data-tid="${tr.id}" aria-pressed="${on}" aria-label="${on ? d.on : d.off} ${tr.name}" title="${on ? d.on : d.off} ${tr.name}">${icon(on ? d.iOn : d.iOff)}</button>`;
+      }).join('');
+      let xf = '';
+      if (!empty) for (const x of tr.xfades || []) {
+        const w = Math.max(20, x.d * pps);
+        xf += `<button class="xfade" type="button" data-xf="${x.from}" style="left:${x.at * pps - w / 2}px;width:${w}px;top:16px;height:${tr.h - 32}px" aria-label="Chồng mờ ${vn(x.d)} giây giữa bai-bien-my-khe.mp4 và cau-rong-dem.mp4" title="Chồng mờ với clip sau: ${vn(x.d)} giây"><svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><line x1="1" y1="1" x2="9" y2="9"/><line x1="1" y1="9" x2="9" y2="1"/></svg></button>`;
+      }
+      const cls = `tl-row${state.hidden[tr.id] ? ' is-hidden' : ''}${state.locked[tr.id] ? ' is-locked' : ''}`;
+      const items = empty ? [] : tr.items;
+      html += `<div class="${cls}" style="height:${tr.h}px"><div class="tl-head"><span class="kind" style="background:var(${KIND_EDGE[tr.kind]})" aria-hidden="true"></span><span class="nm" title="${tr.name}">${tr.name}</span>${flags}</div><div class="tl-lane" style="width:${lane}px">${items.map((it) => itemHtml(tr, it)).join('')}${xf}</div></div>`;
+    }
+    html += `<div class="playhead" id="ph"></div>`;
+    const tl = document.getElementById('tl');
+    tl.style.width = `calc(var(--track-head) + ${lane}px)`;
+    tl.innerHTML = html;
+    document.getElementById('zlbl').textContent = `${pps} px/giây`;
+    paintTime();
+  }
+  function paintTime() {
+    const ph = document.getElementById('ph');
+    if (ph) ph.style.left = `calc(var(--track-head) + ${t * pps}px)`;
+    document.getElementById('tc').textContent = tc(t);
+    const seek = document.getElementById('seek');
+    seek.value = Math.round(t * FPS);
+    seek.style.setProperty('--p', `${(t / DUR) * 100}%`);
+  }
+  function select(id) {
+    selected = id;
+    document.querySelectorAll('.item').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.id === id)));
+    let it, tr;
+    for (const x of tracks) for (const y of x.items) if (y.id === id) { it = y; tr = x; }
+    if (!it) return;
+    document.getElementById('selName').textContent = it.label;
+    document.getElementById('selMeta').textContent = `${tr.name} · ${tc(it.s)} → ${tc(it.e)} · ${vn(it.e - it.s)} giây`;
+    document.getElementById('selThumb').className = `thumb sc ${it.scene ? 'sc-' + it.scene : 'sc-audio'}`;
+    const isVideo = tr.kind === 'video', isAudio = tr.kind === 'audio';
+    document.getElementById('secFx').hidden = !isVideo;
+    document.getElementById('secAu').hidden = !(isVideo || isAudio);
+    document.getElementById('detach').hidden = !isVideo;
+    document.getElementById('selNote').hidden = isVideo || isAudio;
+    document.querySelector('label[for="f-tg"]').textContent = `Âm lượng track “${tr.name}” (dB)`;
+  }
+  const tlEl = document.getElementById('tl');
+  tlEl.addEventListener('click', (e) => {
+    const flag = e.target.closest('[data-flag]');
+    if (flag) { const f = flag.dataset.flag, id = flag.dataset.tid; state[f][id] = !state[f][id]; render(); document.querySelector(`[data-flag="${f}"][data-tid="${id}"]`).focus(); return; }
+    const xf = e.target.closest('[data-xf]');
+    if (xf) { select(xf.dataset.xf); document.getElementById('f-xf').focus(); return; }
+    const it = e.target.closest('.item');
+    if (it) select(it.dataset.id);
+  });
+  tlEl.addEventListener('keydown', (e) => { const it = e.target.closest('.item'); if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(it.dataset.id); } });
+  tlEl.addEventListener('pointerdown', (e) => {
+    const r = e.target.closest('#ruler'); if (!r) return;
+    const box = r.getBoundingClientRect();
+    t = Math.max(0, Math.min(DUR, Math.round(((e.clientX - box.left) / pps) * FPS) / FPS)); paintTime();
+  });
+
+  // transport
+  let playing = false, last = 0;
+  const playBtn = document.getElementById('play');
+  function setPlaying(p) {
+    playing = p;
+    playBtn.setAttribute('aria-pressed', String(p));
+    playBtn.setAttribute('aria-label', p ? 'Tạm dừng' : 'Phát');
+    playBtn.querySelector('use').setAttribute('href', p ? '#i-pause' : '#i-play');
+    if (p) { last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function tick(now) { if (!playing) return; t += (now - last) / 1000; last = now; if (t >= DUR) t = 0; paintTime(); requestAnimationFrame(tick); }
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  const step = (d) => { setPlaying(false); t = Math.max(0, Math.min(DUR, (Math.round(t * FPS) + d) / FPS)); paintTime(); };
+  document.getElementById('stepBack').addEventListener('click', () => step(-1));
+  document.getElementById('stepFwd').addEventListener('click', () => step(1));
+  document.getElementById('seek').addEventListener('input', (e) => { t = Number(e.target.value) / FPS; paintTime(); });
+  document.getElementById('zin').addEventListener('click', () => { pps = Math.min(48, Math.round(pps * 1.5)); render(); });
+  document.getElementById('zout').addEventListener('click', () => { pps = Math.max(8, Math.round(pps / 1.5)); render(); });
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+  const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  document.querySelectorAll('#insp input[type="range"]').forEach((r) => {
+    const num = document.getElementById(r.dataset.for), dec = Number(r.step) < 0.1 ? 2 : 1;
+    fill(r);
+    r.addEventListener('input', () => { num.value = vn(Number(r.value), dec); num.removeAttribute('aria-invalid'); fill(r); });
+    num.addEventListener('change', () => {
+      const v = Number(num.value.replace('−', '-').replace(',', '.'));
+      if (!Number.isFinite(v) || num.value.trim() === '') { num.setAttribute('aria-invalid', 'true'); return; }
+      const c = Math.min(Number(r.max), Math.max(Number(r.min), v));
+      r.value = c; num.value = vn(c, dec); num.removeAttribute('aria-invalid'); fill(r);
+    });
+  });
+  function applyEmpty() {
+    const empty = app.dataset.state === 'empty';
+    for (const id of ['stepBack', 'play', 'stepFwd', 'seek']) document.getElementById(id).disabled = empty;
+    document.getElementById('btnExport').disabled = empty;
+    t = empty ? 0 : 10.2;
+    document.getElementById('tcTotal').textContent = empty ? '/ 00:00:00' : '/ 01:04:00';
+  }
+
+  // theme
+  function setTheme(v) {
+    root.dataset.theme = v;
+    const next = v === 'dark' ? 'sáng' : 'tối';
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => { b.setAttribute('aria-label', `Chuyển sang giao diện ${next}`); b.querySelector('use').setAttribute('href', v === 'dark' ? '#i-sun' : '#i-moon'); });
+    const r = demo.querySelector(`input[name="theme"][value="${v}"]`); if (r) r.checked = true;
+  }
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')));
+
+  // dialogs: focus moves in, Tab stays in, Esc closes, focus returns to the opener
+  let openScrim = null, opener = null;
+  const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select, summary, [tabindex="0"]';
+  const scrimOf = (id) => id === 'dlg-export' ? document.getElementById('dlg-export-scrim') : document.getElementById(id);
+  function openDialog(id, from) {
+    closeDialog(true);
+    const s = scrimOf(id); opener = from || document.activeElement; openScrim = s;
+    s.hidden = false; document.getElementById('scr-editor').inert = true; document.getElementById('scr-welcome').inert = true;
+    requestAnimationFrame(() => s.classList.add('open'));
+    const f = s.querySelector('[data-autofocus]') || s.querySelector('.dlg-body ' + FOCUSABLE) || s.querySelector(FOCUSABLE); if (f) f.focus();
+  }
+  function closeDialog(silent) {
+    if (!openScrim) return;
+    const s = openScrim; openScrim = null; s.classList.remove('open');
+    document.getElementById('scr-editor').inert = false; document.getElementById('scr-welcome').inert = false;
+    setTimeout(() => { s.hidden = true; }, reduce.matches ? 0 : 160);
+    stopExport();
+    if (!silent && opener && opener.isConnected) opener.focus();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!openScrim) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...openScrim.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  });
+  document.querySelectorAll('.scrim').forEach((s) => s.addEventListener('pointerdown', (e) => { if (e.target === s) closeDialog(); }));
+  document.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-open]'); if (o) { if (o.dataset.open === 'dlg-export') setExport('setup'); openDialog(o.dataset.open, o); return; }
+    const c = e.target.closest('[data-close]'); if (c) { closeDialog(); return; }
+    const g = e.target.closest('[data-go]'); if (g) { closeDialog(true); go(g.dataset.go); }
+  });
+
+  // export flow (simulated progress)
+  const xd = document.getElementById('dlg-export');
+  let xTimer = 0, xp = 42;
+  function setExport(s, pct) {
+    xd.dataset.state = s;
+    if (pct != null) { xp = pct; paintX(); }
+    const r = demo.querySelector(`input[name="export"][value="${s}"]`); if (r) r.checked = true;
+  }
+  function paintX() {
+    document.getElementById('xpct').textContent = `${Math.round(xp)}%`;
+    document.getElementById('xbar').style.width = `${xp}%`;
+    xd.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(Math.round(xp)));
+    const left = Math.round((100 - xp) * 1.25);
+    document.getElementById('xeta').textContent = left >= 60 ? `còn ${Math.floor(left / 60)} phút ${left % 60} giây` : `còn ${left} giây`;
+  }
+  function stopExport() { clearInterval(xTimer); xTimer = 0; }
+  document.getElementById('xStart').addEventListener('click', () => {
+    setExport('progress', 0); stopExport();
+    xTimer = setInterval(() => { xp = Math.min(100, xp + 2.5); paintX(); if (xp >= 100) { stopExport(); setExport('done'); xd.querySelector('.xf-done button').focus(); } }, 120);
+    xd.querySelector('#xCancel').focus();
+  });
+  document.getElementById('xCancel').addEventListener('click', () => { stopExport(); setExport('setup', 42); xd.querySelector('#xStart').focus(); });
+
+  // screens
+  function go(screen) {
+    const base = screen === 'welcome' ? 'welcome' : 'editor';
+    app.dataset.screen = base;
+    demo.dataset.screen = screen;
+    const r = demo.querySelector(`input[name="screen"][value="${screen}"]`); if (r) r.checked = true;
+    if (screen === 'export') openDialog('dlg-export', document.getElementById('btnExport'));
+    if (screen === 'about') openDialog('dlg-about');
+  }
+  demo.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => {
+    if (inp.name === 'screen') { closeDialog(true); go(inp.value); }
+    if (inp.name === 'theme') setTheme(inp.value);
+    if (inp.name === 'data') { app.dataset.state = inp.value; setPlaying(false); applyEmpty(); render(); }
+    if (inp.name === 'export') { stopExport(); setExport(inp.value, 42); }
+  }));
+  document.querySelectorAll('input[name="np-aspect"]').forEach((r) => r.addEventListener('change', () => { app.dataset.aspect = r.value; }));
+  document.querySelectorAll('.create').forEach((b) => b.addEventListener('click', () => {
+    const v = b.dataset.aspect; const r = document.querySelector(`input[name="np-aspect"][value="${v}"]`); r.checked = true; app.dataset.aspect = v;
+    const big = v === '916'; document.getElementById('fmt').textContent = big ? '9:16 · 1080×1920 · 30 khung/giây' : '16:9 · 1920×1080 · 30 khung/giây';
+    document.getElementById('fmt2').textContent = big ? '1080×1920 · 30 khung/giây' : '1920×1080 · 30 khung/giây';
+  }));
+
+  // URL switches (used for screenshots)
+  const q = new URLSearchParams(location.search);
+  setTheme(q.get('theme') === 'light' ? 'light' : 'dark');
+  if (q.get('data') === 'empty') { app.dataset.state = 'empty'; demo.querySelector('input[name="data"][value="empty"]').checked = true; }
+  applyEmpty(); render(); select(selected);
+  const sc = q.get('screen') || 'editor';
+  go(['welcome', 'editor', 'export', 'about'].includes(sc) ? sc : 'editor');
+  if (sc === 'export' && q.get('export')) setExport(q.get('export'), 42);
+})();
+</script>
+</body>
+</html>

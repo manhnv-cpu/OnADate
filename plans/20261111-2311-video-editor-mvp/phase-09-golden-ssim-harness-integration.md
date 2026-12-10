@@ -8,7 +8,7 @@
 
 ## Overview
 - Priority P0 · Status pending · Effort S (~3 ngày, 1 dev) cho bước 1-6 và 8; bước 7 (ca nền ≥ 0,95) phụ thuộc T-011, không nằm trong ước lượng.
-- **Cổng bắt đầu:** không viết code P09 trước khi (1) T-025 có số M1 8 GB của `tests/perf/preview-playback.spec.ts` (AC-015/016) và (2) chủ sản phẩm duyệt bắt đầu P09. Bước 7 còn cần (3) quyết định + bản sửa T-011.
+- **Cổng bắt đầu:** không viết code P09 trước khi (1) T-025 có số trên máy chuẩn M2 16 GB (quyết định 2026-11-27) của `tests/perf/preview-playback.spec.ts` (AC-015/016) và (2) chủ sản phẩm duyệt bắt đầu P09. Bước 7 còn cần (3) quyết định + bản sửa T-011.
 - Harness dùng chung: import fixture → nạp project → chụp preview ở kích thước preset → export qua dialog → trích đúng khung → SSIM. Kèm 2 e2e liên phase: AC-010 (hiển thị + cache) và luồng import → thả lên timeline → export.
 
 ## Key Insights
@@ -21,7 +21,7 @@
 ## Requirements
 - Functional: `runGoldenCase` trả SSIM từng khung + min; mặc định 20 khung, ngưỡng 0,95 (NFR-004); chụp ở W×H của preset (`EXPORT_PRESETS`, `src/shared/export-presets.ts:14-16`); cặp ảnh trượt ngưỡng lưu ở `test-results/golden/<case>/`.
 - Functional (AC-010): clip vừa import, thả lên timeline → `.timeline-thumb` và `.timeline-wave` có pixel; mở lại project → `spawnCount` không tăng.
-- Non-functional: 1 ca golden ≤ 3 phút trên M1 8 GB (bước 8); tự dọn thư mục tạm và file export (test-standards).
+- Non-functional: 1 ca golden ≤ 3 phút trên M2 (bước 8); tự dọn thư mục tạm và file export (test-standards).
 
 ## Interfaces
 Consumes (đều đã có trong code):
@@ -53,28 +53,27 @@ OWNED (độc quyền của dev P09):
 
 ## Implementation Steps
 Mọi lần chạy Electron đi qua khoá `out/`: `npm run e2e:locked -- <path>` và `node scripts/build-tools/with-out-lock.mjs -- npm run test:golden -- <path>` (`golden:locked` chưa có, T-036). Cần sẵn `vendor/ffmpeg/bin/ffmpeg` và `tests/fixtures/media/generated/` (`npm run ffmpeg:build`, `npm run fixtures:gen`).
-0. Cổng: `rg -n "T-025|T-011" PROJECT_STATUS.md`. Expected: T-025 DONE có số M1 cho `preview-playback.spec.ts` và dòng chủ sản phẩm duyệt P09. Thiếu → dừng, báo PM.
+0. Cổng: `rg -n "T-025|T-011" PROJECT_STATUS.md`. Expected: T-025 DONE có số M2 cho `preview-playback.spec.ts` và dòng chủ sản phẩm duyệt P09. Thiếu → dừng, báo PM.
 1. Thêm dòng include vào `tsconfig.node.json`. Test `tests/unit/golden/golden-frames.test.ts`: `test_golden_parseSsimAll_reads_all_value_from_stderr` (dòng stderr mẫu có `All:0.951234 (13.1)` → 0,951234), `test_golden_parseSsimAll_without_all_line_throws`, `test_golden_evenSampleTimesUs_20_frame_starts_skip_first_and_last` (12 s @30: 20 giá trị tăng dần, đều là `frameToUs(k,30)`, không có khung 0 và 359). `npm run test:unit -- tests/unit/golden`. Expected: FAIL (chưa có module). Viết `parseSsimAll`, `evenSampleTimesUs`. Expected: PASS; `npm run typecheck` rc 0.
 2. Test `tests/integration/golden/golden-frames.test.ts` (FFmpeg thật, dọn thư mục tạm trong `afterEach`): `test_golden_extractFrame_seek_frame_equals_select_by_index_bytes` (k = 1, 150, 298 của `coded-1080p30-h264-10s.mp4`: md5 PNG từ `extractFrame` = md5 từ `select=eq(n\,k)`), `test_golden_ssimOf_same_png_twice_equals_1`, `test_golden_ssimOf_neighbor_frames_below_1`, `test_golden_probeDurationUs_coded_10s_within_one_frame`. `npm run test:integration -- tests/integration/golden`. Expected: FAIL. Viết `extractFrame`, `ssimOf` (`ffmpeg -i A -i B -lavfi ssim -f null -`, qua `parseSsimAll`), `probeDurationUs`. Expected: PASS.
 3. Viết `runGoldenCase`: `launchApp` → `importWithProxies(fixtures)` → `loadComposition(build(assets))` → mỗi `tUs`: `capture(page, tUs, W, H)` ghi PNG → mở dialog, chọn radio preset, đặt checkbox phụ đề theo `burnSubtitles ?? true`, `startExport(outputFolder()/case.mp4)` → chờ `export-done` (thấy `export-error` thì throw kèm `data-code`) → `extractFrame` + `ssimOf` từng mẫu → `probeDurationUs` → chép cặp < `minSsim ?? 0.95` (hoặc mọi cặp khi `keepArtifacts`) vào `test-results/golden/<name>/` → `finally`: xoá thư mục tạm `beto-golden-*` + thư mục export, `loadCleanProject`, `closeApp`.
 4. Tự kiểm harness `tests/golden/harness-self-check.spec.ts`: `test_golden_harness_720p_single_clip_20_preview_and_export_frame_codes_match` (1 clip `coded-1080p30-h264-10s.mp4`, preset `720p`, `keepArtifacts: true`; `decodeCapturedCode` trên 2 PNG mỗi mẫu bằng nhau 20/20; `ssims.length === 20`; sau khi chạy không còn `beto-golden-*` trong tmp). Chạy `node scripts/build-tools/with-out-lock.mjs -- npm run test:golden -- tests/golden/harness-self-check.spec.ts`. Expected: FAIL trước bước 3, PASS sau. Ghi min SSIM vào báo cáo dev (số tham chiếu cho T-011, không phải assert).
-5. E2E `tests/e2e/integration/thumbnails-waveform.spec.ts`: `test_timeline_imported_clip_shows_thumbnails_and_waveform_then_reopen_spawns_no_ffmpeg` (AC-010: import `coded-1080p30-h264-10s.mp4` qua `stubDialog` → thả lên V1 bằng `dragover`+`drop` mang `ASSET_DRAG_MIME` (mẫu `tests/e2e/timeline/edit.spec.ts:188-209`) → poll ≤ 30 s: `.timeline-thumb` có `background-image` và `.timeline-wave` có pixel alpha > 0 → `saveViaToolbar` → `relaunch` → mở lại → hình hiện lại, `spawnCount` sau − trước = 0). Chạy `npm run e2e:locked -- tests/e2e/integration/thumbnails-waveform.spec.ts`. Expected: PASS. Ngưỡng ≤ 5 s không assert ở đây (thuộc spec perf của T-025, M1).
+5. E2E `tests/e2e/integration/thumbnails-waveform.spec.ts`: `test_timeline_imported_clip_shows_thumbnails_and_waveform_then_reopen_spawns_no_ffmpeg` (AC-010: import `coded-1080p30-h264-10s.mp4` qua `stubDialog` → thả lên V1 bằng `dragover`+`drop` mang `ASSET_DRAG_MIME` (mẫu `tests/e2e/timeline/edit.spec.ts:188-209`) → poll ≤ 30 s: `.timeline-thumb` có `background-image` và `.timeline-wave` có pixel alpha > 0 → `saveViaToolbar` → `relaunch` → mở lại → hình hiện lại, (`spawnCount` − `stillFrameCount`) sau − trước = 0; khung dừng của phase 09a spawn ffmpeg riêng nên phải trừ ra — chủ duyệt 2026-11-26, T-011). Chạy `npm run e2e:locked -- tests/e2e/integration/thumbnails-waveform.spec.ts`. Expected: PASS. Ngưỡng ≤ 5 s không assert ở đây (spec perf của T-025).
 6. E2E `tests/e2e/integration/import-place-export.spec.ts`: `test_flow_import_drop_on_timeline_export_1080p_playable_mp4` (import thật → thả lên V1 → Export qua dialog → `ffprobe`: h264 1920x1080 30 fps, có audio AAC (fixture có sine), thời lượng 10 s ± 1 khung). Chạy `npm run e2e:locked -- tests/e2e/integration/import-place-export.spec.ts`. Expected: PASS.
 7. **(chờ T-011)** Ca nền `tests/golden/baseline-cuts.spec.ts`: `test_golden_two_tracks_cuts_1080p_20_frames_ssim_ge_095`. Project 16:9 30 fps 12 s: V1 = A[0-4 s] tại 0, A[6-10 s] tại 4 s, B[10-14 s] tại 8 s; V2 = B[20-23 s] tại 2 s; A = `coded-1080p30-h264-10s.mp4`, B = `coded-2160p30-hevc-vfr-60s.mp4`; preset `1080p`. Chạy lệnh golden với file này. Expected trước T-011: FAIL (spike: ~0,82). Khi FAIL: ghi min/mean, mã khung 2 phía (loại trừ lệch thời điểm), đường dẫn ảnh trong báo cáo, **không** hạ ngưỡng, không đánh dấu skip. Expected sau bản sửa T-011: PASS, min ≥ 0,95.
-8. Hoàn tất: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run gate:release` đều rc 0; chạy bước 4 và 7 một lần trên M1 8 GB, ghi thời gian mỗi ca (dòng thời lượng của Playwright) và min SSIM.
+8. Hoàn tất: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run gate:release` đều rc 0; chạy bước 4 và 7 một lần trên M2, ghi thời lượng Playwright mỗi ca và min SSIM.
 
 ## T-025 Dependency per Step
-| Bước | Dùng số M1 nào | M1 xấu thì |
+| Bước | Dùng số T-025 nào | Số xấu thì |
 |---|---|---|
 | 0, mọi bước | AC-015/016 `preview-playback.spec.ts` | Trượt rõ: ADR-001 "Không đạt 1-2" → chủ sản phẩm xét lại engine preview; P09 không bắt đầu (harness gắn đường chụp proxy + WebGL). Trượt nhẹ, sửa trong `src/renderer/preview-engine/**`: chạy lại T-025, P09 không đổi. |
-| 3, 4, 7 | AC-008 proxy 4K trên M1 | > 60 s: tăng `test.setTimeout` trong spec golden (mẫu `tests/e2e/export/export.spec.ts:11`), báo NFR "≤ 3 phút/ca" trượt; không giảm 20 khung. |
+| 3, 4, 7 | AC-008 proxy 4K | > 60 s: tăng `test.setTimeout` trong spec golden (mẫu `tests/e2e/export/export.spec.ts:11`), báo NFR "≤ 3 phút/ca" trượt; không giảm 20 khung. |
 | 5 | AC-010 ≤ 5 s (perf `tests/perf/media/**` của T-025) | Bước 5 không đổi; ticket cho hàng đợi derived P04; AC-010 vẫn "chưa xác minh". |
-| 8 | SSIM trên M1 (VideoToolbox khác máy) | M2 đạt, M1 < 0,95 → `debugger`; nghi `QUALITY_MAP` tạm (P14). |
-| 1, 2, 6 | không | — |
+| 1, 2, 6, 8 | không (một máy chuẩn ⇒ hết ca SSIM lệch giữa hai máy) | — |
 
 ## Todo List
 - [ ] cổng T-025 + duyệt · [ ] parse SSIM + mẫu thời điểm · [ ] extract/ssim/probe với FFmpeg thật · [ ] `runGoldenCase`
-- [ ] tự kiểm 720p · [ ] e2e AC-010 · [ ] e2e luồng import→export · [ ] ca nền 1080p (sau T-011) · [ ] chạy M1
+- [ ] tự kiểm 720p · [ ] e2e AC-010 · [ ] e2e luồng import→export · [ ] ca nền 1080p (sau T-011) · [ ] chạy M2
 
 ## Success Criteria
 | Tiêu chí | Bước | Kiểm chứng |
@@ -85,14 +84,13 @@ Mọi lần chạy Electron đi qua khoá `out/`: `npm run e2e:locked -- <path>`
 | NFR-004 ca nền, min ≥ 0,95 | 7 | lệnh golden với `tests/golden/baseline-cuts.spec.ts` rc 0 (sau T-011) |
 | AC-010 hiển thị + cache | 5 | `npm run e2e:locked -- tests/e2e/integration/thumbnails-waveform.spec.ts` rc 0 |
 | G-4 (derived) luồng import→export | 6 | `npm run e2e:locked -- tests/e2e/integration/import-place-export.spec.ts` rc 0 |
-| NFR ≤ 3 phút/ca trên M1 | 8 | thời lượng Playwright từng ca trong báo cáo |
+| NFR ≤ 3 phút/ca trên M2 | 8 | thời lượng Playwright từng ca trong báo cáo |
 | Không lộ test hook, không rác tạm | 8 | `npm run gate:release` rc 0; `ls "$TMPDIR" \| rg beto-golden` không in gì |
 P09 chỉ `done` khi đủ cả 8 dòng; thiếu dòng NFR-004 thì `partial`, chờ T-011.
 
 ## Risk Assessment
 - T-011 chưa quyết → bước 7 đỏ, P10/P12 (AC-017/021/026/027) không có nền. Giảm: bước 1-6 vẫn làm được; số bước 4 + 7 phục vụ quyết định T-011.
 - Range màu: spike đã loại trừ (cả hai `yuv420p tv bt709`); bước 7 lệch đều mọi khung thì `ffprobe` lại cả hai PNG.
-- Build `out/` chung với lô T-050/T-053 và tester khác → luôn qua `with-out-lock.mjs`.
 - `QUALITY_MAP` còn tạm; harness dùng chất lượng mặc định của dialog ("Vừa").
 
 ## Security Considerations

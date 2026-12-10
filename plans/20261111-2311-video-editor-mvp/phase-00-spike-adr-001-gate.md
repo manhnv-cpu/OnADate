@@ -28,6 +28,7 @@ Functional (nguồn: ADR-001 + AC):
 - E6 RAM + thời gian graph 10/50 clip (OQ-010).
 - Thêm: OQ-016 filter màu; OQ-013 ánh xạ chất lượng; AC-008 proxy 4K HEVC VFR 60 s; AC-010 thumbnail + waveform; AC-040 mở 200 clip, kéo clip; OQ-014 kích thước DMG; protocol Range; VideoToolbox trên runner CI.
 Non-functional: đo trên máy chủ sản phẩm có (Apple M2, macOS 15), cắm sạc, không app nặng khác. M2 nhanh hơn máy chuẩn M1 8 GB nên mọi ngưỡng hiệu năng phải đạt với **hệ số an toàn ≥ 1,4** (vd ngưỡng 30 fps ⇒ M2 phải ≥ 42 fps; ngưỡng thời gian T ⇒ M2 phải ≤ T/1,4). Ghi rõ chip + RAM vào từng số đo. Số trên M1 8 GB được xác nhận lại trước release candidate (P14). Mỗi số đo ghi lệnh tái lập.
+- Ghi chú 2026-11-27 (sau spike; mọi câu về M1 trong file này là lịch sử): chủ sản phẩm không có M1, máy chuẩn mọi tiêu chí hiệu năng = Apple M2 16 GB (8 nhân, macOS 15.7.4), ngưỡng không đổi, M1/8 GB không xác minh (`PROJECT_STATUS.md` Owner decisions 2026-11-27).
 
 ## Architecture
 ```

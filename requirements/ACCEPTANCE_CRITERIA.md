@@ -4,7 +4,7 @@
 
 Quy ước:
 - Cột "Story" ghi `US / FR (NFR)` mà AC kiểm chứng.
-- Máy chuẩn: **MacBook Air M1 8 GB, macOS 13+** (gọi tắt "M1 8 GB"). Ngưỡng hiệu năng từ [BS §5].
+- Máy chuẩn: **Apple M2 16 GB (8 lõi), macOS 13+** (gọi tắt "M2 16 GB"). Chủ sản phẩm chốt 2026-11-27: máy M1 và máy 8 GB không được kiểm và không được cam kết cho MVP; mọi AC hiệu năng đo trên máy chuẩn. Ngưỡng hiệu năng từ [BS §5], số ngưỡng không đổi.
 - "(mục tiêu, chốt sau spike)" = ngưỡng chưa đo, spike 1 tuần (ADR-001) sẽ xác nhận hoặc sửa; xem OQ-001, OQ-002.
 - SSIM đo bằng filter `ssim` của FFmpeg: khung export so với ảnh chụp preview cùng timestamp, cùng độ phân giải.
 - "Lệch ±0 khung": trích khung từ file export bằng `ffmpeg`, so chỉ số khung với timeline.
@@ -27,10 +27,10 @@ Quy ước:
 | AC-012 | US-008 / FR-009, NFR-006 | Clip có khung đánh số | Trim đầu 15 khung, cuối 10 khung, export | Khung đầu/cuối của đoạn trong file export đúng khung mong đợi, lệch ±0 khung |
 | AC-013 | US-009 / FR-010, NFR-006 | Clip trên timeline, playhead giữa clip | Split | Có 2 clip; `sourceOutUs` clip 1 = `sourceInUs` clip 2; export không lặp, không thiếu khung tại điểm cắt |
 | AC-014 | US-010 / FR-011 | 3 clip liền nhau A-B-C | Xoá B với ripple bật, export | C bắt đầu đúng tại cuối A; file export không có khung đen giữa A và C |
-| AC-015 | US-011 / FR-013, NFR-001 | Project 2 track video 1080p30 (proxy) + 3 text + 2 audio, M1 8 GB | Phát 60 s | ≥ 30 fps trung bình, rơi khung ≤ 5% (đếm bằng `requestVideoFrameCallback`) |
+| AC-015 | US-011 / FR-013, NFR-001 | Project 2 track video 1080p30 (proxy) + 3 text + 2 audio, M2 16 GB | Phát 60 s | ≥ 30 fps trung bình, rơi khung ≤ 5% (đếm bằng `requestVideoFrameCallback`) |
 | AC-016 | US-011 / FR-013, NFR-002 | Cùng project AC-015 | 50 lần seek ngẫu nhiên | p95 thời gian tới khi khung đúng hiển thị ≤ 200 ms |
 | AC-017 | US-012 / FR-014, NFR-004 | Text overlay có dấu tiếng Việt, đặt vị trí/màu/thời gian | Export 1080p | Chữ chỉ xuất hiện trong khoảng thời gian đặt; SSIM preview vs export ≥ 0,95 trên 20 khung mẫu |
-| AC-018 | US-013 / FR-015 | File SRT UTF-8 100 cue, trong đó 2 cue sai timestamp | Import | 98 cue vào track, thời gian ms → µs chính xác (ms × 1000); cảnh báo `SRT_PARSE_ERROR` nêu số dòng của 2 cue lỗi |
+| AC-018 | US-013 / FR-015 | File SRT UTF-8 100 cue, trong đó 2 cue sai timestamp | Import | 98 cue vào track, thời gian ms → µs chính xác (ms × 1000); kết quả import trả cảnh báo (`data.warnings`) nêu số dòng của 2 cue lỗi (`SRT_PARSE_ERROR` chỉ trả khi không có cue hợp lệ nào: `src/main/subtitle/subtitle-service.ts:65,68`) |
 | AC-019 | US-013 / FR-016 | Track phụ đề có cue | Sửa text và dời thời gian 1 cue | Preview hiển thị nội dung mới đúng khoảng thời gian mới; undo khôi phục giá trị cũ |
 | AC-020 | US-014 / FR-017 | SRT hợp lệ đã import | Export SRT | Import lại file vừa export cho ra cùng danh sách cue (text, start, end) |
 | AC-021 | US-015 / FR-018, NFR-004 | Track phụ đề có cue | Export với burn-in bật; lần 2 với burn-in tắt | Lần 1: phụ đề xuất hiện, SSIM vs preview ≥ 0,95 trên khung có phụ đề; lần 2: không có phụ đề |
@@ -42,7 +42,7 @@ Quy ước:
 | AC-027 | US-021 / FR-024, NFR-004 | Clip A 4K HEVC 30 fps, clip B 1080p H.264 60 fps, crossfade 1 s | Export project 30 fps | Export thành công; thời lượng = A + B − 1 s; SSIM preview vs export ≥ 0,95 trong vùng chuyển cảnh |
 | AC-028 | US-022 / FR-025 | Fade from black 1 s ở clip đầu, fade to black 1 s ở clip cuối | Export | Khung đầu và khung cuối có luma trung bình (Y) ≤ 20; độ sáng tăng/giảm đơn điệu trong 1 s |
 | AC-029 | US-023 / FR-026 | Project hợp lệ | Export lần lượt 3 preset | `ffprobe`: video `h264`, audio `aac`, kích thước 1920×1080 / 1280×720 / 1080×1920, fps = fps project, CFR, container MP4 |
-| AC-030 | US-023 / FR-026, NFR-003 | Project 5 phút 1080p30, 2 track, 10 text, 50 cue, M1 8 GB | Export preset 1080p, chất lượng mặc định | Thời gian ≤ 2,5 phút (mục tiêu, chốt sau spike: OQ-002) |
+| AC-030 | US-023 / FR-026, NFR-003 | Project 5 phút 1080p30, 2 track, 10 text, 50 cue, M2 16 GB | Export preset 1080p, chất lượng mặc định | Thời gian ≤ 2,5 phút (mục tiêu, chốt sau spike: OQ-002) |
 | AC-031 | US-023 / FR-027 | Cùng project | Export ở mức chất lượng Thấp và Cao | Bitrate trung bình mức Cao > mức Thấp; cả hai file phát được trong QuickTime |
 | AC-032 | US-024 / FR-028 | Export đang chạy | Theo dõi rồi bấm Huỷ ở 50% | Tiến độ cập nhật ≥ 1 lần/s; sau Huỷ tiến trình FFmpeg dừng ≤ 2 s; không còn file output dở |
 | AC-033 | US-026 / NFR-007 | Export đang chạy | `kill -9` tiến trình `ffmpeg` | UI hiện `FFMPEG_CRASHED`, vẫn phản hồi; project không đổi; có thể export lại |
@@ -52,7 +52,7 @@ Quy ước:
 | AC-037 | US-026 / FR-006, NFR-005 | Clip điện thoại VFR 5 phút | Import, export | Lệch tiếng/hình ≤ 1 khung trên toàn file; output CFR |
 | AC-038 | US-023 / NFR-013 | 5 người dùng mới, không hướng dẫn | Làm "bài dựng chuẩn" (BRD Success metrics) | ≥ 4/5 người hoàn thành trong ≤ 10 phút |
 | AC-039 | US-026 / NFR-011 | Bản build bất kỳ | Test tự động đọc `webPreferences` của mọi `BrowserWindow` | `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`; renderer chỉ gọi được API trong `docs/API_CONTRACT.md` |
-| AC-040 | US-026 / NFR-012 | Project 60 phút, 200 clip, M1 8 GB | Mở project rồi kéo một clip | Mở xong ≤ 3 s; phản hồi kéo ≤ 100 ms (mục tiêu, chốt sau spike) |
+| AC-040 | US-026 / NFR-012 | Project 60 phút, 200 clip, M2 16 GB | Mở project rồi kéo một clip | Mở xong ≤ 3 s; phản hồi kéo ≤ 100 ms (mục tiêu, chốt sau spike) |
 | AC-041 | US-002 / FR-030 | Đã mở 3 project, 1 file đã bị xoá | Mở màn hình project gần đây | Hiện 3 mục, mục mất file đánh dấu "không tìm thấy" và gỡ được |
 | AC-042 | US-025 / FR-031 | Feed cập nhật có bản mới hơn, có chữ ký hợp lệ | Mở app | Báo có bản mới; tải xong cài khi khởi động lại; bản tải có chữ ký sai thì từ chối cài |
 

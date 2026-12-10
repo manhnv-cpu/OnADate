@@ -65,7 +65,7 @@ Lệnh là script npm do P01 định nghĩa. Integration cần `npm run ffmpeg:b
 8. Integration `protocol.test.ts`: `test_mediaProtocol_range_request_returns_206`, `test_mediaProtocol_path_outside_cache_returns_404`. Expected: PASS.
 9. Renderer media bin: danh sách asset (tên, thời lượng, badge VFR/4K, tiến độ job, nút huỷ), nút Import (`dialog:openMedia` → `media:import` → thêm asset bằng `projectStore.apply`), kéo asset ra timeline bằng `ASSET_DRAG_MIME`, kéo-thả từ Finder dùng `registerDroppedFiles` nếu plan.md Q3 được duyệt, `refreshDerived` sau `job:done`.
 10. E2E `tests/e2e/media/import.spec.ts`: `test_mediaBin_import_shows_asset_le_2s_with_progress` (AC-008 phần 2 s + có tiến độ), `test_mediaBin_import_corrupt_file_shows_error_app_responsive` (AC-009). Chạy `npm run test:e2e -- tests/e2e/media`. Expected: PASS.
-11. Perf `tests/perf/media-derived.spec.ts` (M1 8 GB, clip thật `BETO_REAL_MEDIA_DIR`): `test_perf_proxy_4k_hevc_vfr_60s_le_target` (AC-008, ngưỡng từ báo cáo spike), `test_perf_thumbs_waveform_ready_le_5s` (AC-010). Chạy `npm run test:perf -- tests/perf/media-derived.spec.ts`. Expected: in số đo; PASS theo ngưỡng đã chốt.
+11. Perf `tests/perf/media-derived.spec.ts` (M2 16 GB, clip thật `BETO_REAL_MEDIA_DIR`): `test_perf_proxy_4k_hevc_vfr_60s_le_target` (AC-008, ngưỡng từ báo cáo spike), `test_perf_thumbs_waveform_ready_le_5s` (AC-010). Chạy `npm run test:perf -- tests/perf/media-derived.spec.ts`. Expected: in số đo; PASS theo ngưỡng đã chốt.
 
 ## Todo List
 - [ ] progress parser · [ ] job runner · [ ] fingerprint/probe · [ ] derived args · [ ] cache LRU

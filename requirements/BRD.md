@@ -46,7 +46,7 @@ Nguồn: `PROJECT_STATUS.md` (Scope, Owner decisions T-003 Q0-Q9), `plans/202611
 | Bên cấp phép bên thứ ba | FFmpeg (LGPL 2.1+), patent pool H.264/AAC [RS Q1] |
 
 ## Personas
-- **P1 "Creator vlog" (chính, Q0):** làm vlog ~5 phút cho YouTube (16:9) và TikTok/Reels/Shorts (9:16). Quay bằng điện thoại (H.264/HEVC, thường VFR, có thể 4K). Máy MacBook Air M1/M2 8-16 GB. Cần cắt nhanh, tiêu đề, phụ đề, nhạc nền, chuyển cảnh đơn giản. Không biết thuật ngữ codec.
+- **P1 "Creator vlog" (chính, Q0):** làm vlog ~5 phút cho YouTube (16:9) và TikTok/Reels/Shorts (9:16). Quay bằng điện thoại (H.264/HEVC, thường VFR, có thể 4K). Máy MacBook Air M1/M2 8-16 GB (MVP chỉ kiểm trên Apple M2 16 GB; M1 và 8 GB không kiểm, không cam kết: chủ sản phẩm 2026-11-27). Cần cắt nhanh, tiêu đề, phụ đề, nhạc nền, chuyển cảnh đơn giản. Không biết thuật ngữ codec.
 - **Không phục vụ:** editor chuyên nghiệp (multi-cam, color grading, ProRes/RAW) [BS §1.3].
 
 ## Business rules (BR-NNN)
@@ -71,10 +71,10 @@ Ngưỡng lấy từ [BS §5]; số có "(mục tiêu, chốt sau spike)" chưa 
 
 | Chỉ số | Ngưỡng | AC |
 |---|---|---|
-| FPS preview (2 track 1080p30 + 3 chữ + 2 audio, M1 8 GB) | ≥ 30 fps, rơi khung ≤ 5% | AC-015 |
+| FPS preview (2 track 1080p30 + 3 chữ + 2 audio, M2 16 GB) | ≥ 30 fps, rơi khung ≤ 5% | AC-015 |
 | Seek | p95 ≤ 200 ms | AC-016 |
 | Preview so với export | SSIM ≥ 0,95 trên 20 khung | AC-017, AC-027 |
-| Thời gian export project 5 phút 1080p30 (M1 8 GB) | ≤ 2,5 phút (mục tiêu, chốt sau spike) | AC-030 |
+| Thời gian export project 5 phút 1080p30 (M2 16 GB) | ≤ 2,5 phút (mục tiêu, chốt sau spike) | AC-030 |
 | Lệch tiếng/hình | ≤ 1 khung sau 60 phút | AC-036 |
 | Mất dữ liệu khi crash | ≤ 30 s thao tác | AC-004 |
 | Bộ cài | Gatekeeper chấp nhận trên macOS sạch | AC-035 |
@@ -92,5 +92,5 @@ Chưa có chỉ số kinh doanh (số user, doanh thu): xem OQ-005.
 | A-004 | Tỉ lệ khung chọn khi tạo project, không đổi trong MVP | Cho đổi: phải tính lại toạ độ chữ |
 | A-005 | Chữ và phụ đề cần hiển thị đúng dấu tiếng Việt; font đóng gói kèm app | Font hệ thống: preview/export có thể lệch (OQ-007) |
 | A-006 | UI tiếng Việt và tiếng Anh, chuỗi tách ra file i18n | Một ngôn ngữ: bớt việc, không đổi kiến trúc (OQ-015) |
-| A-007 | File SRT nhập vào là UTF-8 (có/không BOM) | SRT Windows-1258: cần dò encoding (OQ-012) |
+| A-007 | File SRT nhập vào là UTF-8 (có/không BOM) hoặc UTF-16 LE/BE có BOM, tối đa 10 MiB và 20000 cue hợp lệ | SRT Windows-1258: bị từ chối `SRT_ENCODING_UNSUPPORTED`, người dùng đổi sang UTF-8 (OQ-012 DECIDED 2026-11-27, không dò encoding) |
 | A-008 | Auto-update qua feed HTTPS của nhà phát hành | Chưa có hạ tầng: OQ-008 |

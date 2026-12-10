@@ -57,7 +57,7 @@ Lệnh là script npm do P01 định nghĩa.
 
 ## Success Criteria
 - `npm run test:unit -- tests/unit/renderer/timeline` và `npm run test:e2e -- tests/e2e/timeline` PASS; AC-007, AC-011 PASS.
-- p95 kéo 200 clip ≤ 100 ms trên M1 8 GB (hoặc ngưỡng mới sau P00).
+- p95 kéo 200 clip ≤ 100 ms trên máy chuẩn M2 16 GB (hoặc ngưỡng mới sau P00).
 
 ## Risk Assessment
 - Re-render toàn timeline mỗi lần kéo → làm hỏng AC-040; chỉ state kéo tạm ở local, commit 1 lệnh khi thả; item memo theo `revision`.

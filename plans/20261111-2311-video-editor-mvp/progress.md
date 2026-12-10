@@ -400,3 +400,304 @@ Open items, none of them blocks P08:
 Limits of the evidence. Single runs: AC-036 once (667.5 s, load 4.5 to 6.6), the three perf specs once each. Load1 was 6.24 at the AC-030 run, so 58.0 s is a loaded-machine figure. The code-reviewer's last pass covers fix round 1 plus the N-1 and N-2 round 2 changes as recorded in the dev report; I read the re-review section, not a separate round 2 reviewer report. The mutation checks cited are the reviewer's, not repeated.
 
 Next: owner or PM dispatches T-049 before the first user build, and T-051 before P09 is briefed; P09 can start from the phase status line above (depends on P05, P06, P07, P08: P05 and P07 are still `partial`).
+
+## 2026-11-27 14:30 · reconcile 09a (T-055), T-025 (perf on the reference machine) and P09 (T-058)
+
+Reference machine for every row below: Apple M2 16 GB, 8 cores, macOS 15.7.4 (`sysctl` in `reports/tester-261127-t025-m2-perf.md`); owner decisions 2026-11-27 in `PROJECT_STATUS.md`: M1 8 GB not supported or verified, the x1.4 safety factor dropped, thresholds apply as written. Entries above this one stay as written (history).
+
+Evidence base. (1) T-025: `reports/tester-261127-t025-m2-perf.md`, `npm run perf:locked -- <spec>` three times per spec, every run rc 0; typecheck rc 0, lint rc 0, unit rc 0 (147 files, 1231 passed). (2) 09a: `reports/tester-261126-t055-final-verify.md` (last green after fix round 2): typecheck 0, lint 0, unit 1231, integration 139 passed + 1 skipped (`BETO_LONG` gate), scripts 130, e2e 115, perf preview 2 and export 1, `npm run gate:release` rc 0, one independent mutant red. (3) P09: `reports/tester-261127-t058-verify.md` (full run: unit 1235, integration 147 + 1 skipped, scripts 130, e2e 117, golden 3 passed x2, perf preview, gate rc 0, 2 mutants red) and `reports/tester-261127-t058-fix1-verify.md` (after fix round 1: typecheck 0, lint 0, unit 1238, integration golden 8, golden 3 passed x2, e2e integration 2, gate rc 0). The fix-round-1 re-run was scoped by the caller (no full integration, e2e, scripts, perf); fix round 1 touched only `tests/golden/**`, `tests/unit/golden/**`, `tests/integration/golden/**`, `tests/e2e/integration/**` (dev report "Fix round 1"; I read that list, I did not diff), so the full-suite counts above stand for the rest of the tree.
+
+### 09a (T-055), phase file `phase-09a-preview-still-frame-from-source.md`
+| Criterion | Status | Evidence |
+|---|---|---|
+| S-1 export graph unchanged by the `clipSourceChain` refactor | met | pin test `test_exportCompiler_two_track_segment_graph_unchanged_by_refactor` green before and after the refactor (dev report step 1, rc 0); unit 1231 rc 0 (t055-final-verify) |
+| S-2 still frame equals the export frame | met | integration `test_stillFrame_1080p_h264_frame_codes_equal_export_20_of_20` and `test_stillFrame_4k_hevc_vfr_frame_codes_equal_export_and_ssim_ge_095` inside integration 139 + 1 skip rc 0 (t055-final-verify); e2e `tests/e2e/preview/still-frame.spec.ts` inside e2e 115 rc 0 |
+| S-3 SSIM still vs export at least 0.95 without Electron | met | `still-frame.test.ts` 3/3 rc 0 three more times in T-025: SSIM min 0.99147 (1080p), 0.988917 (4K HEVC VFR) |
+| NFR-004 base case 1080p at least 0.95 (phase step 11) | met, closed by P09 step 7 | `tests/golden/baseline-cuts.spec.ts`: min SSIM 0.991551 and 0.991731, see P09 table. Step 11 was "not run" in the dev report because `tests/golden` did not exist then |
+| AC-015/016 no regression | met | t055-final-verify: 29.97 fps, 1 dropped slot of 1799, seek p95 32.1 ms (flag level 64 ms); T-025: 29.95 fps median, p95 32.2 ms |
+| No test hook in the release build, children die on quit | met | `npm run gate:release` rc 0 (t055-final-verify, t058-fix1-verify); e2e `still-quit-kills-decode.spec.ts`: red when `installCancelOnQuit(app, stills, log)` is deleted in a scratch copy (rc 1), green on the repo (rc 0) |
+| Review chain | closed | code-reviewer `reports/code-reviewer-261126-t055-phase-09a-review.md` (round 0), `...-fix-round-1-review.md` (0 Critical/High, round-0 items closed), `...-fix-round-2-review.md` (risk low, 0 Medium/High, typecheck rc 0, lint rc 0, 165/165 targeted unit, 14 of 14 mutants red); security-auditor `reports/security-auditor-261126-t055-still-frame-audit.md` then `...-fix-round-1-reaudit.md` CLEAN (S-01..S-03 closed, 9 of 9 mutants red). Fix round 2 (owner decision B: strict `originalPath` only on `media:stillFrame`) has no auditor pass of its own; PM ruled none needed (stillFrame side unchanged since the CLEAN re-audit); the older channels are back at their round-0 state, tracked as T-056 (BACKLOG) |
+Phase 09a: done. Phase file steps 0-12 all evidenced (11 via P09 step 7).
+
+### T-025 on M2 (closes the "no M1 number" legs of P04, P05, P07)
+| Item | Result (3 runs, rc 0 each) | Threshold | Reading |
+|---|---|---|---|
+| AC-008 proxy time, 4K HEVC 60 s | 8.98 s median, 9.12 s worst (`tests/perf/media-derived.spec.ts`, new) | at most 30 s | met on M2. Source is a 60 s HEVC clip built from the owner's real 4K H.264 phone clips and re-encoded; not a native iPhone HEVC file; app probe reports `isVfr: false` for it |
+| AC-010 thumbnails and waveform after proxy | 1.07 s median, 1.09 s worst | at most 5 s | met on M2 |
+| AC-040 drag, 200 clips (`project-scale.spec.ts`) | p95 15.5 to 16.0 ms at 50 px/s, 18.1 to 18.3 ms at 2 px/s (pointer to after-frame) | at most 100 ms | drag leg met on M2 |
+| AC-015 (`preview-playback.spec.ts`) | 29.95 fps median, 29.89 worst, dropped 0.11 to 0.33 % | at least 28.5 fps (owner Q3, 2026-11-16), at most 5 % | met for the no-text variant; the AC text asks for 3 text layers |
+| AC-016 | seek p95 32.2 ms median, 32.9 worst, 50 seeks | at most 200 ms | met for the same no-text project |
+| AC-030 (`export-time.spec.ts`) | 57.62 s median, 58.11 s worst | at most 150 s | met for the coded fixture with no text and no cues; the AC asks for 10 text and 50 cues |
+Load average 2.2 to 8.9 (shared machine); AC-008, AC-010, AC-030 numbers stayed within about 2 % between runs. Not covered by the spec: AC-040 "open at most 3 s" and AC-008 "asset in the bin at most 2 s" on the 60 s 4K clip (PM ticket T-057). No mutant of the new media spec (the smoke run failed once on a wrong assertion, which shows assertions run).
+
+### P09 (T-058), phase file `phase-09-golden-ssim-harness-integration.md`, its 8 Success Criteria lines
+| Criterion | Status | Evidence |
+|---|---|---|
+| G-1 unit golden | met | unit 148 files, 1238 passed, rc 0 (t058-fix1-verify); `tests/unit/golden/golden-frames.test.ts`, +3 tests in fix round 1, 0 names removed |
+| G-2 integration golden | met | `npm run test:integration -- tests/integration/golden` rc 0, 8 passed (t058-fix1-verify) |
+| G-3 harness self-check 20 of 20 | met | `npm run test:golden` via `with-out-lock.mjs` rc 0 twice, 3 passed each; `test_golden_harness_720p_single_clip_20_preview_and_export_frame_codes_match`: min SSIM 0.983918, preview and export frame codes match |
+| NFR-004 base case min at least 0.95 | met | `test_golden_two_tracks_cuts_1080p_20_frames_ssim_ge_095` min 0.991551 (mean 0.992757); `..._boundary_frames_ssim_ge_095` (frames 59/60/119/120/149/150/239/240) min 0.991731; identical in both runs; fix round 1 added a source-frame-code assertion for preview and export (mutant "preview 1 frame late" red) |
+| AC-010 display and cache | met, per asset kind | e2e `thumbnails-waveform.spec.ts` rc 0 (e2e integration 2 passed): thumbnails on the video clip, waveform on an audio clip, reopen spawns no ffmpeg (`spawnCount - stillFrameCount` delta 0; fresh-cache mutant gives 7). A video clip's own audio draws no waveform in the timeline (`TimelineItemView.tsx:63-67`); PM ruled per-kind acceptable (medium) |
+| G-4 import to export | met | e2e `import-place-export.spec.ts` rc 0; fix round 1 decodes the whole export (`status` 0 and empty stderr; flipped-bytes mutant red) |
+| NFR at most 3 min per case on M2 | met | Playwright time per case 14.0 s, 11.4 s, 6.3 s (run 1 of fix-1 verify); suite 32.0 s and 32.2 s |
+| No test hook, no temp litter | met | `npm run gate:release` rc 0 (last Electron run); `ls $TMPDIR` shows no `beto-golden-*` or `beto-frames-*` (tester, listing only) |
+Review chain: code-reviewer `reports/code-reviewer-261127-t058-phase-09-review.md` (0 Critical/High, M1 vacuous decode check, M2 SSIM-only margin, M3 spread unpinned, 12 Low), owner approved fix round 1, `reports/code-reviewer-261127-t058-fix1-review.md` closure table: M1-M3 and the approved Lows closed, risk low, 0 Critical/High, new Low N1-N3. Dev's own fix-1 mutation logs were read by the reviewer, not re-executed by the tester (tester says so). L7, L8, L10, L11, L12, N1-N3 and the golden-output location go to T-059 (BACKLOG).
+Phase 09: done.
+
+### Phases whose only open leg was "no M1 number"
+| Phase | Criterion that kept it partial | Status | Evidence |
+|---|---|---|---|
+| 04 | phase file: "AC-008 (CFR + 2 s), AC-009, AC-010 (cache) PASS; perf numbers recorded for P14"; perf legs had no measurement | done | CFR and 2 s legs and the cache leg were met in the 2026-11-15 entry; timings now in the T-025 table (proxy 8.98 s, derived 1.07 s). No other P04 leg was open in the earlier entries |
+| 05 | "p95 drag 200 clips at most 100 ms on reference machine (M2 16 GB)" | done | T-025 table: p95 at most 18.3 ms, `project-scale.spec.ts` 3 of 3 runs rc 0 |
+| 07 | "Perf AC-015/016 reach the threshold on M2 16 GB (no text yet); numbers recorded for P14" | done | T-025 table and t055-final-verify, t058-verify (29.90 fps, p95 31.9 ms), all rc 0. T-045 (frame counter) was done 2026-11-24 (`reports/tester-261124-t045-verify.md`) |
+These three flip because the phase files themselves name M2 16 GB (planner pass 2026-11-27) and the owner decision names them. The AC-level legs that remain open are listed next, not hidden by the phase flip.
+
+### Acceptance criteria (42 in the plan)
+| AC | Status | Evidence / open leg |
+|---|---|---|
+| AC-010 thumbnails and waveform at most 5 s, then cache | verified (moves) | display and cache: P09 e2e (rc 0); time: T-025 1.07 s median, 1.09 s worst vs 5 s; cache: integration `test_derived_second_request_hits_cache_no_spawn` (2026-11-15 entry). Per asset kind, see P09 table |
+| AC-008 | partly met, not counted | met: CFR proxy (integration), asset in bin at most 2 s on the fixture (e2e), proxy 8.98 s vs 30 s on M2. Open: bin at most 2 s with metadata on the 60 s 4K clip not measured; the 60 s clip is a re-encode, not a native iPhone HEVC VFR file. Closes with T-057 (and the owner's native clip at P14) |
+| AC-040 | partly met, not counted | met: drag p95 at most 18.3 ms vs 100 ms on M2. Open: "open at most 3 s" rests on main-process unit `test_projectService_open_200clips_le_1000ms` (23 ms); open to first timeline paint is not measured. Closes with T-057 |
+| AC-015, AC-016 | partly met, not counted | met on M2 for 2 video + 2 audio tracks, no text (29.95 fps, p95 32.2 ms). Open: the AC lists 3 text layers; PM ruling 2026-11-27 keeps both "not yet met" until the 3-text variant is measured at P14 |
+| AC-030 | partly met, not counted | 57.62 s median vs 150 s on M2 for 30+10 coded clips. Open: 10 text and 50 cues (P10, measured at P14) |
+| AC-031 | partly met, not counted | ffprobe bitrate leg met (P08 entry). Open: QuickTime playback by hand (P14, owner) |
+| AC-001 | partly met, not counted | file shape met (P03). Open: vertical preview canvas test, T-040 (BACKLOG); P09 added none |
+| AC-039, AC-034 | not reconciled | P01 and P02 ACs, not in this run |
+AC verified: 18 of 42 (was 17): AC-002, 003, 004, 009, 041, 007, 011, 005, 006, 012, 013, 014, 029, 032, 033, 036, 037 (17 as of the 2026-11-26 00:21 entry) plus AC-010 (added now). If T-057 closes both legs, AC-008 and AC-040 add 2 (20). AC-015, AC-016, AC-030, AC-031 wait for P14, AC-001 for T-040.
+
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10 pending · 11 pending · 12 pending · 13 pending · 14 pending
+
+Phases done 10/15 numbered phases (was 6/15: 04, 05, 07, 09 added); 09a is the extra sub-phase, also done.
+
+Deviations (from dev reports and PM rulings; recorded, not re-planned):
+- 09a: `clipSourceChain` input has an optional `durationUs` (export's `-t` can differ from `frameToUs(frames)` by 1 us); `STILL_DEBOUNCE_MS` 250; `PreviewDebugInfo.stillErrors` optional because `engine-debug.ts` is outside OWNED; new file `src/renderer/preview-engine/gl-upload.ts` from fix round 1; IPC contract 2 to 3, channel `media:stillFrame`. Fix round 2 (owner decision B): path bound only on `media:stillFrame`, older channels unchanged. Evidence: `reports/fullstack-developer-261126-t055-phase-09a.md`, `reports/code-reviewer-261126-t055-fix-round-2-review.md`.
+- P09: extra files `tests/e2e/integration/integration-helpers.ts` and `tests/golden/golden-codes.ts` (inside owned dirs, not in the phase file list); PM-requested boundary-frame case added; reopen check subtracts `stillFrameCount` (owner 2026-11-26); AC-010 per asset kind (R2). Evidence: `reports/fullstack-developer-261127-t058-phase-09.md`.
+- The Key Insights line in the P09 phase file ("1080p base case almost surely fails", spike min 0.82) described pre-09a code; measured min is 0.9916. Phase file not edited.
+- `plan.md` rows for 09 and 09a already read "done" (edited by the PM before this entry; the evidence above now backs them); rows 03 to 08 still read "pending" and phase files are unticked. Not edited (progress-only mode); `<WS>/.claude/state/plan-attestations/` does not exist, so no hash to refresh.
+
+Untracked / unreported: repo has no usable git range, no `git status` taken. New files named in reports: `tests/perf/media-derived.spec.ts`, `tests/perf/support/real-media-source.ts`, `tests/golden/*` (5 files), `tests/unit/golden/golden-frames.test.ts`, `tests/integration/golden/golden-frames.test.ts`, `tests/e2e/integration/*` (3 files); name baselines `reports/test-name-baselines/{unit,e2e}-names-261126d.txt`, `{unit,e2e,golden}-names-261127.txt`. A 60 s HEVC test source sits in `$TMPDIR/beto-perf-media/` (outside the repo, reused by design). `out/` is a release build after `gate:release`. 85 stale `beto-*` directories in `$TMPDIR` from other suites (tester, listing only, not traced). Stray `/tmp/_x/`, `/tmp/_ignore_none` from reviewers. Orphan fake-ffmpeg pids 90723, 90737 to 90746 are still on the host (not touched).
+
+Blockers: none for any phase. The next phases by dependency: P10 and P12 (depend on P09, now done; `runGoldenCase` is ready) and P11 (P07 and P08 done). P13 depends on P02 and P04 (both done).
+
+Open items, none of them blocks a phase:
+| Item | Owner | What closes it |
+|---|---|---|
+| T-057 AC-040 open at most 3 s and AC-008 bin at most 2 s on the 60 s clip, mutant of `media-derived.spec.ts` in a scratch copy, code-review of the two new perf files, low ticket on the 1 % VFR heuristic | tester, code-reviewer | spec runs rc 0 on M2, mutant red; then AC-008 and AC-040 count (20 of 42) |
+| T-049 single-instance lock, before the first build users run | fullstack-developer | e2e: 2nd launch exits, running export survives |
+| T-040 vertical preview canvas test (AC-001) | fullstack-developer | e2e red with forced 16:9, green as built |
+| T-056 bound `originalPath` on the older channels per asset (owner decision needed) | owner, fullstack-developer | per-asset refusal without breaking relink or derived |
+| T-059 P09 Low debt (L7, L8, L10, L11, L12, N1-N3, golden output location before P10 and P12) | fullstack-developer | each item closed with evidence |
+| P10 brief: test overlays held across `ensure` (09a review round 1 Low 2); `want([r, r])` decodes twice; `stillErrors` required when `engine-debug.ts` is next owned | fullstack-developer | per item |
+| P14: AC-015, AC-016 with 3 text layers; AC-030 with 10 text and 50 cues; AC-031 QuickTime check; native iPhone HEVC clip for AC-008 (owner supplies one 60 s clip) | tester, owner | measured runs on M2 after P10 |
+| Earlier P06 and P08 items stay as in their entries: T-034, T-042, T-018 (P06 undo does not re-flag missing), T-047, T-048, T-054, the P14 fd and QuickTime checks, optional real-sleep run | as in those entries | unchanged by this run |
+| Owner clean-up: stray `/tmp/dummy`, `/tmp/_x/`, `/tmp/_ignore_none`; 85 stale `beto-*` temp dirs (decision) | owner | deleted or left on purpose |
+
+Limits of the evidence. T-025 perf: 3 runs per spec on a shared machine (load 2.2 to 8.9), no quiet-machine number. P09 fix-1 re-run was scoped, full-suite counts come from the earlier t058-verify run. Mutation results cited are the reviewers' and testers' own; I repeated none, ran no suite, no Electron, no e2e, no golden. I read the 09a round-0 review and audit through `PROJECT_STATUS.md` T-055 and the round-1 and round-2 report heads, not in full.
+
+Next: PM briefs P10 and P12 (golden harness ready) and P11; tester closes T-057 to take AC-008 and AC-040 to verified (20 of 42); T-049 before any user build.
+
+## 2026-12-03 22:02 · reconcile P10: 10a, 10b, 10c (T-060)
+Mode: `plan.md` status column of rows 10a, 10b, 10c only (owner approved 2026-12-03). `<WS>/.claude/state/plan-attestations/` does not exist (checked), so no hash to refresh. No suite, Electron, e2e or golden run by me. Counts and mutant results below are quoted from the named reports.
+
+| Phase | Task / AC | Status | Evidence |
+|---|---|---|---|
+| 10a | Q3, 0, A1-A3, B4-B8, 9 (11/11 plan tasks) | done | `reports/fullstack-developer-261127-t060-phase-10a.md` (Completion round, Fix round 1). Tester re-verify (`reports/tester-261127-t060-phase-10a-verify.md`, section "Re-verify after fix round 1"): typecheck 0, lint 0, unit 1342, integration 150 + 1 skip, e2e 117, golden 3 (min SSIM 0.991551 / 0.991731 / 0.983918), `gate:release` 0. Review: `reports/code-reviewer-261127-t060-phase-10a-review.md`, "Re-review after fix round 1": 0 Critical, risk low. Docs: `reports/docs-manager-261127-t060-10a-contract-fix.md` |
+| 10a | S-03 closed (no `rasters-unsupported`) | done | tester re-verify item (3): `rg -n "rasters-unsupported" docs/API_CONTRACT.md src` rc 1 (no hit); `IPC_CONTRACT_VERSION = 4` read in `src/shared/ipc-contract.ts:10` by me |
+| 10b | C1-C4, D5-D8, 9 (9/9 plan tasks + owner addition A, export dialog wiring) | done | `reports/fullstack-developer-261127-t060-phase-10b.md` Fix rounds 1-5. Tester re-verify after rounds 1-3 (`reports/tester-261129-t060-phase-10b-reverify.md`): unit 1477, integration 157 + 1 skip, e2e 143 x2, golden 3, gate 0; 83 of 104 valid mutants killed. Rounds 4-5 (dev, Fix round 5): unit 1486, integration 160 + 1 skip, e2e 3 x 148 rc 0, 0 `test.fail`. Final tree (10c only added golden files) re-run by tester in `reports/tester-261130-t060-phase-10c-verify.md`: unit 1486, integration 160 + 1 skip, e2e 148, gate 0 |
+| 10b | Reviews | done | code re-review `reports/code-reviewer-261129-t060-phase-10b-rereview.md`: 0 Critical, 0 High, risk medium (M1 = e2e hang, now T-061). UI: `reports/ui-ux-designer-261129-t060-phase-10b-recheck.md`, `reports/ui-ux-designer-261130-t060-phase-10b-confirm.md`: 0 High, 0 Medium, 3 new Low. Fix rounds 4-5 have a UI confirm but no code-reviewer pass |
+| 10c | Steps 1-5, golden 12 cases (9 in `text-subtitles.spec.ts`) | done | `reports/fullstack-developer-261130-t060-phase-10c.md` Fix rounds 1-3: golden full run x2 = 12 passed, min SSIM equal in both runs, typecheck 0, lint 0, `gate:release` 0. Tester: `reports/tester-261130-t060-phase-10c-verify.md` first run (golden 10 x2 rc 0, e2e 148, unit 1486, gate 0), re-verify after round 1 (golden 12 passed rc 0), Final mutation audit and Re-audit after fix round 3 (9 passed on a scratch copy of the current tree) |
+| 10c | Mutation audit (scratch copy, WS sha256 unchanged) | done | killed: M1, M6, M7, P2 position, F3a Regular load fail, S4 half size, R6b preview swap, R6a shared cue swap at 749/750 (per-cue width pin), RCLOSED, RFLOOR. Survived the golden: M2 outline scaling, REARLY overlap rule (killed by 4 unit tests, full unit run rc 1 on the mutant), F3b (Regular replaced by Bold; not re-run after round 3) |
+| 10c | Review | done | `reports/code-reviewer-261130-t060-phase-10c-review.md`: re-review after round 1: 0 Critical, 0 High, 1 Medium (R1 default-style glyph proof), risk medium. R1, R2, R3, R4 closed by dev round 2 and R6 by round 3 (dev report; tester P2/S4/R6a kills back it). No code-reviewer pass after rounds 2-3 |
+| 10 | docs merge | done | `reports/docs-manager-261202-t060-p10-merge.md` (FRD FR-015/018, BRD A-007, `API_CONTRACT.md`, `TECHNICAL_DESIGN.md`, ADR-005 note); contract stays v4 |
+| 10 | AC-017 text 1080p, 20 frames, SSIM >= 0.95, text only in its range | verified | golden `test_golden_vietnamese_text_1080p_20_frames_ssim_ge_095` (20 frames, min SSIM 0.992778), `test_golden_text_over_cut_boundary_frames_ssim_ge_095` (0.992878), `test_golden_text_only_inside_range_vs_no_text_export` (0.991830 / 0.991627), `test_golden_vertical1080_text_ssim_ge_095` (0.996091); `reports/tester-261130-t060-phase-10c-verify.md`, golden rc 0. Limits: golden uses white bold text only, so colour and outline width are guarded by unit tests (10b audit: cache key 10/10, outline scaling 10/10 killed); M2 outline scaling survives the golden; F3b |
+| 10 | AC-018 SRT 100 cues, 2 bad -> 98 cues, ms x 1000, warning lines | verified | unit `test_srt_parse_100_cues_2_bad_returns_98_cues_and_2_line_warnings`, `test_srt_ms_to_us_is_exact_times_1000` (`tests/unit/shared/srt/srt.test.ts`); e2e `test_srt_import_100_cues_2_bad_shows_98_and_warns_lines` (`tests/e2e/subtitles/subtitles.spec.ts`); unit 1486 and e2e 148 rc 0 in `reports/tester-261130-t060-phase-10c-verify.md`; ms-to-us mutants killed (10a tester) |
+| 10 | AC-019 edit cue text and time, preview shows it, undo restores | verified | e2e `test_cue_edit_text_and_shift_time_preview_shows_new_text_in_new_range_undo_restores` (`subtitles.spec.ts`), e2e 148 rc 0 (same tester run); start-shift mutants 9 of 10 killed, 1 equivalent (`reports/tester-261129-t060-phase-10b-reverify.md` section 3, D5) |
+| 10 | AC-020 export SRT, re-import gives the same cues | verified | unit `test_srt_serialize_then_parse_same_cues`; e2e `test_srt_export_then_reimport_same_cue_list` (`subtitles.spec.ts`); same tester runs rc 0 |
+| 10 | AC-021 burn-in on: cue shown, SSIM >= 0.95; burn-in off: no subtitle | verified | golden `test_golden_burnin_on_cue_frames_across_segment_cut_ssim_ge_095` (0.990397, cue width pinned per frame), `test_golden_burnin_plan_cuts_segment_at_frame_750`, `test_golden_burnin_off_export_has_no_subtitles` (export equals no-cue export, 0.991351; with-cue vs off 0.951486 by design), `test_golden_burnin_default_subtitle_style_box_ssim_ge_098` (0.992774); integration `cues_on_both_sides_of_a_segment_cut` (`text-overlay-burn.test.ts`); tester re-audit after round 3: R6a, RCLOSED, RFLOOR killed |
+| 10c | Step 5 perf legs (`export-time`, `preview-playback`) | partial | dev single run only: AC-030 58.125 s, AC-015 29.936 fps, AC-016 p95 32.0 ms; tester did not re-run perf (by order). `export-time.spec.ts` has no text overlays |
+| 14 | AC-030 export with 10 text and 50 cues (`-loop 1` cost) | open, moved to P14 | no measurement with text in any report; phase 10c Risk Assessment already defers it to P14 |
+
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10a done · 10b done · 10c done · 10 done · 11 pending · 12 pending · 13 pending · 14 pending
+
+Phases done 11/15 numbered phases (was 10/15; 10 added; 10a, 10b, 10c are its sub-phases, all done; 09a, the extra sub-phase, also done).
+AC verified: 23 of 42 (was 18; added AC-017, AC-018, AC-019, AC-020, AC-021). List: AC-002, 003, 004, 009, 041, 007, 011, 005, 006, 012, 013, 014, 029, 032, 033, 036, 037, 010, 017, 018, 019, 020, 021. If T-057 closes both legs, AC-008 and AC-040 add 2 (25). AC-015, AC-016, AC-030, AC-031 wait for P14 (3 text layers, 10 text and 50 cues, QuickTime), AC-001 for T-040. Not counted from earlier entries: AC-039, AC-034 (not reconciled).
+
+Deviations (from dev reports and owner decisions; recorded, not re-planned):
+- IPC contract v3 to v4 (`dialog:openSubtitle`); SRT cap 20000 cues (`srt-too-many-cues`); import warnings cut at 200 silently (owner option A, no contract change). Evidence: `reports/fullstack-developer-261127-t060-phase-10a.md`, `reports/docs-manager-261127-t060-10a-contract-fix.md`.
+- 10b: toolbar wraps to a second row below about 1700 px (79 px against 42 px, owner L8 = A); busy buttons use `aria-disabled` (owner N1); English UI only test-injected (locale switch to P14). Evidence: dev report Fix round 4-5, `reports/ui-ux-designer-261130-t060-phase-10b-confirm.md`.
+- 10b: `tests/e2e/text/export-text-burn.spec.ts` created outside `tests/e2e/export/` (R2 in the dev report); 10c added `tests/golden/text-subtitle-pixels.ts`, a third file beyond the 2 named in the phase file (fix round 2, 153 lines, inside the owned folder).
+- Phase files and `plan.md` rows for P03-P09a were updated earlier; rows 10a, 10b, 10c now read done. Phase files and checkboxes not edited.
+
+Untracked / unreported: repo has no git. New files named in reports and not in a phase file: `tests/golden/text-subtitle-pixels.ts`, `reports/fullstack-developer-261127-t060-phase-10a-step3.patch` (applied in the 10a completion round). `golden-artifacts/` and `test-results/` are rewritten by golden runs (harness behaviour). 88 stale `beto-*` directories in `$TMPDIR` (tester listing, no deletion).
+
+Blockers: none. Next by dependency: P11, P12 (P10 done), P13. P14 waits for 11, 12, 13.
+
+Open items, none blocks a phase:
+| Item | Owner | What closes it |
+|---|---|---|
+| F3b: Regular face silently replaced by Bold passes golden (T-059 ticket) | fullstack-developer, tester | upper bound on glyph pixels in the default-style case, mutant F3b re-run red |
+| M2 outline scaling and overlap rule guarded by unit tests only | none (accepted at P10 close) | keep the unit tests; a golden with overlapping cues only if cues may overlap later (P14) |
+| AC-030 with 10 text and 50 cues; AC-015, AC-016 with 3 text layers | tester | `perf:locked` on M2 with a text variant at P14 |
+| Perf legs of 10c step 5 rerun by the tester | tester | one `perf:locked` run of the two specs, rc 0, numbers against T-025 |
+| T-061 e2e hang after an app is force-killed with a held fake export (cause unproven) | debugger | cause proven; full e2e green 5x with the kill teardown |
+| Code-reviewer pass on 10b rounds 4-5 and 10c rounds 2-3 | code-reviewer | short review of those diffs (optional) |
+| Golden results hold on Apple M2 and VideoToolbox only; frame 250 margin 0.9937 against 0.99 | tester | re-run on other hardware if the gate flakes |
+| T-059 additions from 10a, 10b, 10c reviews (L4, L5, M3 flaky `recent-round3` N02, UI Lows) | fullstack-developer | each item closed with evidence |
+
+Limits of the evidence. I read the reports and the repo test files; I repeated no run. The final-tree golden (12 passed x2) and `gate:release` after fix round 3 are the developer's output (PM read the gate output per `PROJECT_STATUS.md`); the tester's independent runs on the final tree are the 10c first run (golden 10 x2), the round-1 re-verify (golden 12) and the scratch baseline (9 passed) of the re-audit. Mutation results are the testers' own.
+
+Next: PM briefs P11 and P12 (golden harness and text rasterizer ready) and P13; tester closes T-057 (AC-008, AC-040 to 25 of 42); F3b and the perf rerun go with T-059 or P14.
+
+## 2026-12-09 03:05 · reconcile P11 (11a, 11b), P12 (12a, 12b), T-065, P13a (T-068), T-070, P13b (T-072), docs update
+Mode: progress-only. `plan.md` trimmed from 80 to 79 lines (Q1 detail moved to the note below; status column untouched). `phase-13b` step 3: `-R='=certificate leaf …'` became `-R='certificate leaf = H"<sha1>"'` (argv `-R=certificate leaf = H"<sha1>"`, same as step 2 and `verify-dist.test.mjs:46`; the doubled `=` is a codesign syntax error, dev measured). `<WS>/.claude/state/plan-attestations/` does not exist (checked), so no hash to refresh. I ran no test, build or install; counts, rc and mutants are quoted from the named reports. No git (not a git tree).
+Moved from plan.md: Q1 (Apple Developer account + M1 8 GB + clean macOS 13) is history. Resolved 2026-11-27: no M1; reference machine for every performance criterion = Apple M2 16 GB (8 cores, macOS 15.7.4); M1/8 GB not verified, not promised; thresholds unchanged (`PROJECT_STATUS.md` Owner decisions 2026-11-27). Original text: Khuyến nghị "có trước ngày 1 spike", hệ quả "E5/AC-035 BLOCKED, rủi ro notarize dồn về P13", độ tin cậy cao.
+
+Gate basis: `reports/tester-261209-full-run-2.md` (verdict red-preexisting): typecheck rc 0, lint rc 0, `test:unit` rc 0 (219 files, 1831 pass), `test:scripts` rc 0 (222 pass), `test:integration` rc 1 (195 pass, 1 fail, 1 skip; the one fail = `import.test.ts:144 test_proxy_vfr_5min_av_offset_le_1_frame`, `proxy 74%` after 110 s; same file alone rc 0, 25.7 s), `test:golden` rc 0 (18 pass), `e2e:locked` rc 0 (162 pass; run with `BETO_OUT_LOCK_DIR` set, see Deviations), `gate:release` rc 0 (`no test hooks`). The proxy fail is outside every file owned by these phases (import/proxy code unchanged). Full integration failed in 4 of the 6 full runs recorded in these reports (tester 261207, dev T-065 run 1, dev fix-round run 1, tester run 2); the other 2 full runs passed. Debugger is on it.
+
+| Phase | Task / AC | Status | Evidence |
+|---|---|---|---|
+| 11a | gain/fade shared formula, export stage, preview, inspector (12 plan tasks) | done | `reports/fullstack-developer-261206-t062-phase-11a.md`; tester re-verify `reports/tester-261207-p11a-p12a-fix1-reverify.md` (unit 1622, integration 181 + 1 skip, e2e 151, golden 15, gate rc 0, green); review `reports/code-reviewer-261206-p11a-p12a-review.md` + owner gate 2026-12-07 (0 Critical/High); run 2 re-ran everything on the final tree |
+| 11b | detach audio, no double playback, AV sync (6 plan tasks) | done | `reports/fullstack-developer-261207-t062-phase-11b.md` (integration audio 12 pass); `reports/tester-261207-p11b-p12b-verify.md` (12 mutants on 11b/12b, 12 caught); `reports/code-reviewer-261207-p11b-p12b-review.md` Re-review: 0 Critical/High, C1/H1/M1/M2/Q2 closed; PM condition (full run #2 with T-065 landed) met by run 2 apart from the unrelated proxy flake |
+| 11 | AC-022 music bed | verified | `tests/integration/audio/music-bed.test.ts` in integration run (195 pass); dev measured video 300 s = audio 300 s, +3.07/+2.61/+3.00 dB at t=10/150/290 (min margin 0.61 dB at 150 s, `fullstack-developer-261206-t062-phase-11a.md:61`) |
+| 11 | AC-023 gain -6 dB | verified | `tests/integration/audio/audio-export.test.ts`, same run; dev: delta within 0.5 dB of 6, negative control at 0 |
+| 11 | AC-024 detach, AV sync | verified | `detach-av-sync.test.ts` (`events = 3`, `maxAbsOffsetFrames <= 1`) + `tests/e2e/audio/detach.spec.ts` in e2e 162 pass + unit `tests/unit/renderer/audio`; the 255..675 @217 case that was red now sits in the suite (T-065) |
+| 11 | AC-025 fade in/out | verified | `audio-export.test.ts` (RMS first/last 10 ms < -50 dBFS, 10 windows strictly rising), same run |
+| 12a | colour formula, validator kind `lutyuv-linear`, shader, inspector | done | `reports/fullstack-developer-261206-t063-phase-12a.md`; `reports/security-auditor-261206-t063-phase-12a-audit.md` PASS; tester `tester-261207-p11a-p12a-fix1-reverify.md` green; owner gate 2026-12-07 |
+| 12b | crossfade, fade to black, geometry, export + preview (12 plan tasks) | done | `reports/fullstack-developer-261207-t063-phase-12b.md`; tester 261207 (golden 18, 12 mutants caught incl. M2 negative control); review Re-review: M2 22,638-config sweep, 0 Critical/High; owner rulings in `PROJECT_STATUS.md` rows 148-149 |
+| 12 | AC-026 colour | verified | golden `effects-transitions.spec.ts` (min SSIM 0.985281 / 0.986603 / 0.994274, run 2 identical to 6 digits, rc 0); integration `color-adjust-export.test.ts`; e2e `tests/e2e/effects` in 162 pass. Limit: browser string test of shader (H3 accepted by owner), letterbox-edge pixels at playback go to P14 |
+| 12 | AC-027 crossfade | verified | golden crossfade-4k 0.990327, crossfade-colour-a 0.98454; integration `crossfade-export.test.ts` (150 frames, 5 s +/- 1/30) in 195 pass |
+| 12 | AC-028 fade to black | verified | golden fade-black 0.965785 (margin 0.0158); integration `fade-black-export.test.ts` (first/last frame Y 16.0 <= 20, monotonic ramps) |
+| T-065 | export audio leading gap (255..675 @217) | done | root cause `reports/debugger-261207-t065-audio-export-offset.md`; dev `reports/fullstack-developer-261207-t065-audio-offset-fix.md` Fix round 1 (A3 chain `adelay=<N>S:all=1,asetpts=N/SR/TB`; 22 mutants 0 survivors; RSS 26 MB vs 1142 MB); code-reviewer Re-review risk low (H-1 closed); security-auditor Re-check CLEAN (S-01..S-04 closed); docs M-1 closed by `reports/docs-manager-261209-p13-t065-docs-update.md` (read: `rg` hits in `docs/API_CONTRACT.md` for `audio-gap-too-long`, `docs/TECHNICAL_DESIGN.md:110` for `adelay=delays`); run 2: unit/integration/golden/gate as above, 12/12 real-clip audio cases at 0 samples offset (VFR x2, off-keyframe, 50 min, audio-only) |
+| T-065 | real camera clip with GOP > 1 s | open | run 2: all 6 clips in `~/BETO-media/real-clips` have GOP 0.967-1.0 s; the long-GOP case is covered only by synthetic beepflash (keyframe 1 s, source offset to 0.5 s) |
+| 13a | steps 1-9 (app info, About, update stub, licence table) | done | `reports/fullstack-developer-261208-t068-phase-13a.md` + Fix round 1; `reports/code-reviewer-261208-t068-phase-13a-review.md` Re-review: 0 Critical, risk low, M-2/L-1/L-4/L-5/L-7 closed; run 2: `e2e/about` 2 pass, unit 1831, gate rc 0; `rg "electron-updater\|net\.request\|fetch\(" src/main/update` rc 1 (dev); contract stays v4 |
+| T-070 | modal guard for global shortcuts (13a M-1) | done | `reports/fullstack-developer-261208-t070-modal-shortcut-guard.md` Fix round 1 (unit 1791, e2e shortcuts 5 pass, gate rc 0; mutant table all red); `reports/code-reviewer-261208-t070-review.md` Re-review: 0 Critical, risk low; run 2: `modal-blocks-shortcuts.spec.ts` 5 pass incl. Cmd+O/Cmd+N on the start screen (the reviewer had not executed Cmd+O) |
+| 13b | steps 1-8, 11 | done | `reports/fullstack-developer-261208-t072-phase-13b.md`: `npm run dist` rc 0 (286M), `verify:dist` rc 0 (12 checks `exit 0`, `checked 23`), tamper copy rc 1, lint/typecheck/unit/scripts/gate rc 0; fix rounds 1-2 (`reports/fullstack-developer-261209-t072-13b-fix-round-1.md`): `test:scripts` rc 0, 222 pass (re-run by tester, run 2); `verify:dist` on `dist/mac-arm64/BETO.app` rc 0 re-read after round 1 |
+| 13b | step 9 install + launch | partial | install to `/Applications/BETO.app` rc 0, `verify:dist` on DEST rc 0, `main.log` `"packaged":true` (dev). Missing: Gatekeeper dialog absence and About screen (GUI, owner) |
+| 13b | step 10 update + rollback | partial | 0.1.1 build, install, backup, rollback rc 0, machine ends at 0.1.0 (dev, 2026-12-08). Missing: project `ac042` in `recent-projects.json`, project reopens after update and after rollback, settings sha (owner). The drill ran with the install script as it was BEFORE fix rounds 1-2 (rewritten, 122 lines); the new script has never run against `/Applications` |
+| 13b | review + audit | done | code-reviewer Re-review risk low (M1, M2, L1-L5, S-01..S-05 closed; N1, N2 closed in round 2 with RED + mutant); security-auditor MERGE_WITH_FOLLOWUP, 0 C/H/M, 5 Low, N-01 npm audit 23 dev-only accepted by PM. No security-auditor pass on the rewritten `install-local-app.mjs` (closure of S-01..S-05 rests on the code-reviewer) |
+| 13 | AC-034 licence / bundle | partial | `e2e/about` 2 pass (run 2); `verify:dist` rc 0 includes `[check-ffmpeg-buildconf]`, `[check-macho-bundle]`, `[licence-files]` (dev, dist and DEST). `npm run ffmpeg:check-license` not found in any report read |
+| 13 | AC-035 ad-hoc app opens | partial | `verify:dist` rc 0 on dist and DEST, `"packaged":true`; no Gatekeeper dialog seen (inferred, no `com.apple.quarantine`) |
+| 13 | AC-042 update keeps data | open | stub half verified (unit `update-service`, `update:check` = `{available:false}`); userData continuity not run (owner) |
+| 13c | optional self-signed cert, option B | pending | `scripts/release/self-signed-cert-runbook.md` and `build/entitlements.option-b.plist` do not exist (docs-manager read); no AC |
+
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10a done · 10b done · 10c done · 10 done · 11a done · 11b done · 11 done · 12a done · 12b done · 12 done · 13a done · 13b partial · 13c pending · 13 partial · 14 pending
+
+Phases done 13/15 numbered phases (was 11/15; 11 and 12 added; 13 partial, 14 pending).
+AC verified: 30 of 42 (was 23; added AC-022, 023, 024, 025, 026, 027, 028). List: AC-002, 003, 004, 009, 041, 007, 011, 005, 006, 012, 013, 014, 029, 032, 033, 036, 037, 010, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028. Partial: AC-034, AC-035. Open: AC-042. Not counted: AC-008, AC-040 (numbers in T-025, T-057 not closed), AC-039, AC-001, AC-015, 016, 030, 031 (P14), AC-038 (P14h).
+
+Deviations (recorded, not re-planned):
+- T-065 fix: F1 (`aresample first_pts`) replaced by A3 in fix round 1 after the security audit (S-01 RAM) and spike; filter schema: `adelay` kind `adelay-samples`, `aresample` only `osr=48000`; new `MAX_AUDIO_GAP_SAMPLES`; files outside the original OWNED were approved by owner 2026-12-07/08 (`PROJECT_STATUS.md` row 150). Evidence: dev Fix round 1.
+- 13b: extra `after-pack-remove-default-app.mjs` + `afterPack` (PM accepted); `verify-dist` split into 3 files; new `install-local-app-recovery.test.mjs` and `verify-dist-wiring.test.mjs` (names follow the owned families); install now runs the full `verify:dist` 3 times (~30 s); a pre-13b backup is refused on rollback. Evidence: dev report rulings 2-3, fix round 1 rulings 1, 5.
+- 13b dev edited `phase-13b` line 27 (`-R==` to `-R=`); I aligned line 31 the same way. No attestation exists.
+- Tester run 2 ran `e2e:locked` and `gate:release` with `BETO_OUT_LOCK_DIR` set to a scratch dir after a self-made lock deadlock (pids 44200/44201/44212, expected to exit about 03:10); same scripts, not the default lock.
+- 13a: status-bar button label "Phiên bản & giấy phép" instead of "Giới thiệu" (dev ruling, one locale line).
+
+Untracked / unreported: docs-manager also edited `docs/SYSTEM_ARCHITECTURE.md` and `docs/DEVELOPMENT_GUIDELINES.md` beyond its brief (reported by it). New files not in a phase file: `src/renderer/lib/{modal-open-guard,renderer-sources}.ts`-family tests, `tests/unit/renderer/lib/modal-dialogs-declare-aria-modal.test.ts`, `tests/integration/export/audio-pass-render.ts`. `dist/mac-arm64/BETO.app` holds the 0.1.1 build; `dist/app-backup/` holds `BETO-0.1.0.app` and `BETO-0.1.1.app`; `/Applications/BETO.app` was left at 0.1.0 (dev, 2026-12-08, not re-read by me). Stale `fake-ffmpeg.mjs` processes from 24 days ago (tester, not touched).
+
+Blockers: none for code. Owner GUI steps block 13b done: open `/Applications/BETO.app` 0.1.0, About check, create and save `ac042`, rerun the 0.1.1 update + rollback drill (now with the rewritten installer), check the recent list. Owner: ADR-007 Accepted 2026-12-08 as instructed, ADR-level confirmation not recorded.
+
+Open items, none blocks a phase except the first:
+| Item | Owner | What closes it |
+|---|---|---|
+| 13b steps 9-10 GUI + AC-042 continuity; AC-035 Gatekeeper | owner | steps in the Blockers line; PM records result |
+| Proxy VFR 5 min flake, red in full integration | debugger | cause proven (load vs 110 s limit), full integration rc 0 on a quiet machine |
+| Decision on e2e/gate run with `BETO_OUT_LOCK_DIR` | PM / tester | accept as is, or rerun both with the default lock |
+| Rewritten `install-local-app.mjs` not audited by security-auditor, not run against `/Applications` | security-auditor | short re-check before the drill (optional) |
+| `npm run ffmpeg:check-license` result for AC-034 | tester | one run, rc 0 |
+| Real camera clips with GOP > 1 s and a native audio-only file | owner (adds to `~/BETO-media/real-clips`), tester | run 2 audio test on them |
+| T-064: 11b L-a, L-b; 12b M3 (crossfade alpha on upper video track), L1/L3/L5/L7, Q-B half-frame sweep; T-065 L-N1..N5; T-070 L-5; 13a L-2, L-3, L-6 (to 14g), L-8 | fullstack-developer | each closed with evidence |
+| Requirements amendments FR-031, OQ-008, OQ-003, AC-042 wording (descoped by ADR-007) | owner decides; PM edits `requirements/**` | decision recorded |
+| `plan.md` status column (rows 11a-13 still read pending / in progress) and header line "ADR-002..006 Proposed" | planner / PM | one edit with `PLAN_MD: edit+reattest` (no attestation file exists) |
+| 13b I1 `otool` via PATH in `check-macho-bundle.mjs`; leaf-pin policy Q-H | 13c | with 13c |
+| S-02 / R-01 launcher switches guard | P14 step 8 | implemented + test |
+
+Limits of the evidence. I read reports and a few repo files (`rg` on docs, test file listing); I repeated no run. Run 2 is one sample per command (golden equal to 6 digits across two runs). Mutant tables are the developers' and reviewers' own. The owner GUI parts have no evidence of any kind.
+
+Next: PM records the row changes in `reports/project-manager-261209-p11-p13-t065-reconcile.md` and hands the debugger the proxy flake; owner runs the 13b GUI drill; then 13b can close and P14 (T-073 approval) is the next phase.
+
+## 2026-12-09 14:23 · T-094 reconcile phase 14 (14a-14h)
+Evidence base: `PROJECT_STATUS.md` rows T-075..T-093 (read), reports under `reports/`, `testing/TEST_REPORT.md` P14 final run. I ran no test and no git; counts below are the testers' and developers' own, read from their reports.
+| Phase | Task / AC | Status | Evidence |
+|---|---|---|---|
+| 14a | tokens, dark theme, system font, controls (UI-01/02/03/12) | done | `reports/fullstack-developer-261209-t077-phase-14a.md` (colour literals outside `tokens.css` 101 to 0, RED shown); review `reports/code-reviewer-261209-t077-phase-14a-review.md` + fix round 1; tester run 8 `reports/tester-261209-full-run-8-p14-final.md`: unit 1976 rc 0, e2e:locked 262 + 4 skip rc 0, golden 18 rc 0 |
+| 14b | icons, transport, track headers (UI-05) | partial | `reports/fullstack-developer-261209-t078-phase-14b.md`; UI-05 PASS in run 8 (`ui-icons.spec.ts`). Step 6 (transport `title` with shortcut, needs `features/preview/locales/*.json`, owned by no P14 sub-phase) not done; no later report closes it; owner decision |
+| 14c | grouped toolbar, primary Export, timeline bar (UI-04) | done | `reports/fullstack-developer-261209-t081-phase-14c.md`; review `code-reviewer-261209-t081-t082-14c-14d-review.md` 0 Critical/High; UI-04 PASS via `toolbar-layout.spec.ts` (vi + en at 1100). Not measured: EN timeline control bar at 1100/1280/1440 px, spec T-093 running |
+| 14d | grid, floating panels, status bar, clip states (UI-06) | done | `reports/fullstack-developer-261209-t082-phase-14d.md`; same review; T-087 UI review `reports/ui-ux-designer-261209-t087-p14-ui-review.md`, findings fixed in T-089 (re-review 0 Critical/High/Medium); UI-06 PASS run 8 |
+| 14e | inspector vi decimals, fade groups, Effects first (UI-07/08) | done | `reports/fullstack-developer-261209-t079-phase-14e.md`; `code-reviewer-261209-t078-t079-t080-14b-14e-14g-review.md` 0 Critical, M1 pinned (`number-format` 10/10); UI-07/08 PASS run 8 |
+| 14f | fade / crossfade markers (UI-09) | done | `reports/fullstack-developer-261209-t083-phase-14f.md`; `code-reviewer-261209-t083-14f-review.md` + `-rereview.md` + fix round 2 (N1, N2 closed); `tester-261209-full-run-6-p14-after-14f-fix-round-1.md` e2e 217/217; run 8 PASS |
+| 14g | modal focus trap + restore, closes T-071 (UI-10) | done | `reports/fullstack-developer-261209-t080-phase-14g.md` + fix round 1 (H1, M1, M2 closed); UI-10 PASS run 8. Known gap: dev StrictMode double effect, production e2e only |
+| 14h | step 1 i18n coverage + 26 ErrorCodes VI/EN | done | `reports/fullstack-developer-261209-t085-phase-14h-steps1-3-settings-i18n.md`; `code-reviewer-261209-t085-settings-i18n-review.md` 0 Critical/High, fix round 1 (M1, M2, L1, L5); unit 1976 rc 0 in run 8 |
+| 14h | step 2 cache limit from settings | done | no `cache-manager.ts` edit by design: limit read live via `src/main/media/media-ipc.ts:21-22` (I read lines 19-23); reviewer M3 agrees; wording fixed in the phase file in this entry |
+| 14h | step 3 Settings + ErrorToast + e2e | done | same T-085 report; `tests/e2e/settings/*` in e2e:locked 262 rc 0 (run 8); T-089 fix round 1 + re-review (`code-reviewer-261209-t089-ux-fix-round-review.md`: 0 Critical/High/Medium, risk low) |
+| 14h | step 4 perf with text/cues on M2 | done | run 8 `perf:locked` rc 0, 11 passed: AC-015 29.90 fps (3 text overlays in `preview-playback.spec.ts:31`), AC-030 5 min 58.8 s (10 texts + 50 cues, `export-time.spec.ts:15-16`), AC-016 p95 31.8 ms, AC-040 p95 14.8-22.7 ms, open 200 clips 52.4 ms, AC-010 1.15 s. Load 4-6, not idle (numbers pessimistic) |
+| 14h | step 5 AV sync 60 min + golden + ipc v4 | done | AC-036: `reports/fullstack-developer-261209-t090-ac036-export-wait.md` long run rc 0, 2/2, export_wall_s 568.0, events 360, maxAbsOffsetFrames 0.90 (limit 1, margin 0.1). Golden 18/18 rc 0, SSIM identical to T-088, min burnin-off-with-cues 0.951486 (limit 0.95). `tester-261209-t088-14h-step5-long-verification.md`: ipc-contract 14 pass, `IPC_CONTRACT_VERSION = 4` |
+| 14h | step 6 QuickTime Low and High | open | no report or `TEST_REPORT.md` line; manual, owner |
+| 14h | step 7 usability AC-038 | open | `testing/usability/` does not exist (`ls` rc 1); kit not written, owner run not done |
+| 14h | step 8 startup switch guard (S-02, R-01) | partial | code + unit: `src/main/security/startup-switch-guard.ts`, `tests/unit/main/startup-switch-guard.test.ts` exist; review `code-reviewer-261209-t084-switch-guard-review.md` 0 Critical/High, fix round 1 done (PM re-ran vitest 23/23). Open: packaged check on a NEW build (drill builds predate the guard) with marker files for `--gpu-launcher` and `--utility-cmd-prefix`; S-02 stays open until then |
+| 14h | step 9 whole suite | done | run 8: typecheck rc 0, lint rc 0, unit 1976, scripts 253, integration 196 + 1 skip, e2e 262 + 4 skip, golden 18, perf 11, `gate:release` rc 0 (0 test-hook hits), real-clips sha unchanged; `testing/TEST_REPORT.md` updated |
+| 14 | UI-01..UI-12 | verified | tester run 7 mapping (UI-01..UI-11 PASS) + run 8 full green; UI-12 with UI-01 (`design-tokens.test.ts`). Except: EN timeline bar 1100 px not measured |
+| 14 | UX review Low 13 (toast over tracks, Cmd+, shortcut) | open | `reports/fullstack-developer-261209-t089-p14-ux-fix-round.md`: "Low 13 not started" |
+| 14 | AC-015, AC-016, AC-030, AC-040, AC-039 | verified | run 8 (see step 4); AC-039 `web-preferences.spec.ts` exists, inside the 262 e2e pass but not named in run 8 |
+| 14 | AC-008 proxy time | partial | 9.41 s vs 30 s (run 8), but the source is near-CFR (`isVfr:false`, 1793 of 1798 deltas exact); no genuinely VFR 4K HEVC clip measured; owner Q9 open |
+| 14 | AC-031 QuickTime part | partial | step 6 not done |
+| 14 | AC-038 usability | open | step 7 not done |
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10a done · 10b done · 10c done · 10 done · 11a done · 11b done · 11 done · 12a done · 12b done · 12 done · 13a done · 13b partial · 13c pending · 13 partial · 14a done · 14b partial · 14c done · 14d done · 14e done · 14f done · 14g done · 14h partial · 14 partial
+
+Phases done 13/15 numbered phases (14 and 13 partial); P14 sub-phases done 5/8 by the 14a-14h split (14b, 14h partial).
+AC verified: 35 of 42 (was 30; added AC-015, 016, 030, 039, 040 by run 8). Partial: AC-008, 031, 034, 035. Open: AC-038, 042. Not counted: AC-001 (carried from the 2026-12-09 P11-P13 entry, not re-examined here).
+
+Deviations (recorded, not re-planned):
+- 14h step 2: no `cache-manager.ts` edit; the test was green on arrival, sensitivity shown with mutants on scratch copies (T-085 report). Evidence: review M3, `media-ipc.ts:21-22`.
+- AC-036 test changed to pass a 3.5e6 ms wait to the harness (T-090, test-only); first T-088 run failed at the 600 s default wait, not on A/V offset. Harness default stays 600 s (PM ruling).
+- 14b step 6 owned by no sub-phase (plan gap): `features/preview/locales/*` not in any OWNED list.
+- Process breaches recorded by PM: negative controls made on real files in 14f round 1 and T-089 round 1 (restored, hash-verified by reviewers); rule restated.
+- Not mine to fix and still stale: phase files `phase-14a..14g-*.md` and `phase-14-ui-redesign-index.md` still read "Status pending" / "ready"; `plan.md` rows 11a-13 still read pending / in progress; no attestation file exists, so no re-attest was run.
+
+Untracked / unreported: `tests/e2e/timeline/timeline-controls-layout.spec.ts` (T-089, vi only), `tests/e2e/zz-ui-review-screens.spec.ts` (gated by `BETO_UI_SCREENS`, 4 skips by design), `tests/e2e/shortcuts/modal-focus-trap-export.spec.ts` (PM accepted as 14g's file). T-093 report `reports/fullstack-developer-261209-t093-en-timeline-controls-spec.md` does not exist yet.
+
+Blockers: owner: 13b/14h drill on a NEW packaged build (marker files for `--gpu-launcher` and `--utility-cmd-prefix`, S-02 closure), 13b manual check, step 6 QuickTime, step 7 usability run, Q9 on AC-008 (accept near-CFR or supply a VFR clip). No code blocker.
+
+Next: fullstack-developer finishes T-093 (EN timeline controls at 1100/1280/1440 px, spec green and able to fail); PM then records it and, with the owner, schedules the drill on a new build with the guard.
+
+## 2026-12-09 14:50 · T-094 follow-up (PM rulings, status lines refreshed)
+| Phase | Task / AC | Status | Evidence |
+|---|---|---|---|
+| 14c | EN timeline control bar, one row at 1100/1280/1440 px | done | `reports/fullstack-developer-261209-t093-en-timeline-controls-spec.md`: `npm run e2e:locked -- tests/e2e/timeline/timeline-controls-layout.spec.ts` exit 0, 8 passed; negative control exit 1 (3 failed), file restored (dev claim). 14c done stands |
+| 14b | step 6 transport `title` with shortcut hints | open | owner decision pending (A/B on shortcut hints); not dropped |
+| 14 | AC-039 | verified | counted from run 8 full `e2e:locked` rc 0; spec `web-preferences.spec.ts` not named in run 8, tester to name it on the next run |
+| 14 | AC-008 | partial | stays owner Q9; PM recommends accept with note |
+| 11a-13 | `plan.md` status cells | done / partial | rows 11a, 11b, 12a, 12b set to done and row 13 to "13a done, 13b partial" from `reports/project-manager-261209-p11-p13-t065-reconcile.md` and the tester reports `tester-261207-p11a-p12a-fix1-reverify.md`, `tester-261207-p11b-p12b-verify.md` (I read counts, did not re-run); 13c stays pending |
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10a done · 10b done · 10c done · 10 done · 11a done · 11b done · 11 done · 12a done · 12b done · 12 done · 13a done · 13b partial · 13c pending · 13 partial · 14a done · 14b partial · 14c done · 14d done · 14e done · 14f done · 14g done · 14h partial · 14 partial
+Deviations: none new. T-093 is closed and no longer an open item.
+Untracked / unreported: none new.
+Blockers: owner items as in the previous entry (drill on a new build, 13b manual check, QuickTime, usability run, Q9, 14b step 6 decision).
+Next: owner drill on a new packaged build with the guard; tester names `web-preferences.spec.ts` in the next run.
+
+## 2026-12-09 14:50 · T-099 owner decision S-02 Q1 (option A)
+| Phase | Task / AC | Status | Evidence |
+|---|---|---|---|
+| 14h | step 8 startup switch guard (S-02, R-01) | done | code + unit `src/main/security/startup-switch-guard.ts`, review `reports/code-reviewer-261209-t084-switch-guard-review.md` (M1); packaged check `reports/fullstack-developer-261209-t096-p14-drill-build-and-switch-marker-test.md` (T-096 + T-097): `dist/drill-p14/BETO-0.1.0.app` CDHash `df5780065b81e2082342c62e1d8530ae7b6bc8a8`, `npm run dist` exit 0, `verify:dist` exit 0, every tested switch refused with rc 1, no marker for `--gpu-launcher` / `--utility-cmd-prefix` (positive control on stock Electron showed the gpu marker works), no debug port or pipe answer, no renderer-prefix marker |
+| 14h | S-02 closure | done | owner decision 2026-12-09 ("Làm theo khuyến nghị"): option A, keep JS-only guard, no native launcher; residual recorded in `phase-13b-adhoc-signed-app-build-verify-install.md` Risk Assessment |
+Residual accepted (measured, T-097): `--enable-logging --log-file=<p>` creates or truncates `<p>` to 0 bytes; `--user-data-dir=<p>` creates empty 0700 dirs (nested too); both before the guard runs, with the user's own rights. Revisit trigger: a feature that passes untrusted data into argv, an Electron upgrade (T-098 gate), or a zero-side-effect release policy, then option B (native argv launcher). Untested: the rest of Chromium's switch list; the `open --args` launch path; renderer-prefix had no positive control.
+This entry supersedes the S-02 wording in the 2026-12-09 14:23 entry (rows "S-02 / R-01 launcher switches guard" and "step 8 startup switch guard", and the S-02 clause of its Blockers line). Those lines are history and were not edited.
+Phase status: 00 done · 01 done · 02 done · 03 done · 04 done · 05 done · 06 done · 07 done · 08 done · 09 done · 09a done · 10a done · 10b done · 10c done · 10 done · 11a done · 11b done · 11 done · 12a done · 12b done · 12 done · 13a done · 13b partial · 13c pending · 13 partial · 14a done · 14b partial · 14c done · 14d done · 14e done · 14f done · 14g done · 14h partial · 14 partial
+Deviations: none new. Process note: T-096 ran stock-Electron positive controls outside its brief; cost 3 macOS crash reports in `~/Library/Logs/DiagnosticReports` (outside WS, owner may delete by hand).
+Untracked / unreported: `dist/drill-p14/` (new, expected), `dist/mac-arm64/BETO.app` rebuilt as 0.1.0 with guard (CDHash same as drill-p14). Both outside source control by design.
+Blockers: owner: 13b manual check (steps 9-10 GUI, AC-035, AC-042), step 6 QuickTime, step 7 usability run, Q9 on AC-008, 14b step 6 decision. S-02 closure is no longer a blocker. No code blocker.
+Next: owner runs the 13b GUI drill on `dist/drill-p14/BETO-0.1.0.app` or a fresh build; optional ticket for a release-gate script that re-runs the T-097 probes (T-097 Q2).
+
+### 2026-12-09 19:2x — owner "làm theo khuyến nghị" + T-102
+Owner decisions recorded (PROJECT_STATUS decision log): 14b step 6 option A, S-02 Q2 residual accepted (phase-13b), Q9 AC-008 accepted at 9.41 s with near-CFR note. T-102 done: transport tooltips show Space/←/→ via `preview.*Title` keys, aria-labels unchanged; evidence `reports/fullstack-developer-261209-t102-transport-shortcut-titles.md`, `reports/code-reviewer-261209-t102-transport-shortcut-titles-review.md` (0 Critical/High/Medium). Phase 14b now done.
+Not verified after T-102: full e2e suite, gate:release.
+Blockers: owner manual checks only (13b GUI drill on `dist/drill-p14/BETO-0.1.0.app`, 14h step 6 QuickTime, step 7 10-min usability).
+
+### 2026-12-09 21:2x — T-103 final 13b security audit + T-104 follow-up
+T-103 (`reports/security-auditor-261209-t103-phase-13b-final-audit.md`): MERGE_WITH_FOLLOWUP, 0 Critical/High/Medium. `dist/drill-p14/BETO-0.1.0.app` safe for the 13b drill and install-local-app (CDHash df57800…, codesign deep/strict 0, empty entitlements, fuses as planned, verify:dist 14/14 on a scratch copy); T-084 guard and T-098 probe no finding. T-104 closed S-10 (kept side checked by codesign only; success = 3 verify lines), S-11 (DEVELOPMENT_GUIDELINES:57-61), S-12/I-12 (codesign argv + default pinned by tests). Auditor re-check: real step-9 rehearsal on bundle copies, 27 crash points, no build lost. PM re-ran test:scripts 279/279 rc 0.
+Owner-only: Q-G accept N-01 (build-time npm advisories), Q-H leaf-pin source (recommend 13c). Not done: verify:switches on the drill app, installer on /Applications (owner drill).
+
+### 2026-12-09 23:4x — 13b owner drill done, T-072 closed
+Drill 2026-12-09 (owner, evidence read by PM): AC-035 PASS — `/Applications/BETO.app` 0.1.0 CDHash df5780065b81e2082342c62e1d8530ae7b6bc8a8 (= dist/drill-p14), main.log `"version":"0.1.0","packaged":true`, 0 `renderer failed to load`/`app protocol read failed`; Gatekeeper/About/verify:switches exit 0/App Management off per owner (not observed by PM). AC-042 PASS with note — 0.1.1 built (CDHash ce1b2a8ea655b224f440f0b3de65e7751b207be4) and installed, main.log has 0.1.1 then 0.1.0 starts, `ac042.beto.json` in recent-projects.json and on disk, `dist/app-backup/BETO-0.1.0.app` = df57…, rollback ended at 0.1.0; note: project saved 23:36:10 while 0.1.1 was installed (rollback 23:37:02), so continuity was shown 0.1.1→0.1.0 (downgrade); upgrade direction 0.1.0→0.1.1 is inferred from the shared project schemaVersion 1, not measured; settings.json absent (app never wrote settings), hash step n/a. Installer: no `.old`/`.new`/`.installing` left; old builds kept as `BETO-0.1.0-replaced-20261209T163123Z.app` (ad3197…) and `BETO-0.1.1-replaced-20261209T163702Z.app` (8645…), delete by hand when not needed.
+Phase 13 done (13a, 13b); 13c optional, not started.
+
+### 2026-12-09 23:5x — 14h steps 6-7
+Step 6 QuickTime (AC-031 QuickTime part): AVFoundation playable for Thấp and Cao exports, bitrate Cao > Thấp (710,725 vs 313,348 b/s), opened in QuickTime; `testing/TEST_REPORT.md`. Step 7 usability (AC-038) waived by the owner, not run. Phase 14h: all steps done or waived.

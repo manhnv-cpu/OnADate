@@ -21,7 +21,7 @@
 
 ## Requirements
 - Functional: `presetId` sai aspect / đích không quyền ghi → `VALIDATION_ERROR`; đích có sẵn + `overwrite=false` → `EXPORT_OUTPUT_EXISTS`; asset thiếu/không quyền đọc → `MEDIA_NOT_FOUND`; burn-in mặc định bật (BR-009); `job:done` ⇒ `projectStore.apply(setLastExportCommand(...))`; huỷ dừng ≤ 2 s, xoá `.part.mp4` + file đoạn + thư mục tạm (AC-032); kill FFmpeg → `FFMPEG_CRASHED`, UI chạy, project không đổi (AC-033).
-- Non-functional: ±0 khung kể cả lệch 1 µs, mối nối (AC-012/013/014); A/V ≤ 1 khung (AC-036/037); H.264+AAC CFR MP4 (AC-029); 5 phút ≤ 150 s M1 (AC-030).
+- Non-functional: ±0 khung kể cả lệch 1 µs, mối nối (AC-012/013/014); A/V ≤ 1 khung (AC-036/037); H.264+AAC CFR MP4 (AC-029); 5 phút ≤ 150 s trên M2 16 GB (AC-030).
 - D1 (Q3 chốt): `before-quit` + đang export ⇒ `dialog.showMessageBox` (Tiếp tục / Huỷ export và thoát); "Tiếp tục" ⇒ `event.preventDefault()`; "Thoát" ⇒ `will-quit` gọi `cancelAll()` (`cancel-on-quit.ts`). Không dùng `app:beforeQuit`.
 - `QUALITY_MAP` (Q2): `-q:v` 45/60/70 tạm; chỉnh sau (không chặn; AC-031 chỉ cần Cao > Thấp).
 
@@ -93,7 +93,7 @@ Tiền đề: `npm run ffmpeg:build`, `npm run fixtures:gen` (AC-036: `-- --long
 - [ ] 1-6 · [ ] S1-S8 · [ ] phụ lục · [ ] 7-10 · [ ] S9-S10 · [ ] 11-12 · [ ] 13 + S11
 
 ## Success Criteria
-- Bước 1-13 và S1-S11 PASS; AC-012, 013, 014, 029, 030 (M2; M1 ở T-025/P14), 031, 032, 033, 037 PASS; AC-036 khi `BETO_LONG=1`; phụ lục đạt.
+- Bước 1-13 và S1-S11 PASS; AC-012, 013, 014, 029, 030 (M2 16 GB), 031, 032, 033, 037 PASS; AC-036 khi `BETO_LONG=1`; phụ lục đạt.
 
 ## Risk Assessment
 - `-ss` trước `-i` lệch 1 khung với nguồn VFR → bước 7/9 bắt; phương án `trim=start=` sau decode.

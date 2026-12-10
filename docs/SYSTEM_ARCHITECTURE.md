@@ -10,7 +10,7 @@ Mọi quyết định ở đây là **Proposed** (`docs/ARCHITECTURE_DECISIONS.m
 - Project = 1 file JSON, thời gian số nguyên µs, có `schemaVersion` (ADR-003).
 - Preview: proxy CFR + `<video>` Chromium + WebGL ghép lớp + Web Audio. Export: hàm TS thuần sinh `filter_complex` cho FFmpeg (ADR-004).
 - Chữ/phụ đề vẽ bằng **một** rasterizer dùng chung cho preview và export (ADR-005).
-- Phát hành DMG ký Developer ID + notarize + auto-update (ADR-006).
+- Đóng gói dùng cá nhân: `.app` ký ad-hoc cài cục bộ, không DMG, không notarize, không update feed (ADR-007, Accepted 2026-12-08; thay ADR-006 DMG + Developer ID + notarize + auto-update cho bản dùng cá nhân).
 - Rủi ro chính: preview khác export (R-001), preview < 30 fps (R-003), VFR lệch tiếng (R-004), lọt GPL (R-002).
 
 ## Context diagram
@@ -21,9 +21,7 @@ flowchart LR
   App -->|đọc, không ghi| Media[(Media gốc trên đĩa)]
   App -->|đọc/ghi| ProjectFile[(Project .beto.json)]
   App -->|ghi| Mp4[(MP4 / SRT xuất ra)]
-  App -->|HTTPS kiểm tra cập nhật| UpdateFeed[Update feed - OQ-008]
-  Publisher[Người phát hành] -->|ký + notarize| AppleNotary[Apple notary service]
-  Publisher -->|đăng bản mới| UpdateFeed
+  Builder[Chủ sản phẩm] -->|npm run dist, verify:dist, install-local-app| App
 ```
 
 ## Containers and components
@@ -46,7 +44,7 @@ flowchart TB
       Compiler[Export compiler - pure TS, shared/]
       Cache[Cache manager: proxy, thumbs, waveform]
       Settings[Settings + recent projects]
-      Updater[Updater]
+      Updater[Update stub - khong co feed, tra ket qua co dinh]
     end
   end
   FF[ffmpeg / ffprobe child processes - LGPL 9.0.2]
@@ -71,13 +69,13 @@ flowchart TB
 Thư mục mã đề xuất (planner chốt ở T-006): `src/main/`, `src/preload/`, `src/renderer/`, `src/shared/` (types project, IPC contract, export compiler, time utils).
 
 ## Deployment view
-- Đóng gói: `.app` trong DMG, arm64, macOS 13+ (BR-012). Công cụ đề xuất: electron-builder hoặc Electron Forge (`@electron/osx-sign`, `@electron/notarize` [RS Q2]); planner chọn 1.
+- Đóng gói (ADR-007, `electron-builder.yml`): `.app` arm64 trong `dist/mac-arm64/BETO.app` (target `dir`, không DMG), `minimumSystemVersion` 13.0 (BR-012), bằng electron-builder 26.18.0. Lệnh build, kiểm và cài: `docs/DEVELOPMENT_GUIDELINES.md`, mục "Release build, verify and local install". Không có update feed: `update:check` luôn `available: false` (`docs/API_CONTRACT.md`).
 - Binary lồng: `Contents/Resources/bin/ffmpeg`, `ffprobe` (tự build, dynamic link, LGPL); kèm `licenses/FFmpeg-LGPL.txt`, `ffmpeg-configure.txt`, link nguồn (NFR-009).
-- Ký: Developer ID Application, hardened runtime cho app và từng binary lồng, notarize, staple (ADR-006, OQ-003).
+- Ký (ADR-007): ad-hoc (`identity: "-"`), `hardenedRuntime: false`, entitlements rỗng (`build/entitlements.empty.plist`), không notarize; Electron fuses bật qua `electronFuses`. Cert tự ký + ghim leaf và hardened runtime thử nghiệm là tuỳ chọn 13c, chưa làm. Developer ID + notarize (ADR-006) chỉ áp dụng nếu sau này phát hành cho người khác.
 - Dữ liệu cục bộ (chi tiết `database/DATABASE_DESIGN.md`):
   - `~/Library/Application Support/<App>/`: `settings.json`, `recent-projects.json`, `autosave/`, `logs/`.
   - `~/Library/Caches/<App>/`: `proxies/`, `thumbs/`, `waveforms/`, `export-tmp/` (thư mục `export-XXXXXX` của từng export; phần còn sót lại sau crash chỉ được dọn lúc khởi động bởi `src/main/export/export-tmp-sweep.ts`, `cache:clear` không động đến).
-- Cập nhật: feed HTTPS, bản tải phải có chữ ký hợp lệ (FR-031, OQ-008).
+- Cập nhật: không có feed và không tải bản mới (ADR-007); cập nhật = build lại và cài lại bằng `scripts/release/install-local-app.mjs`, bản cũ nằm ở `dist/app-backup/`. Kế hoạch cũ (feed HTTPS, bản tải có chữ ký hợp lệ, FR-031, OQ-008) thuộc ADR-006.
 - Build FFmpeg: script tái lập trong repo, ghim tag `n9.0.2`, CI kiểm `ffmpeg -buildconf` không có `--enable-gpl`/`--enable-nonfree` (AC-034).
 
 ## Cross-cutting concerns (security, logging, config, observability)

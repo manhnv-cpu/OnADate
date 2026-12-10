@@ -9,18 +9,18 @@ Không câu nào đổi phạm vi MVP; OQ-001 chặn việc chuyển ADR-001 san
 
 | ID | Question | Impact (Blocking/High/Low) | Options | Suggested default | Status | Answer |
 |---|---|---|---|---|---|---|
-| OQ-001 | Electron 45 có đạt preview ≥ 30 fps, seek p95 ≤ 200 ms trên M1 8 GB? | Blocking (ADR-001) | Đạt → A · Không đạt → engine native/Qt+MLT | Chạy spike 1 tuần | OPEN | |
+| OQ-001 | Electron 45 có đạt preview ≥ 30 fps, seek p95 ≤ 200 ms trên máy chuẩn Apple M2 16 GB (chủ sản phẩm 2026-11-27; M1 không kiểm)? | Blocking (ADR-001) | Đạt → A · Không đạt → engine native/Qt+MLT | Chạy spike 1 tuần | OPEN | |
 | OQ-002 | Ngưỡng export project 5 phút 1080p30 | High | ≤ 0,5× / ≤ 1× thời lượng | ≤ 2,5 phút (0,5×) | OPEN | |
 | OQ-003 | Quy tắc ký/hardened runtime/notarize cho `ffmpeg`/`ffprobe` lồng trong bundle | High | Ký trong-ra-ngoài thủ công / qua `@electron/osx-sign` | Thử notarize từ tuần 1 spike | OPEN | |
 | OQ-004 | Nghĩa vụ patent H.264/AAC khi bán thương mại | High | Miễn phí / bán; hỏi luật sư | Hỏi luật sư trước khi bán | OPEN | |
 | OQ-005 | Điểm khác biệt so với iMovie/CapCut và chỉ số kinh doanh | High | Tiếng Việt-first / offline-privacy / workflow phụ đề / khác | Chọn 1 điểm trước khi code | OPEN | |
 | OQ-006 | Độ phân giải proxy và có bắt buộc proxy cho mọi clip | High | 540p / 720p; mọi clip / chỉ > 1080p hoặc VFR | 720p, mọi clip video | OPEN | |
-| OQ-007 | Font đóng gói cho chữ/phụ đề (giấy phép, hỗ trợ tiếng Việt) | High | 2-4 font OFL / font hệ thống | 3 font OFL có dấu tiếng Việt | OPEN | |
+| OQ-007 | Font đóng gói cho chữ/phụ đề (giấy phép, hỗ trợ tiếng Việt) | High | 2-4 font OFL / font hệ thống | 3 font OFL có dấu tiếng Việt | DECIDED 2026-11-27 | 6 file TTF đóng gói, giấy phép OFL-1.1: Be Vietnam Pro, Noto Sans, Noto Serif, mỗi họ Regular + Bold; không subset; rasterizer không dùng font hệ thống (ADR-005) |
 | OQ-008 | Cơ chế + hạ tầng auto-update | High | `electron-updater` + feed HTTPS (S3/GitHub Releases) / Sparkle | `electron-updater` + feed HTTPS | OPEN | |
 | OQ-009 | WebCodecs H.264 trong Electron 45 có dùng được làm đường lui seek? | Low | Có / không | Không dùng ở MVP | OPEN | |
 | OQ-010 | Hiệu năng `xfade`/`filter_complex` với 50-200 clip | High | 1 graph / render từng đoạn rồi ghép | 1 graph, benchmark trong spike | DECIDED 2026-11-24 | Export theo đoạn: render từng đoạn, ghép bằng concat demuxer `-c copy`. Bằng chứng spike: E4 một graph 162,6 s > 150 s (5 phút 1080p30); E6 100 clip dùng 7,2 GB RAM |
 | OQ-011 | Ghim phiên bản FFmpeg: 9.0.2 hay nhánh 8.1.x | Low | 9.0.2 / 8.1.3 | 9.0.2 | OPEN | |
-| OQ-012 | Hỗ trợ SRT không phải UTF-8 (Windows-1258, UTF-16) | Low | Chỉ UTF-8 / dò encoding | UTF-8 + UTF-16 BOM; khác thì báo lỗi | OPEN | |
+| OQ-012 | Hỗ trợ SRT không phải UTF-8 (Windows-1258, UTF-16) | Low | Chỉ UTF-8 / dò encoding | UTF-8 + UTF-16 BOM; khác thì báo lỗi | DECIDED 2026-11-27 | Nhận UTF-8 có/không BOM và UTF-16 LE/BE có BOM; encoding khác báo `SRT_ENCODING_UNSUPPORTED` |
 | OQ-013 | Ánh xạ thanh chất lượng sang `h264_videotoolbox` | High | `-q:v` constant quality / `-b:v` theo mức | Bitrate 3 mức theo preset | OPEN | |
 | OQ-014 | Mục tiêu kích thước bộ cài | Low | Không giới hạn / ≤ 200 MB | Đo trong spike, ghi lại | OPEN | |
 | OQ-015 | Ngôn ngữ UI MVP | Low | VI / EN / cả hai | Cả hai, i18n từ đầu | OPEN | |
@@ -60,7 +60,8 @@ Không câu nào đổi phạm vi MVP; OQ-001 chặn việc chuyển ADR-001 san
 - Độ tin cậy: trung bình.
 
 **OQ-007 — Font.**
-- Khuyến nghị: đóng gói 3 font giấy phép OFL có đủ dấu tiếng Việt; rasterizer chỉ dùng font đóng gói (ADR-005).
+- Quyết định (DECIDED 2026-11-27, chủ sản phẩm duyệt): đóng gói 6 file TTF giấy phép OFL-1.1 (Be Vietnam Pro, Noto Sans, Noto Serif; Regular + Bold), không subset để tránh câu hỏi Reserved Font Name; rasterizer chỉ dùng font đóng gói (ADR-005). Trạng thái: file font và `licenses/fonts/` thêm ở P10, chưa có trong repo; kích thước thật đo ở P10 (OQ-014 vẫn mở).
+- Khuyến nghị (lúc hỏi): đóng gói 3 font giấy phép OFL có đủ dấu tiếng Việt; rasterizer chỉ dùng font đóng gói (ADR-005).
 - Hệ quả nếu chọn sai: dùng font hệ thống thì project mở trên máy khác hiển thị khác; font không đủ glyph làm vỡ dấu.
 - Độ tin cậy: trung bình.
 
@@ -78,7 +79,7 @@ Không câu nào đổi phạm vi MVP; OQ-001 chặn việc chuyển ADR-001 san
 - Quyết định (DECIDED 2026-11-24, chủ sản phẩm duyệt): export theo đoạn. Một job chạy nhiều tiến trình ffmpeg tuần tự: audio render một lần toàn thời lượng; video chia đoạn ~25 s trong [20, 30] s, cắt trên lưới khung ở chỗ không có chuyển cảnh hay chữ đi qua; nối bằng concat demuxer `-c copy`. Project không có tiếng xuất MP4 chỉ có video. Trạng thái: lên kế hoạch trong P08 (`phase-08-segment-export.md`), chưa có trong `src/`.
 - Bằng chứng (spike P00, M2, `plans/20261111-2311-video-editor-mvp/reports/fullstack-developer-261112-spike-wave2-export.md`): E4 export 5 phút 1080p30 một graph 162,6 s (trượt AC-030 ≤ 150 s) so với 15 đoạn + concat `-c copy` 75,5 s, RSS đỉnh 0,89 GB; E6 một graph xfade 50 clip 3,41 GB, 100 clip 7,16 GB (swap), 200 clip dừng ở khung 189; concat 50 clip 8,11 GB.
 - Hệ quả nếu đổi lại sang một graph: AC-030 trượt, project 100+ clip ngốn 7 GB trở lên hoặc bị kết thúc giữa chừng. Cắt đoạn sai biên thì lộ mối nối (khung giật, tiếng click, chữ cắt đôi): P08 kiểm bằng test mã khung và lệch A/V qua mọi mối nối.
-- Độ tin cậy: cao cho kết luận trên M2; số liệu M1 8 GB lấy ở T-025/P14; giới hạn fd với 200+ clip kiểm ở P14.
+- Độ tin cậy: cao cho kết luận trên M2; số liệu hiệu năng đo trên máy chuẩn M2 16 GB ở T-025 (M1 không kiểm, chủ sản phẩm 2026-11-27); giới hạn fd với 200+ clip kiểm ở P14.
 
 **OQ-011 — Phiên bản FFmpeg.**
 - Khuyến nghị: 9.0.2 (latest stable trên ffmpeg.org, 2026-09-18 [RS Q1]); ghim tag `n9.0.2`, cập nhật theo bản vá bảo mật.
@@ -86,7 +87,8 @@ Không câu nào đổi phạm vi MVP; OQ-001 chặn việc chuyển ADR-001 san
 - Độ tin cậy: trung bình.
 
 **OQ-012 — Encoding SRT.**
-- Khuyến nghị: nhận UTF-8 (có/không BOM) và UTF-16 có BOM; còn lại báo `SRT_PARSE_ERROR` kèm gợi ý chuyển UTF-8.
+- Quyết định (DECIDED 2026-11-27, chủ sản phẩm duyệt): nhận UTF-8 (có hoặc không BOM) và UTF-16 LE/BE có BOM; mọi encoding khác trả `SRT_ENCODING_UNSUPPORTED` (mã đã có trong `src/shared/ipc-error-codes.ts`), không phải `SRT_PARSE_ERROR` như đề xuất ban đầu, để người dùng biết cần chuyển file sang UTF-8. Trạng thái: bộ giải mã nằm ở P10, chưa có trong `src/`.
+- Khuyến nghị (lúc hỏi): nhận UTF-8 (có/không BOM) và UTF-16 có BOM; còn lại báo lỗi kèm gợi ý chuyển UTF-8.
 - Hệ quả nếu chọn sai: phụ đề tiếng Việt từ công cụ cũ hiện ký tự lỗi.
 - Độ tin cậy: thấp.
 
