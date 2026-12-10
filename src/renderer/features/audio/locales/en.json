@@ -1,0 +1,11 @@
+{
+  "audio.inspector.title": "Audio",
+  "audio.clipGain": "Clip volume (dB)",
+  "audio.trackGain": "Volume of track “{track}” (dB)",
+  "audio.fadeIn": "Fade in (s)",
+  "audio.fadeOut": "Fade out (s)",
+  "audio.notice.rejected": "This audio change could not be applied.",
+  "audio.notice.fadeTooLong": "Fade in and fade out together cannot be longer than the clip.",
+  "audio.detach": "Detach audio",
+  "audio.notice.locked": "The track is locked, so its audio cannot be detached."
+}

@@ -4,14 +4,17 @@ import type { FreshFrame } from './frame-stats';
 import { fitContain } from './layout';
 import { buildProgram, pngDataUrl, readOffscreen } from './gl-program';
 import type { Uniforms } from './gl-program';
+import { drawQuad, uploadTexture } from './gl-upload';
 import { createTextureStore } from './gl-textures';
-import type { TexRec } from './gl-textures';
 import type { OverlayBitmap } from './passes/overlay-pass';
 
 export interface GlLayer {
   /** The clip this layer shows: the frame statistics judge each clip on its own. */
   clipId: string;
-  el: HTMLVideoElement;
+  /** The proxy's element; absent on a layer that is only a still. */
+  el?: HTMLVideoElement;
+  /** Phase 09a: a frame decoded from the ORIGINAL at the output size (paused, capture); drawn instead of `el`, full-frame. */
+  still?: ImageBitmap;
   /** Frames the decoder presented for this element; the texture is re-uploaded when it changes. */
   frameId: number;
   /** Timeline time of that frame's content (for the frame statistics). */
@@ -95,36 +98,10 @@ export function createGlCompositor(canvas: GlCanvas, hooks: GlHooks): GlComposit
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
-  /** Uploads `source` when it is new or its size changed. Returns true when a picture was uploaded; a tainted source counts as an error. */
-  function upload(ctx: WebGL2RenderingContext, rec: TexRec, source: HTMLVideoElement | ImageBitmap, w: number, h: number, frameId: number, premultiply: boolean): boolean {
-    ctx.bindTexture(ctx.TEXTURE_2D, rec.tex);
-    if (rec.frameId === frameId && rec.w === w && rec.h === h) return false;
-    try {
-      ctx.pixelStorei(ctx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
-      if (rec.frameId < 0 || rec.w !== w || rec.h !== h) ctx.texImage2D(ctx.TEXTURE_2D, 0, ctx.RGBA, ctx.RGBA, ctx.UNSIGNED_BYTE, source);
-      else ctx.texSubImage2D(ctx.TEXTURE_2D, 0, 0, 0, ctx.RGBA, ctx.UNSIGNED_BYTE, source);
-    } catch {
-      errors += 1; // SecurityError (tainted media) or a lost context: the layer is skipped, the count is visible in the debug hook
-      return false;
-    }
-    rec.frameId = frameId;
-    rec.w = w;
-    rec.h = h;
-    return true;
-  }
-
-  function drawQuad(ctx: WebGL2RenderingContext, uni: Uniforms, rect: { x: number; y: number; w: number; h: number }, kind: number, opacity: number, blackMix: number, bcs: [number, number, number]): void {
-    ctx.uniform4f(uni.rect, rect.x, rect.y, rect.w, rect.h);
-    ctx.uniform1i(uni.kind, kind);
-    ctx.uniform1f(uni.opacity, opacity);
-    ctx.uniform1f(uni.blackMix, blackMix);
-    ctx.uniform3f(uni.bcs, bcs[0], bcs[1], bcs[2]);
-    ctx.drawArrays(ctx.TRIANGLES, 0, 3);
-  }
-
   function draw(layers: GlLayer[], overlays: OverlayBitmap[], w: number, h: number): RenderResult {
     if (!gl || !u || lost) throw new Error('PREVIEW_GL_UNAVAILABLE');
     const ctx = gl;
+    const countError = (): void => void (errors += 1); // an upload that threw: the layer is skipped, the count is visible in the debug hook
     ctx.viewport(0, 0, w, h);
     ctx.clearColor(0, 0, 0, 1);
     ctx.clear(ctx.COLOR_BUFFER_BIT);
@@ -134,12 +111,21 @@ export function createGlCompositor(canvas: GlCanvas, hooks: GlHooks): GlComposit
     ctx.activeTexture(ctx.TEXTURE0);
     const result: RenderResult = { uploaded: 0, fresh: [] };
     for (const layer of layers) {
+      if (layer.still) {
+        // Already scaled and letterboxed by the export's filters: the texture covers the whole output (the overlays' texture LRU).
+        const b = layer.still;
+        const rec = b.width > 0 ? store.overlay(ctx, b, b.width, b.height) : null; // width 0 = closed
+        if (rec && uploadTexture(ctx, rec, b, b.width, b.height, 0, false, countError)) result.uploaded += 1;
+        if (rec && rec.frameId >= 0) drawQuad(ctx, u, { x: 0, y: 0, w, h }, 0, layer.opacity, layer.blackMix, layer.bcs);
+        continue;
+      }
+      if (!layer.el) continue;
       const vw = layer.el.videoWidth;
       const vh = layer.el.videoHeight;
       const rect = fitContain(vw, vh, w, h);
       const rec = rect ? store.video(ctx, layer.el, vw, vh) : null;
       if (!rect || !rec) continue;
-      if (upload(ctx, rec, layer.el, vw, vh, layer.frameId, false)) {
+      if (uploadTexture(ctx, rec, layer.el, vw, vh, layer.frameId, false, countError)) {
         result.uploaded += 1;
         result.fresh.push({ clipId: layer.clipId, contentUs: layer.contentUs });
       }
@@ -150,7 +136,7 @@ export function createGlCompositor(canvas: GlCanvas, hooks: GlHooks): GlComposit
       if (o.bitmap.width === 0 || o.bitmap.height === 0) continue; // its producer already closed it
       const rec = store.overlay(ctx, o.bitmap, o.bitmap.width, o.bitmap.height);
       if (!rec) continue;
-      upload(ctx, rec, o.bitmap, o.bitmap.width, o.bitmap.height, 0, true);
+      uploadTexture(ctx, rec, o.bitmap, o.bitmap.width, o.bitmap.height, 0, true, countError);
       drawQuad(ctx, u, { x: o.x, y: o.y, w: o.width, h: o.height }, 1, 1, 0, [0, 1, 1]);
     }
     ctx.disable(ctx.BLEND);

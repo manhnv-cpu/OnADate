@@ -1,0 +1,11 @@
+{
+  "audio.inspector.title": "Âm thanh",
+  "audio.clipGain": "Âm lượng clip (dB)",
+  "audio.trackGain": "Âm lượng track “{track}” (dB)",
+  "audio.fadeIn": "Mờ dần vào (giây)",
+  "audio.fadeOut": "Mờ dần ra (giây)",
+  "audio.notice.rejected": "Không áp dụng được thay đổi âm thanh này.",
+  "audio.notice.fadeTooLong": "Mờ dần vào và mờ dần ra cộng lại không được dài hơn clip.",
+  "audio.detach": "Tách audio",
+  "audio.notice.locked": "Track đang khoá, không tách được audio."
+}

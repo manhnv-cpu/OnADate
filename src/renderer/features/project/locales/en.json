@@ -28,13 +28,5 @@
   "project.close.save": "Save",
   "project.close.discard": "Discard changes",
   "project.status.unsaved": "unsaved",
-  "project.status.autosaveFailed": "Autosave failed",
-  "project.error.generic": "Something went wrong with the project.",
-  "project.error.PROJECT_PARSE_ERROR": "The project file is damaged or unreadable.",
-  "project.error.PROJECT_SCHEMA_INVALID": "The project file is not in the expected format.",
-  "project.error.PROJECT_SCHEMA_UNSUPPORTED": "This project was saved by a newer version of BETO.",
-  "project.error.PROJECT_MIGRATION_FAILED": "The project could not be upgraded to the current format.",
-  "project.error.DISK_FULL": "The disk is full.",
-  "project.error.IO_PERMISSION_DENIED": "No permission to access the project file.",
-  "project.error.EXPORT_OUTPUT_EXISTS": "A file with that name already exists."
+  "project.status.autosaveFailed": "Autosave failed"
 }

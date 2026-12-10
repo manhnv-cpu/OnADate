@@ -11,7 +11,7 @@ import { realClock, startLimitTimers } from './suspend-aware-timers';
 import type { ClockHandle, SuspendClock } from './suspend-aware-timers';
 
 export type ProcessOutcome =
-  | { kind: 'ok'; stdout: string }
+  | { kind: 'ok'; stdout: string; bytes?: Buffer }
   | { kind: 'exit'; code: number; reason: FfmpegFailureReason; tail: string[] }
   | { kind: 'signal'; signal: string; tail: string[] }
   | { kind: 'timeout' | 'stalled' | 'cancelled' }
@@ -26,6 +26,8 @@ export interface RunProcessOptions {
   progress?: { watchdogMs: number; onUpdate(u: ProgressUpdate): void };
   /** ffprobe: keep stdout (up to this many bytes) for the caller to parse. */
   collectStdoutBytes?: number;
+  /** ffmpeg writing a binary result to `pipe:1` (a still frame): keep stdout as bytes; MORE than this many bytes cancels the process (outcome 'cancelled'). */
+  collectStdoutBinaryBytes?: number;
   graceMs?: number;
   /** Tests only: the clock the limits run on. Default is the real one. */
   clock?: SuspendClock;
@@ -53,6 +55,8 @@ export function runProcess(o: RunProcessOptions): RunningProcess {
   let partial = '';
   let carry = '';
   let collected = '';
+  const binary: Buffer[] = [];
+  let binaryLength = 0;
   const decoder = new StringDecoder('utf8');
 
   const stop = (why: 'timeout' | 'stalled' | 'cancelled'): void => {
@@ -75,6 +79,10 @@ export function runProcess(o: RunProcessOptions): RunningProcess {
       carry = parsed.carry;
       if (parsed.updates.length > 0) limits.armWatchdog();
       for (const u of parsed.updates) o.progress.onUpdate(u);
+    } else if (o.collectStdoutBinaryBytes !== undefined) {
+      binaryLength += buf.length;
+      if (binaryLength > o.collectStdoutBinaryBytes) stop('cancelled'); // more than the caller sized for: stop the producer, keep nothing
+      else binary.push(buf);
     } else if (o.collectStdoutBytes !== undefined && collected.length < o.collectStdoutBytes) {
       collected += buf.toString('utf8').slice(0, o.collectStdoutBytes - collected.length);
     }
@@ -99,7 +107,7 @@ export function runProcess(o: RunProcessOptions): RunningProcess {
       const tail = lines.slice(-TAIL_KEEP);
       if (cause) return finish({ kind: cause });
       if (signal) return finish({ kind: 'signal', signal, tail });
-      if (code === 0) return finish({ kind: 'ok', stdout: collected });
+      if (code === 0) return finish({ kind: 'ok', stdout: collected, ...(o.collectStdoutBinaryBytes === undefined ? {} : { bytes: Buffer.concat(binary, binaryLength) }) });
       finish({ kind: 'exit', code: code ?? -1, reason: classifyFfmpegStderr(tail), tail });
     });
   });

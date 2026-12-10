@@ -1,17 +1,67 @@
-:root { color-scheme: dark; font-family: 'Be Vietnam Pro', 'Noto Sans', system-ui, sans-serif; }
+/* Colours, radii and durations come from tokens.css (loaded first by main.tsx). The UI font is the system stack (D3). */
+:root { color-scheme: dark; font-family: var(--font-ui); font-size: 13px; line-height: 1.4; } /* 13 px body text (design-guidelines Typography); T-089 */
 * { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; background: #17181c; color: #e6e6ea; }
-.app-shell { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
-.toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #2c2e35; }
+html, body, #root { height: 100%; margin: 0; background: var(--bg); color: var(--tx); }
+.app-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; height: 100%; } /* minmax(0, 1fr): a long status text must not widen the page */
+/* UI-04 (replaces L8 = A): the toolbar is one row, 48 px high, never wrapping. Buttons sit in "island" groups (T-075: 36 px = 28 px button + 3 px padding + 1 px edge);
+   the export group is pushed to the right end. Below 1280 px the labels of `data-icon-only="narrow"` buttons are hidden (aria-label + title keep the name). */
+.toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.toolbar-group { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--s1); border: 1px solid var(--panel-edge); box-shadow: var(--shadow-panel); }
+.toolbar-group[data-group="export"] { margin-left: auto; }
+.toolbar button { display: inline-flex; align-items: center; gap: 6px; height: 28px; white-space: nowrap; }
+.toolbar button:not(.btn-ico) { padding: 0 10px; }
+@media (max-width: 1279px) { .toolbar button[data-icon-only="narrow"] { width: 28px; padding: 0; justify-content: center; } .toolbar [data-icon-only="narrow"] .btn-label { display: none; } }
 .toolbar-title { margin-right: 12px; }
-button { font: inherit; color: inherit; background: #2a2c34; border: 1px solid #3a3d47; border-radius: 6px; padding: 4px 10px; }
-button:disabled { opacity: 0.45; }
-button:focus-visible { outline: 2px solid #6ea8fe; outline-offset: 2px; }
-.workspace { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(320px, 2fr) minmax(220px, 1fr); grid-template-rows: 1fr 1fr; gap: 1px; background: #2c2e35; min-height: 0; }
+/* UI-06 (M2, T-075): the preview takes the middle column (817 px at 1440), the timeline a clamped row; floating panels sit on the --bg frame,
+   --gutter apart and from the window edge. */
+.workspace { display: grid; grid-template-columns: clamp(224px, 19vw, 288px) 1fr clamp(280px, 22vw, 336px); grid-template-rows: 1fr clamp(236px, 38vh, 344px); gap: var(--gutter); padding: 0 var(--gutter) var(--gutter); background: var(--bg); min-height: 0; }
 .workspace > .timeline { grid-column: 1 / -1; }
-.panel { background: #17181c; padding: 8px 12px; min-width: 0; overflow: auto; }
-.panel h2 { font-size: 13px; margin: 0 0 6px; color: #a9acb8; font-weight: 600; }
-.muted { color: #8b8e9a; }
-.statusbar { display: flex; gap: 16px; padding: 2px 12px; border-top: 1px solid #2c2e35; font-size: 12px; }
-.statusbar .panel { padding: 0; }
-.statusbar .panel h2 { margin: 0; font-size: 12px; }
+.panel { background: var(--s1); border: 1px solid var(--panel-edge); border-radius: var(--r-lg); box-shadow: var(--shadow-panel); padding: 0 12px 8px; min-width: 0; overflow: auto; }
+.panel h2 { display: flex; align-items: center; height: 36px; margin: 0; font-size: 15px; color: var(--tx2); font-weight: 600; }
+.muted { color: var(--tx3); }
+/* L1: the status bar is data only, 28 px; the region names stay as aria-label on each section (Panel.tsx) */
+.statusbar { display: flex; align-items: center; gap: 16px; height: 28px; padding: 0 12px; border-top: 1px solid var(--line); font-size: 12px; }
+.statusbar .panel { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+/* the project name and error may be long (name cap 200 chars): the project section shrinks and its text is cut with an ellipsis, so the bar stays one 28 px line and the
+   buttons to its right stay on screen. `overflow: visible` stays on the section so a focus ring is not clipped; buttons are not spans and keep their size. */
+.statusbar .panel.project { flex: 0 1 auto; min-width: 0; }
+.statusbar .panel > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statusbar .panel h2 { display: none; }
+.statusbar .panel.about { margin-left: auto; } /* the About button stays at the right end whatever the project name's length (T-089) */
+
+/* ---- controls (P14a): buttons ---- */
+button { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px 10px; }
+button:disabled { opacity: 0.45; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--tx2); }
+.btn-pri { background: var(--primary); border-color: var(--primary-press); color: var(--on-primary); font-weight: 600; }
+/* icon-only: 28 px square; the element must carry an aria-label */
+.btn-ico { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; }
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover { background: var(--s3); }
+  .btn-ghost:not(:disabled):hover { background: var(--s3); color: var(--tx); }
+  .btn-pri:not(:disabled):hover { background: var(--primary-hover); }
+  /* a pressed toggle (Snap, Ripple, track flags) keeps its accent fill on hover; (0,3,1) beats the two hover rules above and `.timeline-flag[aria-pressed]` */
+  button[aria-pressed="true"]:not(:disabled):hover { background: var(--accent-soft); color: var(--accent-tx); }
+}
+button:not(:disabled):active { background: var(--s-press); }
+.btn-pri:not(:disabled):active { background: var(--primary-press); }
+/* native buttons only: clips are role="button" divs with their own selected look */
+button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-tx); }
+
+/* ---- controls: fields ---- */
+input[type='text'], input[type='number'], select, textarea { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 4px 8px; }
+input[type='range'] { accent-color: var(--primary); }
+/* same element selectors as the field rule above, so the invalid border wins over --line-strong */
+input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--danger); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 1px; }
+button, input, select, textarea { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+
+/* ---- dialogs: pop in over 180 ms (opacity 0 to 1, scale .97 to 1) ---- */
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"] { animation: dialog-in var(--dur-mid) var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* !important: the rules above (and per-feature ones such as the bin progress bar) are more specific than `*` */
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

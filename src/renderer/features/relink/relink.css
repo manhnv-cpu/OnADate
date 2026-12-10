@@ -1,16 +1,16 @@
-.relink-overlay { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); }
-.relink-dialog { display: grid; gap: 12px; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: #1f2026; border: 1px solid #3a3d47; border-radius: 8px; }
+.relink-overlay { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; background: var(--scrim); }
+.relink-dialog { display: grid; gap: 12px; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); }
 .relink-dialog h2 { margin: 0; font-size: 15px; }
 .relink-dialog p { margin: 0; }
 .relink-toolbar { display: flex; align-items: center; gap: 12px; }
-.relink-notice { color: #a9acb8; font-size: 12px; }
-.relink-notice-error { color: #ff8a80; }
+.relink-notice { color: var(--tx2); font-size: 12px; }
+.relink-notice-error { color: var(--danger); }
 .relink-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.relink-item { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid #2c2e35; border-radius: 6px; background: #1d1e24; }
+.relink-item { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s2); }
 .relink-item-row { display: flex; align-items: center; gap: 8px; }
 .relink-asset-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .relink-asset-path { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.relink-unresolved { color: #ffb74d; font-size: 12px; }
-.relink-mismatch { display: grid; gap: 6px; padding: 6px 8px; border: 1px solid #6b5a2a; border-radius: 6px; background: #2a251a; color: #ffd98a; font-size: 12px; }
+.relink-unresolved { color: var(--warn); font-size: 12px; }
+.relink-mismatch { display: grid; gap: 6px; padding: 6px 8px; border: 1px solid var(--warn-line); border-radius: var(--r-md); background: var(--warn-bg); color: var(--warn); font-size: 12px; }
 .relink-mismatch-actions { display: flex; gap: 8px; }
 .relink-actions { display: flex; justify-content: flex-end; gap: 8px; }

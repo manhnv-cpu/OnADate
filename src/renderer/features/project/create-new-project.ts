@@ -1,7 +1,8 @@
 // A blank project (phase 03): 2 video, 2 audio, 1 text and 1 subtitle track, no media. Schema v1, ids from crypto.randomUUID.
 import type { Fps } from '@shared/time';
 import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
-import type { ProjectV1, TextStyle, Track, TrackKind } from '@shared/project/project-types';
+import type { ProjectV1, Track, TrackKind } from '@shared/project/project-types';
+import { DEFAULT_SUBTITLE_STYLE } from '../../text-rasterizer/default-styles';
 
 export interface NewProjectOptions {
   name: string;
@@ -9,7 +10,6 @@ export interface NewProjectOptions {
   fps: Fps;
 }
 
-const SUBTITLE_STYLE: TextStyle = { fontId: 'be-vietnam-pro', sizeRel: 0.05, color: '#FFFFFFFF', background: '#00000099', align: 'center', bold: false, outlinePx: 0 };
 const TRACK_LAYOUT: { kind: TrackKind; name: string }[] = [
   { kind: 'video', name: 'V1' },
   { kind: 'video', name: 'V2' },
@@ -31,7 +31,7 @@ export function createNewProject(o: NewProjectOptions): ProjectV1 {
     locked: false,
     hidden: false,
     gainDb: 0,
-    subtitleStyle: t.kind === 'subtitle' ? { ...SUBTITLE_STYLE } : null,
+    subtitleStyle: t.kind === 'subtitle' ? { ...DEFAULT_SUBTITLE_STYLE } : null,
   }));
   const now = new Date().toISOString();
   return {

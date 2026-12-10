@@ -4,6 +4,7 @@ import { useT } from '../../i18n/i18n';
 import { projectStore } from '../../state/project-store';
 import { ClipThumbnails } from './ClipThumbnails';
 import { ClipWaveform } from './ClipWaveform';
+import { FadeMarkers } from './FadeMarkers';
 import { usToPx } from './timeline-geometry';
 import { TRACK_HEIGHT_PX } from './timeline-view-model';
 import type { ItemView } from './timeline-view-model';
@@ -66,6 +67,7 @@ export const TimelineItemView = memo(function TimelineItemView({ item, trackKind
         ) : (
           <ClipThumbnails {...media} pxPerUs={pxPerUs} heightPx={heightPx} fromPx={from} toPx={to} />
         ))}
+      {item.ref.kind === 'clip' && <FadeMarkers item={item} trackKind={trackKind} pxPerUs={pxPerUs} widthPx={width} />}
       <span className="timeline-item-label">{item.label}</span>
       <span className="timeline-trim start" data-testid="trim-start" title={t('timeline.trim.start')} onPointerDown={down('trimStart')} />
       <span className="timeline-trim end" data-testid="trim-end" title={t('timeline.trim.end')} onPointerDown={down('trimEnd')} />

@@ -33,7 +33,7 @@ void main() {
     outColor = c * uOpacity;
     return;
   }
-  vec3 rgb = inside ? colorAdjust(c.rgb, uBcs) : vec3(0.0);
+  vec3 rgb = colorAdjust(inside ? c.rgb : vec3(0.0), uBcs);
   rgb = mix(rgb, vec3(0.0), uBlackMix);
   outColor = vec4(rgb * uOpacity, uOpacity);
 }`;

@@ -28,13 +28,5 @@
   "project.close.save": "Lưu",
   "project.close.discard": "Bỏ thay đổi",
   "project.status.unsaved": "chưa lưu",
-  "project.status.autosaveFailed": "Không thể tự động lưu",
-  "project.error.generic": "Đã xảy ra lỗi với dự án.",
-  "project.error.PROJECT_PARSE_ERROR": "Tệp dự án bị hỏng hoặc không đọc được.",
-  "project.error.PROJECT_SCHEMA_INVALID": "Tệp dự án không đúng định dạng.",
-  "project.error.PROJECT_SCHEMA_UNSUPPORTED": "Dự án này được lưu bởi phiên bản BETO mới hơn.",
-  "project.error.PROJECT_MIGRATION_FAILED": "Không thể nâng cấp dự án lên định dạng mới.",
-  "project.error.DISK_FULL": "Ổ đĩa đã đầy.",
-  "project.error.IO_PERMISSION_DENIED": "Không có quyền truy cập tệp dự án.",
-  "project.error.EXPORT_OUTPUT_EXISTS": "Đã có tệp trùng tên."
+  "project.status.autosaveFailed": "Không thể tự động lưu"
 }

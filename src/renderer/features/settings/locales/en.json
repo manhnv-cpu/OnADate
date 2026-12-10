@@ -1,0 +1,20 @@
+{
+  "settings.open": "Settings",
+  "settings.title": "Settings",
+  "settings.close": "Close",
+  "settings.loading": "Reading settings…",
+  "settings.loadError": "The settings could not be read.",
+  "settings.language": "Language",
+  "settings.language.vi": "Tiếng Việt",
+  "settings.language.en": "English",
+  "settings.cacheLimit": "Cache limit (GB)",
+  "settings.cacheLimitHint": "From {min} to {max} GB. Above the limit, the oldest derived files are deleted first.",
+  "settings.cacheLimitError": "Enter a number from {min} to {max} GB.",
+  "settings.cacheUsage": "Using {used} of the {limit} limit",
+  "settings.clearCache": "Clear cache",
+  "settings.cacheCleared": "Cache cleared, {size} freed.",
+  "settings.autosave": "Autosave every (seconds)",
+  "settings.autosaveHint": "From {min} to {max} seconds.",
+  "settings.autosaveError": "Enter a whole number of seconds from {min} to {max}.",
+  "settings.defaultQuality": "Default export quality"
+}

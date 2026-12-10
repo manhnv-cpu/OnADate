@@ -1,0 +1,14 @@
+.about button { font: inherit; }
+.about-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--scrim); }
+.about-dialog { display: grid; gap: 8px; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); font-size: 13px; }
+.about-dialog h2 { margin: 0; font-size: 15px; }
+.about-dialog h3 { margin: 8px 0 0; font-size: 13px; color: var(--tx2); }
+.about-dialog p { margin: 0; }
+.about-facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+.about-facts dt { color: var(--tx2); }
+.about-facts dd { margin: 0; user-select: text; overflow-wrap: anywhere; }
+.about-configure { margin: 0; max-height: 120px; overflow: auto; padding: 8px; background: var(--bg); border-radius: var(--r-md); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.about-table-wrap { max-height: 200px; overflow: auto; }
+.about-table-wrap table { width: 100%; border-collapse: collapse; }
+.about-table-wrap th, .about-table-wrap td { text-align: left; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); }
+.about-actions { display: flex; justify-content: flex-end; }

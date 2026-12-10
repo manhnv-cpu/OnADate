@@ -1,7 +1,8 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
 import type { DragEvent, PointerEvent } from 'react';
 import { ASSET_DRAG_MIME } from '@shared/dnd-mime';
 import { projectStore } from '../../state/project-store';
+import { CrossfadeMarker } from './CrossfadeMarker';
 import { TimelineItemView } from './TimelineItemView';
 import { TrackHeader } from './TrackHeader';
 import { refKey } from './commands/timeline-items';
@@ -53,16 +54,18 @@ export const TrackRow = memo(function TrackRow({ view, range, pxPerUs, laneWidth
         onPointerDown={onLaneDown}
       >
         {visibleItems(view.items, range).map((item) => (
-          <TimelineItemView
-            key={refKey(item.ref)}
-            item={item}
-            trackKind={track.kind}
-            pxPerUs={pxPerUs}
-            selected={selectedKey === refKey(item.ref)}
-            locked={track.locked}
-            windowFromPx={windowFromPx}
-            windowToPx={windowToPx}
-          />
+          <Fragment key={refKey(item.ref)}>
+            {item.crossfadeIn && <CrossfadeMarker item={item} pxPerUs={pxPerUs} />}
+            <TimelineItemView
+              item={item}
+              trackKind={track.kind}
+              pxPerUs={pxPerUs}
+              selected={selectedKey === refKey(item.ref)}
+              locked={track.locked}
+              windowFromPx={windowFromPx}
+              windowToPx={windowToPx}
+            />
+          </Fragment>
         ))}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useT } from '../../i18n/i18n';
+import { useModalFocus } from '../../lib/use-modal-focus';
 import { DEFAULT_PROJECT_NAME } from './create-new-project';
 import { cancelNewProject, createProject } from './project-actions';
 import { useProjectUi } from './project-ui-store';
@@ -12,6 +13,7 @@ export function NewProjectDialog() {
   const [aspect, setAspect] = useState<'16:9' | '9:16'>('16:9');
   const [fps, setFps] = useState<30 | 60>(30);
   const titleId = useId();
+  const ref = useModalFocus<HTMLFormElement>(); // before the `if (!open) return null` below: the hook follows the form in and out of the DOM
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +32,7 @@ export function NewProjectDialog() {
   };
   return (
     <div className="project-overlay project-overlay-top">
-      <form className="project-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit}>
+      <form ref={ref} className="project-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit}>
         <h2 id={titleId}>{t('project.new.title')}</h2>
         <label>
           {t('project.new.name')}

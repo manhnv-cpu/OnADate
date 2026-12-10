@@ -1,0 +1,13 @@
+{
+  "effects.inspector.title": "Effects",
+  "effects.color.title": "Colour adjust",
+  "effects.color.brightness": "Brightness (−1 … 1)",
+  "effects.color.contrast": "Contrast (0 … 2)",
+  "effects.color.saturation": "Saturation (0 … 3)",
+  "effects.color.reset": "Reset colour",
+  "effects.notice.rejected": "This effect change could not be applied.",
+  "effects.transition.title": "Transitions",
+  "effects.transition.fadeIn": "Fade in from black (s, 0 = off)",
+  "effects.transition.fadeOut": "Fade out to black (s, 0 = off)",
+  "effects.transition.crossfade": "Crossfade into next clip (s, 0 = off)"
+}

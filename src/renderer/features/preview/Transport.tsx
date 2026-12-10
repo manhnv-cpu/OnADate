@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { ProjectV1 } from '@shared/project/project-types';
 import { timelineDurationUs } from '@shared/project/timeline-index';
 import { snapToFrameUs } from '@shared/time';
+import { Icon } from '../../app/icons';
 import { useT } from '../../i18n/i18n';
 import { playbackStore, usePlayback } from '../../state/playback-store';
 import { formatTimecode, stepFrameUs } from './transport-model';
@@ -21,14 +22,14 @@ export function Transport({ project }: { project: ProjectV1 }) {
   };
   return (
     <div className="preview-transport" role="group" aria-label={t('preview.transport')}>
-      <button type="button" data-testid="preview-step-back" disabled={empty} aria-label={t('preview.stepBack')} title={t('preview.stepBack')} onClick={() => step(-1)}>
-        |&lt;
+      <button type="button" className="btn-ico" data-testid="preview-step-back" disabled={empty} aria-label={t('preview.stepBack')} title={t('preview.stepBackTitle')} onClick={() => step(-1)}>
+        <Icon name="back" />
       </button>
-      <button type="button" data-testid="preview-play" disabled={empty} aria-label={t(playing ? 'preview.pause' : 'preview.play')} aria-pressed={playing} onClick={() => (playing ? playbackStore.pause() : playbackStore.play())}>
-        {playing ? '||' : '>'}
+      <button type="button" className="btn-ico" data-testid="preview-play" disabled={empty} aria-label={t(playing ? 'preview.pause' : 'preview.play')} title={t(playing ? 'preview.pauseTitle' : 'preview.playTitle')} aria-pressed={playing} onClick={() => (playing ? playbackStore.pause() : playbackStore.play())}>
+        <Icon name={playing ? 'pause' : 'play'} />
       </button>
-      <button type="button" data-testid="preview-step-forward" disabled={empty} aria-label={t('preview.stepForward')} title={t('preview.stepForward')} onClick={() => step(1)}>
-        &gt;|
+      <button type="button" className="btn-ico" data-testid="preview-step-forward" disabled={empty} aria-label={t('preview.stepForward')} title={t('preview.stepForwardTitle')} onClick={() => step(1)}>
+        <Icon name="fwd" />
       </button>
       <input
         type="range"

@@ -9,8 +9,10 @@ import { clipGainAt } from './audio/audio-gain-plan';
 import { wantedClips } from './frame-plan';
 import type { FreshFrame } from './frame-stats';
 import type { GlCompositor } from './gl-compositor';
-import { buildLayers, wantedLayerIds } from './layers';
-import { overlayBitmapsAt } from './passes/overlay-pass';
+import { buildLayers, stillRequestsAt, wantedLayerIds } from './layers';
+import type { LayerStills } from './layers';
+import { captureOverlayBitmapsAt, overlayBitmapsAt } from './passes/overlay-pass';
+import type { StillFrames, StillRequest } from './still-frames';
 import type { VideoPool, PoolEntry } from './video-pool';
 
 /**
@@ -34,11 +36,29 @@ export interface FrameRendererDeps {
   pool: VideoPool<HTMLVideoElement>;
   audio: AudioEngine;
   gl: GlCompositor;
+  /** Phase 09a. Absent = proxy-only preview and proxy-quality captures, exactly as before. */
+  stills?: StillFrames;
+  /** A still arrived for the position on screen: the engine redraws it (when not playing). */
+  onStillReady?(): void;
 }
 
-export function createFrameRenderer({ canvas, pool, audio, gl }: FrameRendererDeps) {
+export function createFrameRenderer({ canvas, pool, audio, gl, stills, onStillReady }: FrameRendererDeps) {
   let scene: Scene | null = null;
   let lastActive: Active = new Map();
+  let following = false; // what the last sync() was told (playing or paused): the stills follow the same switch as the pool
+
+  const stillsOf = (wants: { clipId: string; req: StillRequest }[], only: boolean): LayerStills | undefined => {
+    if (!stills) return undefined;
+    const byClip = new Map(wants.map((w) => [w.clipId, w.req]));
+    return {
+      only,
+      of: (clipId) => {
+        const req = byClip.get(clipId);
+        return req ? stills.get(req) : undefined;
+      },
+    };
+  };
+
   return {
     isLost: (): boolean => gl.isLost(),
     setScene(next: Scene | null): void {
@@ -47,6 +67,8 @@ export function createFrameRenderer({ canvas, pool, audio, gl }: FrameRendererDe
     /** Pool + audio gains for time `t`. Returns the elements on screen/audible and the seeks still in flight. */
     sync(t: number, playing: boolean): { active: Active; pending: Promise<boolean>[] } {
       if (!scene) return { active: new Map(), pending: [] };
+      if (playing && !following) stills?.cancel(); // F3: pressing play drops the stills still waiting
+      following = playing;
       const wanted = wantedClips(scene.idx, scene.derived, t);
       const res = pool.sync(wanted, { tUs: t, playing, fps: scene.fps, maxElements: scene.maxElements });
       for (const w of wanted) {
@@ -56,20 +78,40 @@ export function createFrameRenderer({ canvas, pool, audio, gl }: FrameRendererDe
       lastActive = res.active;
       return res;
     },
-    /** Draws onto the canvas. */
+    /** Draws onto the canvas. Paused: a cached still replaces the proxy picture, a missing one is requested (after the debounce). */
     async draw(t: number, active: Active): Promise<DrawOutcome> {
       if (!scene) return { fresh: [], wanted: [] };
       const wanted = wantedLayerIds(scene.idx, t);
       if (gl.isLost()) return { fresh: [], wanted };
-      const layers = buildLayers(scene.project, scene.idx, t, active);
-      const overlays = await overlayBitmapsAt(scene.project, scene.idx, t, { width: canvas.width, height: canvas.height });
+      const { project, idx } = scene;
+      const wants = stills && !following ? stillRequestsAt(project, idx, t, project.settings.width, project.settings.height) : [];
+      const layers = buildLayers(project, idx, t, active, stillsOf(wants, false));
+      if (stills && !following) stills.want(wants.map((w) => w.req), () => onStillReady?.());
+      const overlays = await overlayBitmapsAt(project, idx, t, { width: canvas.width, height: canvas.height });
       return { fresh: gl.render(layers, overlays).fresh, wanted };
     },
-    /** PNG of the frame most recently synced, at width x height (the preset size, not the canvas size). */
+    /**
+     * PNG of the frame most recently synced, at width x height (the preset size, not the canvas size). With stills every layer is
+     * decoded from the original at that size; one that cannot be is an error (PREVIEW_STILL_FAILED), never a proxy picture (R-001).
+     * The text bitmaps are the capture's own (ADR-005, review 09a Low 2): the on-screen draws share a small cache that closes what it
+     * evicts, and a closed bitmap would be skipped without a word, so a PNG would lose its text. One that is closed right before the
+     * draw is an error (PREVIEW_OVERLAY_LOST); all are closed here, whatever happens.
+     */
     async capture(t: number, width: number, height: number): Promise<string> {
       if (!scene) throw new Error('PREVIEW_NO_PROJECT');
-      const overlays = await overlayBitmapsAt(scene.project, scene.idx, t, { width, height });
-      return gl.renderToDataUrl(buildLayers(scene.project, scene.idx, t, lastActive), overlays, width, height);
+      const { project, idx } = scene;
+      const wants = stills ? stillRequestsAt(project, idx, t, width, height) : [];
+      // The slow part first: from `ensure` to the draw nothing may yield, or another capture's decodes could evict (and close) a picture
+      // this one just secured and the PNG would silently lack a layer (review M4).
+      const overlays = await captureOverlayBitmapsAt(project, idx, t, { width, height });
+      try {
+        await stills?.ensure(wants.map((w) => w.req));
+        if (stills && wants.some((w) => !stills.get(w.req))) throw new Error('PREVIEW_STILL_FAILED'); // F1: a layer is never left out
+        if (overlays.some((o) => o.bitmap.width === 0 || o.bitmap.height === 0)) throw new Error('PREVIEW_OVERLAY_LOST'); // closed by someone else
+        return gl.renderToDataUrl(buildLayers(project, idx, t, lastActive, stillsOf(wants, true)), overlays, width, height);
+      } finally {
+        for (const o of overlays) o.bitmap.close();
+      }
     },
   };
 }

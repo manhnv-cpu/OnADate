@@ -1,0 +1,4 @@
+.toast-stack { position: fixed; right: var(--gutter); bottom: calc(28px + 2 * var(--gutter)); z-index: 70; display: grid; gap: 6px; width: min(420px, calc(100vw - 2 * var(--gutter))); }
+.toast { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-line); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); font-size: 13px; animation: dialog-in var(--dur-mid) var(--ease-out); }
+.toast-text { min-width: 0; overflow-wrap: anywhere; }
+.toast .btn-ico { color: var(--danger); }

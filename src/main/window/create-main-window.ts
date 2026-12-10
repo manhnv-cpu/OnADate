@@ -21,7 +21,7 @@ export function createMainWindow(): BrowserWindow {
     minHeight: 700,
     show: false,
     title: 'BETO',
-    backgroundColor: '#17181c',
+    backgroundColor: '#121110', // = --bg in src/renderer/app/tokens.css (shown before the page paints)
     webPreferences: {
       session: betoSession(), // the only session that resolves app:// and beto-media:// (audit P04 S-01)
       preload: join(__dirname, '../preload/index.js'),

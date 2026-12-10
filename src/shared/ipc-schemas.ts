@@ -31,13 +31,20 @@ function obj(properties: Record<string, Schema>, optional: string[] = []): Schem
 }
 
 const project = { $ref: PROJECT_SCHEMA_ID };
+// The project schema's MediaAsset (also used when a .beto file is opened) takes any string as `originalPath`. Only `media:stillFrame` (the
+// busiest channel: every pause and capture hands the path to the path guard, which stats it component by component on the main thread)
+// uses the strict asset: absolute and as short as every other path field here (audit S-03, owner decision B). Tightened HERE so saved
+// projects still open. The relink and derived channels keep the plain MediaAsset: relink repairs a bad stored path and ensureDerived
+// skips an unusable path per asset instead of failing the batch.
 const asset = projectDefRef('MediaAsset');
+const stillAsset: Schema = { allOf: [asset, { type: 'object', properties: { originalPath: absPath } }] };
 const assets = array(asset, { maxItems: 5000 });
 
 export const ipcRequestSchemas: Record<ChannelName, Schema> = {
   'app:getInfo': empty,
   'dialog:openMedia': obj({ multi: { const: true } }),
   'dialog:openProject': empty,
+  'dialog:openSubtitle': empty,
   'dialog:saveProject': obj({ suggestedName: fileName }),
   'dialog:saveExport': obj({ suggestedName: fileName, ext: { enum: ['mp4', 'srt'] } }),
   'dialog:pickFolder': empty,
@@ -64,6 +71,7 @@ export const ipcRequestSchemas: Record<ChannelName, Schema> = {
   'media:import': obj({ paths: array(absPath, { minItems: 1, maxItems: 500 }), projectFps: fps, projectPath: absPath }, ['projectPath']),
   'media:ensureDerived': obj({ assets, projectFps: fps }),
   'media:getDerived': obj({ assetId: uuid, fingerprintKey: { type: 'string', pattern: '^[0-9a-f]{64}$' } }),
+  'media:stillFrame': obj({ asset: stillAsset, sourceUs: { type: 'integer', minimum: 0, maximum: 4e12 }, fps, width: { type: 'integer', minimum: 2, maximum: 4096 }, height: { type: 'integer', minimum: 2, maximum: 4096 } }),
   'media:relinkCheck': obj({ asset, candidatePath: absPath }),
   'media:relinkSearch': obj({ folder: absPath, assets }),
   'subtitle:importSrt': obj({ path: absPath }),

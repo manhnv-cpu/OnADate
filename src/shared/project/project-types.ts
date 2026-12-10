@@ -56,6 +56,7 @@ export interface TextStyle {
   background: string | null; // #RRGGBBAA
   align: 'left' | 'center' | 'right';
   bold: boolean;
+  /** Outline width in px at a 1080-high frame; drawn as outlinePx x frameHeight / 1080 (`outlineWidthPx` in renderer/text-rasterizer/text-layout.ts). */
   outlinePx: number;
 }
 

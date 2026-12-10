@@ -3,6 +3,7 @@
 import type { ErrorCode, IpcEvents } from '@shared/ipc-contract';
 import { EXPORT_PRESETS, presetMatchesAspect } from '@shared/export-presets';
 import type { ExportPresetId, LastExport, ProjectV1 } from '@shared/project/project-types';
+import { rasterRefusalKey } from '../text/raster-refusal';
 
 export const ALL_PRESETS: readonly ExportPresetId[] = ['1080p', '720p', 'vertical1080'];
 
@@ -65,8 +66,13 @@ const KNOWN_ERRORS: readonly ErrorCode[] = [
   'VALIDATION_ERROR', 'MEDIA_NOT_FOUND', 'FFMPEG_NOT_FOUND', 'FFMPEG_EXIT_NONZERO', 'FFMPEG_CRASHED', 'JOB_STALLED', 'JOB_RUNNING',
   'EXPORT_OUTPUT_EXISTS', 'DISK_FULL', 'IO_PERMISSION_DENIED', 'INTERNAL',
 ];
-/** Locale key of the message for `code` (+ `reason` for the two codes that have several causes); anything unknown reads as the generic one. */
+/** Locale key of the message for `code` (+ `reason` for the codes that have several causes); anything unknown reads as the generic one.
+ *  A refused text picture (VALIDATION_ERROR + `raster-*`) reads as the text feature's message (owner decision D1). */
 export function exportErrorKey(code: ErrorCode, reason: string | null): string {
+  if (code === 'VALIDATION_ERROR') {
+    const raster = rasterRefusalKey(reason);
+    if (raster !== null) return raster;
+  }
   if (code === 'EXPORT_OUTPUT_EXISTS' && reason === 'is-input') return 'export.error.EXPORT_OUTPUT_EXISTS.is-input';
   if (code === 'MEDIA_NOT_FOUND') return reason === 'not-granted' ? 'export.error.MEDIA_NOT_FOUND.not-granted' : 'export.error.MEDIA_NOT_FOUND';
   return KNOWN_ERRORS.includes(code) ? `export.error.${code}` : 'export.error.generic';

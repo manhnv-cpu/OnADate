@@ -1,0 +1,20 @@
+{
+  "settings.open": "Cài đặt",
+  "settings.title": "Cài đặt",
+  "settings.close": "Đóng",
+  "settings.loading": "Đang đọc cài đặt…",
+  "settings.loadError": "Không đọc được cài đặt.",
+  "settings.language": "Ngôn ngữ",
+  "settings.language.vi": "Tiếng Việt",
+  "settings.language.en": "English",
+  "settings.cacheLimit": "Giới hạn bộ nhớ đệm (GB)",
+  "settings.cacheLimitHint": "Từ {min} đến {max} GB. Khi vượt giới hạn, các bản dựng cũ nhất bị xoá trước.",
+  "settings.cacheLimitError": "Nhập một số từ {min} đến {max} GB.",
+  "settings.cacheUsage": "Đang dùng {used} trên giới hạn {limit}",
+  "settings.clearCache": "Xoá bộ nhớ đệm",
+  "settings.cacheCleared": "Đã xoá bộ nhớ đệm, giải phóng {size}.",
+  "settings.autosave": "Tự lưu mỗi (giây)",
+  "settings.autosaveHint": "Từ {min} đến {max} giây.",
+  "settings.autosaveError": "Nhập số giây nguyên từ {min} đến {max}.",
+  "settings.defaultQuality": "Chất lượng xuất mặc định"
+}

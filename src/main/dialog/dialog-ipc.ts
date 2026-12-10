@@ -3,6 +3,7 @@
 //  - picked media / dropped files: READ grant for that exact regular file, extension re-checked here (vet-media-paths.ts);
 //    what was rejected comes back as `skipped` (contract v2);
 //  - picked project: READ grant for that exact `.beto.json` file (anything else: path null, no grant);
+//  - picked subtitle (contract v4): READ grant for that exact `.srt` file, same vetting as a project (anything else: path null, no grant);
 //  - save project / save export: WRITE grant for that exact file only (extension forced), never for a media file;
 //  - picked folder (relink search): a single-use SEARCH ROOT, not a read grant (P06 security audit S-01): main may walk it once
 //    and grants only the exact files that match an asset; nothing in the folder becomes readable or importable.
@@ -13,7 +14,7 @@ import type { Result } from '@shared/ipc-contract';
 import { registerHandler } from '../ipc/ipc-router';
 import { log } from '../logging/logger';
 import { allowRead, allowSearchRoot, allowWrite, isReadInput } from '../security/path-guard';
-import { MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, ensureExtension } from './allowed-extensions';
+import { MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, SUBTITLE_EXTENSIONS, ensureExtension } from './allowed-extensions';
 import { checkSaveTarget } from './save-target';
 import { summarizeSkipped } from './summarize-skipped';
 import { vetMediaPaths, vetPaths } from './vet-media-paths';
@@ -58,6 +59,14 @@ export function registerDialogIpc(): void {
     // regular `.beto.json` file gets the read grant and the renderer gets the canonical path back.
     const vetted = vetPaths(r.canceled ? [] : r.filePaths.slice(0, 1), PROJECT_EXTENSIONS, allowRead);
     logSkipped('dialog:openProject', vetted.skipped);
+    return ok({ path: vetted.paths[0] ?? null });
+  });
+
+  registerHandler('dialog:openSubtitle', async () => {
+    const r = await showOpen({ properties: ['openFile'], filters: [{ name: 'SRT', extensions: [...SUBTITLE_EXTENSIONS] }] });
+    // The panel filter is a hint: only a regular file whose canonical target ends in `.srt` gets the read grant (never a write grant).
+    const vetted = vetPaths(r.canceled ? [] : r.filePaths.slice(0, 1), SUBTITLE_EXTENSIONS, allowRead);
+    logSkipped('dialog:openSubtitle', vetted.skipped);
     return ok({ path: vetted.paths[0] ?? null });
   });
 

@@ -1,6 +1,8 @@
-// P12 replaces the body: lutyuv/hue filters for a clip's ColorAdjustEffect list. Until then a clip has no colour stage.
+// P12a (FR-023): `lutyuv` + `hue` for a clip's first ColorAdjustEffect, from the one shared formula. Placed after the clip's pad and
+// 8-bit format (video-clip-chain.ts), so the letterbox border is adjusted too (D3). Defaults ⇒ no filter at all.
+import { colorFilterParts, colorParamsOf } from '../../color-adjust-formula';
 import type { Effect } from '../../project/project-types';
 
-export function colorAdjustFilters(_effects: Effect[]): string[] {
-  return [];
+export function colorAdjustFilters(effects: Effect[]): string[] {
+  return colorFilterParts(colorParamsOf(effects));
 }

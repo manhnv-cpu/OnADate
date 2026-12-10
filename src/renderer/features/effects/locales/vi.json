@@ -1,0 +1,13 @@
+{
+  "effects.inspector.title": "Hiệu ứng",
+  "effects.color.title": "Chỉnh màu",
+  "effects.color.brightness": "Độ sáng (−1 … 1)",
+  "effects.color.contrast": "Tương phản (0 … 2)",
+  "effects.color.saturation": "Độ bão hoà (0 … 3)",
+  "effects.color.reset": "Đặt lại màu",
+  "effects.notice.rejected": "Không áp dụng được thay đổi hiệu ứng này.",
+  "effects.transition.title": "Chuyển cảnh",
+  "effects.transition.fadeIn": "Hiện dần từ đen (giây, 0 = tắt)",
+  "effects.transition.fadeOut": "Tối dần về đen (giây, 0 = tắt)",
+  "effects.transition.crossfade": "Chồng mờ với clip sau (giây, 0 = tắt)"
+}

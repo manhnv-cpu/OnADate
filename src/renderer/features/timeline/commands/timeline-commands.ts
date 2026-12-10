@@ -2,8 +2,9 @@
 // (overlap, zero length, source range, dangling references) belong to projectStore.apply, which rejects with
 // VALIDATION_ERROR and leaves the project untouched. A missing target throws, which apply reports as INTERNAL.
 import type { Draft } from 'immer';
-import type { Clip, MediaAsset, ProjectV1, TextStyle, Track } from '@shared/project/project-types';
+import type { Clip, MediaAsset, ProjectV1, Track } from '@shared/project/project-types';
 import { frameToUs } from '@shared/time';
+import { DEFAULT_SUBTITLE_STYLE } from '../../../text-rasterizer/default-styles';
 import type { EditCommand } from '../../../state/project-store';
 import { alignUs, listItems, refKey } from './timeline-items';
 import type { ItemRef } from './timeline-items';
@@ -13,7 +14,6 @@ export { trimItemCommand } from './trim-command';
 
 const newId = (): string => crypto.randomUUID();
 const TRACK_PREFIX: Record<Track['kind'], string> = { video: 'V', audio: 'A', text: 'T', subtitle: 'S' };
-const DEFAULT_SUBTITLE_STYLE: TextStyle = { fontId: 'be-vietnam-pro', sizeRel: 0.05, color: '#FFFFFFFF', background: '#00000099', align: 'center', bold: false, outlinePx: 0 };
 
 /** Whole frames of the asset: the tail partial frame is dropped so the clip's end stays on the frame grid. */
 export function wholeFramesUs(durationUs: number, fps: ProjectV1['settings']['fps']): number {
@@ -116,6 +116,7 @@ export function deleteItemsCommand(refs: ItemRef[], ripple: boolean): EditComman
       const shiftOf = (trackId: string, startUs: number): number =>
         ripple ? removed.reduce((sum, r) => (r.trackId === trackId && r.endUs <= startUs ? sum + (r.endUs - r.startUs) : sum), 0) : 0;
       d.clips = d.clips.filter((c) => !gone.has(refKey({ kind: 'clip', id: c.id })));
+      d.transitions = d.transitions.filter((t) => ![t.fromClipId, t.toClipId].some((id) => id !== null && gone.has(refKey({ kind: 'clip', id }))));
       d.textOverlays = d.textOverlays.filter((o) => !gone.has(refKey({ kind: 'textOverlay', id: o.id })));
       d.subtitleCues = d.subtitleCues.filter((c) => !gone.has(refKey({ kind: 'subtitleCue', id: c.id })));
       if (!ripple) return;

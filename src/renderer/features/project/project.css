@@ -1,22 +1,26 @@
-.project .project-status { margin-left: 8px; }
-.project .project-error { margin-left: 12px; color: #ff8a80; }
-.project-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #17181c; }
-.project-overlay-top { z-index: 60; background: rgba(0, 0, 0, 0.55); }
+.project .project-status { display: flex; align-items: center; gap: 8px; margin-left: 8px; min-width: 0; }
+.project .project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* T-089: an amber dot + "unsaved" that does not shrink, so a long project name never hides it */
+.project .project-unsaved { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--accent-tx); }
+.project .project-unsaved::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--select); }
+.project .project-error { margin-left: 12px; color: var(--danger); }
+.project-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); }
+.project-overlay-top { z-index: 60; background: var(--scrim); }
 .project-start { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
 .project-start h1 { margin: 0 0 16px; }
-.project-start h2 { font-size: 13px; color: #a9acb8; margin: 24px 0 8px; }
+.project-start h2 { font-size: 13px; color: var(--tx2); margin: 24px 0 8px; }
 .project-start-actions { display: flex; gap: 8px; }
-.project-dialog { display: grid; gap: 12px; min-width: min(360px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 16px; background: #1f2026; border: 1px solid #3a3d47; border-radius: 8px; }
+.project-dialog { display: grid; gap: 12px; min-width: min(360px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 16px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); }
 .project-dialog h2 { margin: 0; font-size: 15px; }
 .project-dialog label { display: grid; gap: 4px; }
-.project-dialog fieldset { display: flex; gap: 16px; border: 1px solid #3a3d47; border-radius: 6px; }
+.project-dialog fieldset { display: flex; gap: 16px; border: 1px solid var(--line); border-radius: var(--r-md); }
 .project-dialog fieldset label { display: inline-flex; align-items: center; gap: 6px; }
-.project-dialog input[type='text'] { font: inherit; color: inherit; background: #17181c; border: 1px solid #3a3d47; border-radius: 6px; padding: 4px 8px; }
+.project-dialog input[type='text'] { font: inherit; color: inherit; background: var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 4px 8px; }
 .project-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .project-recent, .project-recovery-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .project-recent li { display: flex; gap: 8px; align-items: center; }
 .project-recent-open { flex: 1; min-width: 0; display: grid; text-align: left; }
 .project-recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-recent-path { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.project-recent-missing { color: #ffb74d; font-size: 12px; }
+.project-recent-missing { color: var(--warn); font-size: 12px; }
 .project-recovery-list li { display: flex; gap: 8px; align-items: center; }

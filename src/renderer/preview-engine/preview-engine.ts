@@ -21,6 +21,7 @@ import { createPlaybackController } from './playback-controller';
 import { createCodeReporter } from './report-code';
 import { createMediaHost, createVideoElement } from './media-host';
 import { buildPoolDeps } from './pool-deps';
+import { createStillFrames, STILL_CACHE_CAP, STILL_DEBOUNCE_MS } from './still-frames';
 import { createVideoPool } from './video-pool';
 
 export type { PreviewDebugInfo, PreviewEngine, PreviewEngineHandle, PreviewEngineOptions } from './engine-types';
@@ -51,7 +52,9 @@ export function createPreviewEngine(canvas: HTMLCanvasElement, opts: PreviewEngi
     onRestored: () => controller.refresh(), // textures and program were rebuilt: draw the current frame again
     onRestoreFailed: () => report('PREVIEW_GL_RESTORE_FAILED'),
   });
-  const renderer = createFrameRenderer({ canvas, pool, audio, gl });
+  const stills = opts.fetchStill ? createStillFrames({ fetch: opts.fetchStill, debounceMs: STILL_DEBOUNCE_MS, cap: STILL_CACHE_CAP }) : undefined;
+  // a still arrived for the paused position on screen: draw it (refresh re-seeks the same position, and the redraw finds the still in the cache)
+  const renderer = createFrameRenderer({ canvas, pool, audio, gl, stills, onStillReady: () => (clock.isRunning() ? undefined : controller.refresh()) });
 
   const cssWidth = (): number => canvas.getBoundingClientRect().width;
   const controller = createPlaybackController({
@@ -93,11 +96,12 @@ export function createPreviewEngine(canvas: HTMLCanvasElement, opts: PreviewEngi
     getStats: () => stats.snapshot(),
     getTimeUs: controller.getTimeUs,
     isPlaying: controller.isPlaying,
-    debug: () => debugSnapshot({ projectId: project?.id ?? '', assets: project?.assets ?? [], derived, pool, audio, gl, maxElements, positionUs: controller.getTimeUs(), renderErrors: controller.renderErrors() }),
+    debug: () => ({ ...debugSnapshot({ projectId: project?.id ?? '', assets: project?.assets ?? [], derived, pool, audio, gl, maxElements, positionUs: controller.getTimeUs(), renderErrors: controller.renderErrors() }), stillErrors: stills?.errors() ?? 0 }),
     dispose() {
       controller.dispose();
       observer.disconnect();
       clock.stop();
+      stills?.dispose();
       pool.dispose();
       gl.dispose();
       audio.dispose();

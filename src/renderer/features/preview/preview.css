@@ -1,10 +1,9 @@
 .panel.preview { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
-.preview-stage { position: relative; flex: 1; min-height: 0; background: #000; border-radius: 6px; overflow: hidden; }
-.preview-canvas { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.preview-stage { position: relative; flex: 1; min-height: 0; background: var(--video-black); border-radius: var(--r-md); overflow: hidden; }
+.preview-canvas { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--video-black); }
 .preview-message { position: absolute; inset: auto 0 8px; margin: 0; text-align: center; font-size: 12px; }
 .preview-transport { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.preview-transport button { min-width: 32px; }
 .preview-seek { flex: 1; min-width: 0; }
-.preview-timecode { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.preview-timecode { padding: 5px 10px; border-radius: var(--r-md); background: var(--deck-bg); color: var(--deck-tx); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 1 px, invisible, but in the document: Chromium only presents frames (and fires requestVideoFrameCallback) for attached video */
 .preview-media-host { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }

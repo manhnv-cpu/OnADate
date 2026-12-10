@@ -1,0 +1,31 @@
+/* Design tokens (P14a, T-075 dark theme). The single source of every colour and motion duration in the renderer CSS: other files use var(--…).
+   One static theme (D2): <html data-theme="dark">, no switch. Values are copied from design/refresh/editor-ui-refresh-demo.html. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* UI font (D3): system stack; Be Vietnam Pro is only for text drawn onto the video (text-rasterizer/font-registry.ts) */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans", sans-serif;
+  /* shape and motion scale (UI-12) */
+  --r-sm: 5px; --r-md: 7px; --r-lg: 12px; --r-xl: 16px;
+  --dur-fast: 120ms; --dur-mid: 180ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --gutter: 8px; /* gap and padding between floating panels, applied by 14d */
+  /* a hardware-style timecode display and the video frame; one theme only, so they live here instead of :root (D2) */
+  --deck-bg: #0E0D0C; --deck-tx: #F2B544; --video-black: #000000;
+  --bg: #121110; --s1: #1C1B19; --s2: #252321; --s3: #2F2C29; --s-press: #3A3733;
+  --lane: #171615;
+  --line: #2E2B28; --line-strong: #6E6961; --panel-edge: rgba(255, 255, 255, .05);
+  --tx: #F2EFE9; --tx2: #BDB6AC; --tx3: #A09A90;
+  --primary: #F2B544; --primary-hover: #F7C664; --primary-press: #DFA136; --on-primary: #1E1606;
+  --accent-tx: #F2B544; --accent-soft: rgba(242, 181, 68, .14); --accent-line: #8C6A2C;
+  --select: #F2B544; --playhead: #FF5B4F; --focus: #8AB4FF;
+  --danger: #FFA294; --danger-bg: #3A1F1C; --danger-line: #6E3A33;
+  --warn: #F5CF7A; --warn-bg: #33291A; --warn-line: #6A5427;
+  --ok: #7FD1A8; --ok-bg: #1B3329;
+  --v-body: #2A4560; --v-edge: #6AA3D6; --a-body: #1E4A3C; --a-edge: #52B892;
+  --t-body: #553C26; --t-edge: #E09A5A; --s-body: #3F3566; --s-edge: #A892E6;
+  --item-tx: #F2EFE9; --wave: #86D3B0; --gain-line: #F2B544;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 6px 18px rgba(0, 0, 0, .28);
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  --scrim: rgba(6, 5, 5, .62);
+  /* the grab bar on a clip's trim edge once it shows (hover / selected): the --select amber, 5.4:1 on --v-body (T-089, was a 12 % white veil at 1.4:1) */
+  --trim-handle: var(--select);
+}

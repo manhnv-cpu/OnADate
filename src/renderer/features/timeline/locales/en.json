@@ -10,10 +10,13 @@
   "timeline.ripple": "Ripple delete",
   "timeline.zoomIn": "Zoom in",
   "timeline.zoomOut": "Zoom out",
+  "timeline.zoomLevel": "{n} px/s",
+  "timeline.actions": "Timeline actions",
   "timeline.ruler": "Time ruler",
   "timeline.item.clip": "Clip {name}",
   "timeline.item.textOverlay": "Text {name}",
   "timeline.item.subtitleCue": "Subtitle {name}",
+  "timeline.crossfade.marker": "Crossfade {seconds} s with the previous clip, click to edit",
   "timeline.trim.start": "Trim start",
   "timeline.trim.end": "Trim end",
   "timeline.track.mute": "Mute track {name}",
@@ -33,9 +36,6 @@
   "timeline.notice.rejected.SOURCE_RANGE_INVALID": "The clip cannot go beyond the length of its media.",
   "timeline.notice.rejected.REF_MISSING": "That item is linked to something else (such as a transition) and cannot be changed this way.",
   "timeline.notice.rejected.TIMELINE_TOO_LONG": "The timeline cannot be longer than 60 minutes.",
-  "timeline.track.glyph.muted": "M",
-  "timeline.track.glyph.locked": "L",
-  "timeline.track.glyph.hidden": "H",
   "timeline.notice.rejected.FADE_TOO_LONG": "The fade-in and fade-out cannot be longer than the clip.",
   "timeline.notice.rejected.TRANSITION_TOO_LONG": "A transition cannot be longer than the clips it joins allow."
 }

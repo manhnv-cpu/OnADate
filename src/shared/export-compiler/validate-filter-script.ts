@@ -11,6 +11,11 @@ const LABEL = /^\[([0-9]+:[va]|[a-z0-9_]+)\]$/;
 const OPTION_NAME = /^[a-z][a-z0-9_]*$/;
 const NUMBER = /^-?\d+(\.\d+)?$/;
 const SIZE = /^\d+x\d+$/;
+// P12a colour (lutyuv `y=`): exactly `(val-128)*C±K`, both 1-3 digits + 6 decimals. No quote, comma, colon, other name or function.
+const LUTYUV_LINEAR = /^\(val-128\)\*\d{1,3}\.\d{6}[+-]\d{1,3}\.\d{6}$/;
+// T-065 `adelay=delays=`: a sample count and the `S` suffix, 1..999 999 999 (5.8 h at 48 kHz; the product limit is 172 800 000). No `|` (one delay per
+// channel), no `.`, no `s`/`ms` (a bare number or `s` means milliseconds to ffmpeg), no leading zero, no sign, no exponent.
+const ADELAY_SAMPLES = /^[1-9]\d{0,8}S$/;
 
 const refuse = (reason: Reason): Result<Record<string, never>> => fail('VALIDATION_ERROR', 'The export filter graph is not allowed', { reason });
 
@@ -61,7 +66,13 @@ function peelLabels(statement: string): { labels: string[]; body: string } {
 function valueAllowed(kind: FilterOptionKind, value: string): boolean {
   if (kind === 'number') return NUMBER.test(value);
   if (kind === 'size') return SIZE.test(value);
-  return kind.includes(value);
+  if (kind === 'lutyuv-linear') return LUTYUV_LINEAR.test(value);
+  if (kind === 'adelay-samples') return ADELAY_SAMPLES.test(value);
+  if (typeof kind !== 'string') return kind.includes(value); // an enum: the literals the compiler writes
+  // Fail closed (S-01, audit L-01): a string kind with no branch above is a compile error here (`never`), and still refuses at run time.
+  const unhandled: never = kind;
+  void unhandled;
+  return false;
 }
 
 export function validateFilterScript(graph: string): Result<Record<string, never>> {
