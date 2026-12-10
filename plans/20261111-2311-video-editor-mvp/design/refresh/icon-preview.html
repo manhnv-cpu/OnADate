@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETO · 3 phương án biểu tượng ứng dụng (T-075)</title>
+<!--
+  T-075 icon preview. Offline: every image is a relative file next to this page.
+  Sizes 16/32/128/256 are shown at their real pixel size (1 CSS px = 1 image px); 512 and 1024 are scaled down and say so.
+  16 and 32 px renders hide the fine detail (perforations, waveform) — the optical-size rule used by the rasterizer.
+-->
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans", sans-serif;
+  --page: #161514; --card: #1E1D1B; --line: #34312E; --tx: #F2EFE9; --tx2: #BDB6AC; --amber: #F2B544;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); font-size: 13px; line-height: 1.45; background: var(--page); color: var(--tx); }
+header { padding: 28px 32px 8px; }
+h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+header p { margin: 0; color: var(--tx2); max-width: 72ch; }
+h2 { margin: 28px 32px 12px; font-size: 15px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 32px; }
+.opt { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.opt h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.opt .head { display: flex; gap: 14px; align-items: center; padding: 16px; border-bottom: 1px solid var(--line); }
+.opt .head img { flex: 0 0 auto; }
+.opt .head p { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 5px; background: rgba(242, 181, 68, .16); color: var(--amber); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.strip { display: flex; align-items: flex-end; gap: 18px; padding: 18px 16px 14px; flex-wrap: wrap; }
+.strip.light { background: #F5F4F2; color: #3D3A36; }
+.strip.dark { background: #0E0D0C; color: #BDB6AC; }
+.strip figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.strip figcaption { font-size: 11px; font-variant-numeric: tabular-nums; }
+.zoom { display: flex; gap: 16px; padding: 14px 16px; border-top: 1px solid var(--line); align-items: flex-end; }
+.zoom figure { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.zoom figcaption { font-size: 11px; color: var(--tx2); }
+.px { image-rendering: pixelated; background: repeating-conic-gradient(#2a2826 0 25%, #222120 0 50%) 0 0 / 16px 16px; border-radius: 4px; }
+.links { padding: 0 16px 14px; font-size: 12px; color: var(--tx2); }
+.links a { color: var(--amber); }
+/* mock dock */
+.desk { margin: 0 32px; border-radius: var(--r); padding: 120px 24px 18px; display: grid; justify-items: center; }
+.desk.day { background: radial-gradient(120% 90% at 20% 0%, #CFE3F5 0%, #9FC2E4 45%, #E9D6C2 100%); }
+.desk.night { background: radial-gradient(120% 90% at 80% 0%, #2A3A58 0%, #121826 55%, #241A1C 100%); margin-top: 16px; }
+.dock { display: flex; align-items: flex-end; gap: 8px; padding: 6px 10px; border-radius: 22px; background: rgba(255, 255, 255, .32); border: 1px solid rgba(255, 255, 255, .45); backdrop-filter: blur(20px) saturate(1.4); }
+.night .dock { background: rgba(40, 40, 46, .45); border-color: rgba(255, 255, 255, .16); }
+.dock img, .dock .other { width: 64px; height: 64px; display: block; }
+.other { border-radius: 15px; margin: 6px; width: 52px !important; height: 52px !important; background: linear-gradient(180deg, #8E949C, #5F656D); box-shadow: 0 2px 4px rgba(0, 0, 0, .25); }
+.other.o2 { background: linear-gradient(180deg, #D9DCE0, #A7ADB4); }
+.other.o3 { background: linear-gradient(180deg, #5E6A78, #2F3741); }
+.dock .sep { width: 1px; align-self: stretch; margin: 6px 4px; background: rgba(0, 0, 0, .18); }
+.night .dock .sep { background: rgba(255, 255, 255, .2); }
+.slot { position: relative; display: grid; justify-items: center; }
+.slot b { position: absolute; bottom: -12px; width: 4px; height: 4px; border-radius: 50%; background: rgba(0, 0, 0, .55); }
+.night .slot b { background: rgba(255, 255, 255, .7); }
+.slot span { position: absolute; top: -30px; padding: 2px 8px; border-radius: 6px; background: rgba(30, 30, 30, .78); color: #fff; font-size: 12px; white-space: nowrap; }
+.note { margin: 10px 32px 32px; color: var(--tx2); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Biểu tượng BETO · 3 phương án</h1>
+  <p>Khuôn squircle của macOS Big Sur trở lên (khung 1024, thân 824). Mỗi phương án xem ở 16, 32, 128, 256 px đúng kích thước thật trên nền sáng và nền tối; 512 và 1024 mở bằng liên kết. Hàng dưới cùng giả lập thanh Dock.</p>
+</header>
+
+<h2>So sánh theo kích thước</h2>
+<div class="grid">
+  <!-- one card per option; the same markup three times -->
+  <section class="opt" aria-labelledby="h-a">
+    <div class="head"><img src="icon-option-a-128.png" width="64" height="64" alt=""><div><h3 id="h-a">A · Khung phim hổ phách <span class="tag">Đề xuất</span></h3><p>Khung phim màu hổ phách (màu chính của app) có nút phát, đặt trên nền than ấm. Cùng họ với giao diện tối.</p></div></div>
+    <div class="strip light"><figure><img src="icon-option-a-256.png" width="256" height="256" alt="Phương án A, 256 px, nền sáng"><figcaption>256</figcaption></figure><figure><img src="icon-option-a-128.png" width="128" height="128" alt="Phương án A, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-a-32.png" width="32" height="32" alt="Phương án A, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-a-16.png" width="16" height="16" alt="Phương án A, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="strip dark"><figure><img src="icon-option-a-256.png" width="256" height="256" alt="Phương án A, 256 px, nền tối"><figcaption>256</figcaption></figure><figure><img src="icon-option-a-128.png" width="128" height="128" alt="Phương án A, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-a-32.png" width="32" height="32" alt="Phương án A, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-a-16.png" width="16" height="16" alt="Phương án A, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="zoom"><figure><img class="px" src="icon-option-a-16.png" width="128" height="128" alt="Phương án A 16 px phóng 8 lần"><figcaption>16 px × 8</figcaption></figure><figure><img class="px" src="icon-option-a-32.png" width="128" height="128" alt="Phương án A 32 px phóng 4 lần"><figcaption>32 px × 4</figcaption></figure></div>
+    <p class="links">Tệp gốc: <a href="icon-option-a.svg">SVG</a> · <a href="icon-option-a-512.png">512</a> · <a href="icon-option-a-1024.png">1024</a></p>
+  </section>
+
+  <section class="opt" aria-labelledby="h-b">
+    <div class="head"><img src="icon-option-b-128.png" width="64" height="64" alt=""><div><h3 id="h-b">B · Dòng thời gian</h3><p>Ba clip theo màu track trong app (hình, chữ, âm thanh) bị đầu phát đỏ cắt ngang. Nói thẳng "đây là app dựng".</p></div></div>
+    <div class="strip light"><figure><img src="icon-option-b-256.png" width="256" height="256" alt="Phương án B, 256 px, nền sáng"><figcaption>256</figcaption></figure><figure><img src="icon-option-b-128.png" width="128" height="128" alt="Phương án B, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-b-32.png" width="32" height="32" alt="Phương án B, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-b-16.png" width="16" height="16" alt="Phương án B, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="strip dark"><figure><img src="icon-option-b-256.png" width="256" height="256" alt="Phương án B, 256 px, nền tối"><figcaption>256</figcaption></figure><figure><img src="icon-option-b-128.png" width="128" height="128" alt="Phương án B, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-b-32.png" width="32" height="32" alt="Phương án B, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-b-16.png" width="16" height="16" alt="Phương án B, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="zoom"><figure><img class="px" src="icon-option-b-16.png" width="128" height="128" alt="Phương án B 16 px phóng 8 lần"><figcaption>16 px × 8</figcaption></figure><figure><img class="px" src="icon-option-b-32.png" width="128" height="128" alt="Phương án B 32 px phóng 4 lần"><figcaption>32 px × 4</figcaption></figure></div>
+    <p class="links">Tệp gốc: <a href="icon-option-b.svg">SVG</a> · <a href="icon-option-b-512.png">512</a> · <a href="icon-option-b-1024.png">1024</a></p>
+  </section>
+
+  <section class="opt" aria-labelledby="h-c">
+    <div class="head"><img src="icon-option-c-128.png" width="64" height="64" alt=""><div><h3 id="h-c">C · Chữ B phim</h3><p>Chữ B trắng, thân chữ đục lỗ như cuộn phim, nút phát hổ phách trong lòng chữ. Nền xanh đêm. Thiên về thương hiệu.</p></div></div>
+    <div class="strip light"><figure><img src="icon-option-c-256.png" width="256" height="256" alt="Phương án C, 256 px, nền sáng"><figcaption>256</figcaption></figure><figure><img src="icon-option-c-128.png" width="128" height="128" alt="Phương án C, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-c-32.png" width="32" height="32" alt="Phương án C, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-c-16.png" width="16" height="16" alt="Phương án C, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="strip dark"><figure><img src="icon-option-c-256.png" width="256" height="256" alt="Phương án C, 256 px, nền tối"><figcaption>256</figcaption></figure><figure><img src="icon-option-c-128.png" width="128" height="128" alt="Phương án C, 128 px"><figcaption>128</figcaption></figure><figure><img src="icon-option-c-32.png" width="32" height="32" alt="Phương án C, 32 px"><figcaption>32</figcaption></figure><figure><img src="icon-option-c-16.png" width="16" height="16" alt="Phương án C, 16 px"><figcaption>16</figcaption></figure></div>
+    <div class="zoom"><figure><img class="px" src="icon-option-c-16.png" width="128" height="128" alt="Phương án C 16 px phóng 8 lần"><figcaption>16 px × 8</figcaption></figure><figure><img class="px" src="icon-option-c-32.png" width="128" height="128" alt="Phương án C 32 px phóng 4 lần"><figcaption>32 px × 4</figcaption></figure></div>
+    <p class="links">Tệp gốc: <a href="icon-option-c.svg">SVG</a> · <a href="icon-option-c-512.png">512</a> · <a href="icon-option-c-1024.png">1024</a></p>
+  </section>
+</div>
+
+<h2>Giả lập thanh Dock (64 px, ảnh 128 cho màn Retina)</h2>
+<!-- grey squircles are neutral stand-ins for other apps; no third-party logo is drawn -->
+<div class="desk day">
+  <div class="dock" aria-label="Dock nền sáng">
+    <span class="other" aria-hidden="true"></span><span class="other o2" aria-hidden="true"></span><span class="other o3" aria-hidden="true"></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="slot"><span>BETO · A</span><img src="icon-option-a-128.png" width="64" height="64" alt="Phương án A trên Dock"><b></b></span>
+    <span class="slot"><img src="icon-option-b-128.png" width="64" height="64" alt="Phương án B trên Dock"></span>
+    <span class="slot"><img src="icon-option-c-128.png" width="64" height="64" alt="Phương án C trên Dock"></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="other o2" aria-hidden="true"></span>
+  </div>
+</div>
+<div class="desk night">
+  <div class="dock" aria-label="Dock nền tối">
+    <span class="other" aria-hidden="true"></span><span class="other o2" aria-hidden="true"></span><span class="other o3" aria-hidden="true"></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="slot"><img src="icon-option-a-128.png" width="64" height="64" alt="Phương án A trên Dock nền tối"><b></b></span>
+    <span class="slot"><img src="icon-option-b-128.png" width="64" height="64" alt="Phương án B trên Dock nền tối"></span>
+    <span class="slot"><span>BETO · C</span><img src="icon-option-c-128.png" width="64" height="64" alt="Phương án C trên Dock nền tối"><b></b></span>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="other o3" aria-hidden="true"></span>
+  </div>
+</div>
+<p class="note">Ô xám là ứng dụng khác (giữ chỗ, không vẽ logo của hãng nào). Bản 16 và 32 px bỏ chi tiết nhỏ (lỗ phim, sóng âm) để hình chính còn rõ.</p>
+</body>
+</html>

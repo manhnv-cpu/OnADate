@@ -5,7 +5,7 @@ import { collectInspectorSections, sectionsFor } from '../../../src/renderer/fea
 import type { InspectorSection } from '../../../src/renderer/features/inspector/inspector-section-types';
 import { makeProject } from '../../support/project-builder';
 
-const action = (id: string, order: number): ToolbarAction => ({ id, order, labelKey: id, isEnabled: () => true, run: () => undefined });
+const action = (id: string, order: number): ToolbarAction => ({ id, order, labelKey: id, group: 'edit', icon: 'plus', isEnabled: () => true, run: () => undefined });
 const section = (id: string, order: number, kind: string): InspectorSection => ({
   id,
   order,

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { IPC_CHANNEL_NAMES, IPC_CONTRACT_VERSION, IPC_EVENT_NAMES } from '@shared/ipc-contract';
 import type { IpcChannels, WindowApi } from '@shared/ipc-contract';
 import { ERROR_CODES, RETRYABLE_CODES } from '@shared/ipc-error-codes';
-import { ipcRequestSchemas } from '@shared/ipc-schemas';
+import { ipcRequestSchemas, validateRequest } from '@shared/ipc-schemas';
+import { makeAsset } from '../../support/project-builder';
 
 const DOC = readFileSync(resolve(__dirname, '../../../docs/API_CONTRACT.md'), 'utf8');
 
@@ -76,12 +77,77 @@ describe('ipcContract', () => {
     expect(sorted([...RETRYABLE_CODES])).toEqual(sorted(expectedRetryable));
   });
 
-  it('test_ipcContract_version_is_2_and_doc_states_the_same_version', () => {
+  it('test_ipcContract_version_4_still_lists_media_stillFrame', () => {
     // Arrange + Act
     const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
-    // Assert
-    expect(IPC_CONTRACT_VERSION).toBe(2);
+    const row = section('### Media', '### Subtitle').split('\n').find((l) => l.startsWith('| `media:stillFrame`')) ?? '';
+    // Assert: code, doc header and the channel table agree
+    expect(IPC_CONTRACT_VERSION).toBe(4);
     expect(docVersion).toBe(String(IPC_CONTRACT_VERSION));
+    expect(IPC_CHANNEL_NAMES).toContain('media:stillFrame');
+    expect(row).toContain('rgba');
+    expect(row).toContain('MEDIA_NOT_FOUND');
+  });
+
+  it('test_ipcContract_version_is_4_and_openSubtitle_req_empty', () => {
+    // Arrange
+    const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
+    const row = section('### App, dialog, settings', '### Project').split('\n').find((l) => l.startsWith('| `dialog:openSubtitle`')) ?? '';
+    const req: IpcChannels['dialog:openSubtitle']['req'] = {};
+    // Act
+    const empty = validateRequest('dialog:openSubtitle', req);
+    const extra = validateRequest('dialog:openSubtitle', { path: '/etc/passwd' });
+    // Assert: version, doc and whitelist agree; the request carries nothing a renderer could aim at a path
+    expect(IPC_CONTRACT_VERSION).toBe(4);
+    expect(docVersion).toBe('4');
+    expect(IPC_CHANNEL_NAMES).toContain('dialog:openSubtitle');
+    expect(row).toContain('.srt');
+    expect(empty).toEqual({ ok: true });
+    expect(extra.ok).toBe(false);
+  });
+
+  it('test_ipcSchema_stillFrame_rejects_extra_property', () => {
+    // Arrange
+    const req = { asset: makeAsset(), sourceUs: 1_000_000, fps: 30, width: 1920, height: 1080 };
+    // Act
+    const valid = validateRequest('media:stillFrame', req);
+    const extra = validateRequest('media:stillFrame', { ...req, path: '/etc/passwd' });
+    const badFps = validateRequest('media:stillFrame', { ...req, fps: 24 });
+    const fraction = validateRequest('media:stillFrame', { ...req, sourceUs: 1.5 });
+    const huge = validateRequest('media:stillFrame', { ...req, width: 100_000 });
+    // Assert: the renderer sends numbers and the asset only; anything else is refused before a handler runs
+    expect(valid).toEqual({ ok: true });
+    expect([extra.ok, badFps.ok, fraction.ok, huge.ok]).toEqual([false, false, false, false]);
+  });
+
+  it('test_ipcSchema_stillFrame_rejects_relative_or_overlong_originalPath', () => {
+    // Arrange: the only channel with the strict asset (every pause and capture reaches the path guard); audit S-03, owner decision B
+    const still = (originalPath: string) => validateRequest('media:stillFrame', { asset: makeAsset({ originalPath }), sourceUs: 1_000_000, fps: 30, width: 1920, height: 1080 });
+    // Act
+    const oneMegabyte = still(`/${'a'.repeat(1_000_000)}`);
+    const justOver = still(`/${'a'.repeat(4096)}`);
+    const relative = still('rel/x.mp4');
+    const nul = still('/a\u0000b.mp4');
+    const longest = still(`/${'a'.repeat(4095)}`);
+    // Assert: the cap and the leading slash of every other path field of the contract; a path that fits still passes
+    expect([oneMegabyte.ok, justOver.ok, relative.ok, nul.ok]).toEqual([false, false, false, false]);
+    expect(longest).toEqual({ ok: true });
+  });
+
+  it.each(['media:relinkCheck', 'media:ensureDerived', 'media:relinkSearch'] as const)('test_ipcSchema_%s_accepts_relative_originalPath_for_relink_and_derived', (channel) => {
+    // Arrange: owner decision B (S-03 narrowed): these channels keep the plain project MediaAsset. Relink exists to repair a bad stored
+    // path, and ensureDerived skips an unusable path per asset instead of failing the whole batch.
+    const bad = makeAsset({ originalPath: 'rel/x.mp4' });
+    const good = makeAsset();
+    const payload = {
+      'media:relinkCheck': { asset: bad, candidatePath: '/c.mp4' },
+      'media:ensureDerived': { assets: [good, bad], projectFps: 30 },
+      'media:relinkSearch': { folder: '/f', assets: [good, bad] },
+    }[channel];
+    // Act
+    const r = validateRequest(channel, payload);
+    // Assert
+    expect(r).toEqual({ ok: true });
   });
 
   it('test_ipcContract_changelog_has_a_row_for_the_current_version', () => {

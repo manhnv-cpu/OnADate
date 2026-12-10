@@ -10,10 +10,13 @@
   "timeline.ripple": "Xoá nối liền (ripple)",
   "timeline.zoomIn": "Phóng to",
   "timeline.zoomOut": "Thu nhỏ",
+  "timeline.zoomLevel": "{n} px/giây",
+  "timeline.actions": "Thao tác dòng thời gian",
   "timeline.ruler": "Thước thời gian",
   "timeline.item.clip": "Clip {name}",
   "timeline.item.textOverlay": "Chữ {name}",
   "timeline.item.subtitleCue": "Phụ đề {name}",
+  "timeline.crossfade.marker": "Chồng mờ {seconds} giây với clip trước, bấm để chỉnh",
   "timeline.trim.start": "Cắt đầu",
   "timeline.trim.end": "Cắt cuối",
   "timeline.track.mute": "Tắt tiếng track {name}",
@@ -33,9 +36,6 @@
   "timeline.notice.rejected.SOURCE_RANGE_INVALID": "Clip không thể dài quá media gốc.",
   "timeline.notice.rejected.REF_MISSING": "Mục này đang liên kết với mục khác (ví dụ chuyển cảnh) nên không đổi theo cách này được.",
   "timeline.notice.rejected.TIMELINE_TOO_LONG": "Dòng thời gian không được dài quá 60 phút.",
-  "timeline.track.glyph.muted": "T",
-  "timeline.track.glyph.locked": "K",
-  "timeline.track.glyph.hidden": "Ẩ",
   "timeline.notice.rejected.FADE_TOO_LONG": "Hiệu ứng mờ vào và mờ ra không được dài hơn clip.",
   "timeline.notice.rejected.TRANSITION_TOO_LONG": "Chuyển cảnh không được dài hơn mức các clip cho phép."
 }

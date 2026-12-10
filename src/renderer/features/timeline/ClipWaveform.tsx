@@ -45,7 +45,7 @@ export function ClipWaveform({ assetId, sourceInUs, pxPerUs, heightPx, fromPx, t
     void loadPeaks(url).then((peaks) => {
       if (!alive || !peaks) return;
       ctx.clearRect(0, 0, el.width, el.height);
-      ctx.fillStyle = 'rgba(110, 168, 254, 0.8)';
+      ctx.fillStyle = getComputedStyle(el).getPropertyValue('--wave').trim(); // token from tokens.css (P14a)
       for (let x = 0; x < el.width; x++) {
         const fromIdx = Math.floor((sourceInUs + (fromPx + x) / pxPerUs) / peakUs);
         const toIdx = Math.max(fromIdx + 1, Math.floor((sourceInUs + (fromPx + x + 1) / pxPerUs) / peakUs));

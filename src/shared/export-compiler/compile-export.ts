@@ -38,7 +38,9 @@ export function compileExport(i: ExportCompileInput): Result<ExportPlan> {
   const durationUs = frameToUs(totalF, fps);
   const windows = planSegments(project, fps, i.segmentRule ?? DEFAULT_SEGMENT_RULE);
   const segments = windows.map((w) => buildSegmentPass(i, idx, grid, w, `${dir}/${segName(w.index)}`));
-  const audio = buildAudioPass(i, idx, grid, durationUs, `${dir}/audio.m4a`);
+  const audioResult = buildAudioPass(i, idx, grid, durationUs, `${dir}/audio.m4a`);
+  if (!audioResult.ok) return audioResult;
+  const audio = audioResult.data;
 
   // S-02: refused before the graphs are validated or any process is planned
   if (segments.some((p) => p.inputs.length > MAX_VIDEO_INPUTS_PER_SEGMENT) || (audio?.inputs.length ?? 0) > MAX_AUDIO_INPUTS) return refuse('The project has too many clips for one export pass', 'too-many-inputs');

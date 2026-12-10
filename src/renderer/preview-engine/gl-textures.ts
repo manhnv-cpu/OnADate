@@ -2,7 +2,8 @@
 //  - a video texture belongs to one `<video>` element for as long as the pool lets a clip use it; `release` frees it the
 //    moment the element is recycled, so the next clip can never be drawn with the previous clip's picture;
 //  - an overlay texture belongs to the compositor, keyed by the producer's ImageBitmap, and lives in a small LRU
-//    (OVERLAY_TEXTURE_CAP); the bitmap itself stays the producer's (phase 10 closes it, see overlay-pass.ts);
+//    (OVERLAY_TEXTURE_CAP); the bitmap itself stays the producer's: phase 10 closes an overlay (see overlay-pass.ts), and a still frame
+//    (phase 09a) is closed by still-frames.ts when it is evicted (the Map may keep a closed bitmap until the LRU drops it: it holds no pixels);
 //  - when the context is lost or the compositor is disposed everything is dropped or deleted in one place.
 
 /** Per-texture state: `frameId` is what was uploaded last (-1 = nothing yet). */

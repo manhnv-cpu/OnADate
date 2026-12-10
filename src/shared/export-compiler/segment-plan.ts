@@ -31,11 +31,14 @@ function forbiddenZones(p: ProjectV1, fps: Fps): Zone[] {
   for (const c of p.subtitleCues) zones.push([f(c.startUs), f(c.endUs)]);
   const byId = new Map(p.clips.map((c) => [c.id, c]));
   for (const t of p.transitions) {
-    // The seam is the end of the outgoing clip / the start of the incoming one; +-d is deliberately wide until P12 fixes the geometry.
+    // The seam is the end of the outgoing clip / the start of the incoming one. The zone reaches N = f(d) frames either side of the seam FRAME, the
+    // same N the export draws a fade or a crossfade with (fadeFrames, xfade), so it covers every frame of a fade (P12b). Rounding f(m - d) and
+    // f(m + d) on their own can fall one frame short of N when d is a half frame, and a cut one frame inside a fade makes the export drop it.
     const from = byId.get(t.fromClipId ?? '');
     const to = byId.get(t.toClipId ?? '');
     const marks = [from ? clipEndUs(from) : null, to ? to.timelineStartUs : null];
-    for (const m of marks) if (m !== null) zones.push([f(m - t.durationUs), f(m + t.durationUs)]);
+    const reach = f(t.durationUs);
+    for (const m of marks) if (m !== null) zones.push([f(m) - reach, f(m) + reach]);
   }
   for (const c of p.clips) {
     if (c.fadeInUs > 0) zones.push([f(c.timelineStartUs), f(c.timelineStartUs + c.fadeInUs)]);

@@ -1,21 +1,15 @@
 // What the buttons and shortcuts do: dialog:* -> project:* -> projectStore. Every call returns a Result; failures are
-// shown through projectUi.error, never thrown. Paths only ever come from main (dialogs, recent list, recovery list).
-import type { AppError } from '@shared/ipc-contract';
+// shown as an error toast (pushError, T-089: one-shot errors are not status bar text), never thrown. Paths only ever come from main (dialogs, recent list, recovery list).
 import type { ProjectV1 } from '@shared/project/project-types';
 import { api } from '../../api';
-import { t } from '../../i18n/i18n';
 import { projectStore } from '../../state/project-store';
 import type { HistoryCursor } from '../../state/project-store';
+import { pushError } from '../notifications/notify-store';
 import { createNewProject } from './create-new-project';
 import type { NewProjectOptions } from './create-new-project';
 import { needsSave } from './needs-save';
 import { projectUi } from './project-ui-store';
 import type { RecoveryItem } from './project-ui-store';
-
-export function describeError(error: AppError): string {
-  const specific = t(`project.error.${error.code}`);
-  return specific === `project.error.${error.code}` ? t('project.error.generic') : specific;
-}
 
 /** File-name suggestion for the save panel (main adds `.beto.json`). Slashes and control characters cannot be in a name. */
 export function suggestFileName(projectName: string): string {
@@ -31,7 +25,7 @@ export async function refreshRecent(): Promise<void> {
 
 function loaded(project: ProjectV1, path: string | null, missingAssetIds: string[]): void {
   projectStore.load(project, path);
-  projectUi.set({ error: null, missingAssetIds });
+  projectUi.set({ missingAssetIds });
 }
 
 /** Deletes the autosave of the project the user chose to discard; call only after the replacing action succeeded (M3). */
@@ -81,7 +75,7 @@ export async function openProjectPath(path: string): Promise<boolean> {
   const r = await api.invoke('project:open', { path });
   if (!r.ok) {
     dropPendingDiscard();
-    projectUi.set({ error: describeError(r.error) });
+    pushError(r.error.code);
     await refreshRecent();
     return false;
   }
@@ -92,7 +86,7 @@ export async function openProjectPath(path: string): Promise<boolean> {
 
 export async function openProjectFromDialog(): Promise<void> {
   const picked = await api.invoke('dialog:openProject', {});
-  if (!picked.ok) return void projectUi.set({ error: describeError(picked.error) });
+  if (!picked.ok) return void pushError(picked.error.code);
   if (picked.data.path !== null) await openProjectPath(picked.data.path);
 }
 
@@ -102,10 +96,9 @@ async function writeTo(path: string, project: ProjectV1, at: HistoryCursor): Pro
   if (r.ok) {
     // M1: only the position `at` is in the file; edits made while main was writing (or while the dialog was open) stay unsaved.
     projectStore.markSaved(path, at);
-    projectUi.set({ error: null });
     return 'saved';
   }
-  projectUi.set({ error: describeError(r.error) });
+  pushError(r.error.code);
   return r.error.code === 'IO_PERMISSION_DENIED' ? 'denied' : 'failed';
 }
 
@@ -115,7 +108,7 @@ export async function saveProjectAs(): Promise<boolean> {
   const at = projectStore.getCursor();
   const picked = await api.invoke('dialog:saveProject', { suggestedName: suggestFileName(project.name) });
   if (!picked.ok) {
-    projectUi.set({ error: describeError(picked.error) });
+    pushError(picked.error.code);
     return false;
   }
   if (picked.data.path === null) return false;
@@ -136,7 +129,7 @@ export async function recoverProject(item: RecoveryItem): Promise<boolean> {
   const r = await api.invoke('project:recover', { projectId: item.projectId });
   if (!r.ok) {
     dropPendingDiscard();
-    projectUi.set({ error: describeError(r.error) });
+    pushError(r.error.code);
     return false;
   }
   loaded(r.data.project, item.originalPath, r.data.missingAssetIds);

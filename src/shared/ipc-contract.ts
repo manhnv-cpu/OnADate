@@ -1,4 +1,4 @@
-// IPC contract v2 (FROZEN). Source of truth: docs/API_CONTRACT.md.
+// IPC contract v4 (FROZEN). Source of truth: docs/API_CONTRACT.md.
 // Changing anything here after the freeze = bump IPC_CONTRACT_VERSION + a Changelog row in the doc.
 // Runtime-free on purpose (no ajv import): the sandboxed preload bundles this file.
 import type { AppError, ErrorCode } from './ipc-error-codes';
@@ -7,7 +7,7 @@ import type { Fps } from './time';
 
 export { ERROR_CODES } from './ipc-error-codes';
 export type { AppError, ErrorCode };
-export const IPC_CONTRACT_VERSION = 2;
+export const IPC_CONTRACT_VERSION = 4;
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
 export type JobId = string; // uuid
@@ -35,6 +35,8 @@ export interface IpcChannels {
   'app:getInfo': { req: Empty; res: { appVersion: string; ipcContractVersion: number; ffmpegVersion: string; ffmpegBuildconf: string; licensesDir: string } };
   'dialog:openMedia': { req: { multi: true }; res: PickedPaths };
   'dialog:openProject': { req: Empty; res: PathResult };
+  /** v4 (P10): a `.srt` picked in the panel gets a READ grant, so `subtitle:importSrt` can pass the path guard. Other files: `{ path: null }`. */
+  'dialog:openSubtitle': { req: Empty; res: PathResult };
   'dialog:saveProject': { req: { suggestedName: string }; res: PathResult };
   'dialog:saveExport': { req: { suggestedName: string; ext: 'mp4' | 'srt' }; res: PathResult };
   'dialog:pickFolder': { req: Empty; res: PathResult };
@@ -53,6 +55,8 @@ export interface IpcChannels {
   'media:import': { req: { paths: string[]; projectFps: Fps; projectPath?: string }; res: { assets: MediaAsset[]; failed: { path: string; error: AppError }[]; jobs: JobRef[] } };
   'media:ensureDerived': { req: { assets: MediaAsset[]; projectFps: Fps }; res: { jobs: JobRef[] } };
   'media:getDerived': { req: { assetId: string; fingerprintKey: string }; res: DerivedPaths };
+  /** v3 (T-011 option A2): one RGBA frame of the ORIGINAL media at `sourceUs`, decoded through the export's seek/scale/pad at width x height. rgba.length = width * height * 4. */
+  'media:stillFrame': { req: { asset: MediaAsset; sourceUs: number; fps: Fps; width: number; height: number }; res: { width: number; height: number; rgba: Uint8Array } };
   'media:relinkCheck': { req: { asset: MediaAsset; candidatePath: string }; res: { match: boolean; candidateFingerprint: Fingerprint } };
   'media:relinkSearch': { req: { folder: string; assets: MediaAsset[] }; res: { matches: { assetId: string; path: string }[]; unresolved: string[] } };
   'subtitle:importSrt': { req: { path: string }; res: { cues: SubtitleCue[]; warnings: { line: number; reason: string }[] } };
@@ -88,10 +92,10 @@ export interface WindowApi {
 
 // Runtime whitelists (preload + main router). The compile-time check below fails if a list drifts from the interfaces.
 export const IPC_CHANNEL_NAMES = [
-  'app:getInfo', 'dialog:openMedia', 'dialog:openProject', 'dialog:saveProject', 'dialog:saveExport', 'dialog:pickFolder', 'dialog:registerDropped',
+  'app:getInfo', 'dialog:openMedia', 'dialog:openProject', 'dialog:openSubtitle', 'dialog:saveProject', 'dialog:saveExport', 'dialog:pickFolder', 'dialog:registerDropped',
   'settings:get', 'settings:set', 'recent:list', 'recent:remove',
   'project:open', 'project:save', 'project:autosave', 'project:listRecovery', 'project:recover', 'project:discardRecovery',
-  'media:import', 'media:ensureDerived', 'media:getDerived', 'media:relinkCheck', 'media:relinkSearch',
+  'media:import', 'media:ensureDerived', 'media:getDerived', 'media:stillFrame', 'media:relinkCheck', 'media:relinkSearch',
   'subtitle:importSrt', 'subtitle:exportSrt', 'export:start', 'job:cancel', 'job:list', 'cache:getUsage', 'cache:clear',
   'update:check', 'update:install',
 ] as const;

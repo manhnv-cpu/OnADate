@@ -1,0 +1,19 @@
+{
+  "about.open": "Phiên bản & giấy phép",
+  "about.title": "Giới thiệu BETO",
+  "about.close": "Đóng",
+  "about.loading": "Đang đọc thông tin ứng dụng…",
+  "about.error": "Không đọc được thông tin ứng dụng (mã lỗi: {code}).",
+  "about.version": "Phiên bản BETO",
+  "about.contract": "Phiên bản hợp đồng IPC",
+  "about.ffmpeg": "FFmpeg",
+  "about.licensesDir": "Thư mục giấy phép",
+  "about.configure": "Dòng cấu hình FFmpeg (ffmpeg -buildconf)",
+  "about.licences": "Giấy phép phần mềm bên thứ ba",
+  "about.lgplNotice": "BETO dùng FFmpeg theo giấy phép LGPL-2.1-or-later, liên kết động với các thư viện libav*. Bạn có thể thay các thư viện trong Resources/lib bằng bản tự build từ cùng nguồn.",
+  "about.sourceUrl": "Nguồn FFmpeg",
+  "about.sourceSha": "sha256 của nguồn",
+  "about.col.name": "Thành phần",
+  "about.col.licence": "Giấy phép",
+  "about.col.file": "Tệp giấy phép"
+}

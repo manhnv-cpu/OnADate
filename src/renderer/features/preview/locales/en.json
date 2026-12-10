@@ -6,6 +6,10 @@
   "preview.pause": "Pause",
   "preview.stepBack": "Previous frame",
   "preview.stepForward": "Next frame",
+  "preview.playTitle": "Play (Space)",
+  "preview.pauseTitle": "Pause (Space)",
+  "preview.stepBackTitle": "Previous frame (←)",
+  "preview.stepForwardTitle": "Next frame (→)",
   "preview.seek": "Playhead position",
   "preview.empty": "Add clips to the timeline to preview them.",
   "preview.proxyPending": "Preparing preview files..."

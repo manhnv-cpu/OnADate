@@ -27,6 +27,43 @@ describe('i18n', () => {
     expect(interpolate('không tham số {x}')).toBe('không tham số {x}');
   });
 
+  it('test_i18n_interpolate_count_params_use_locale_grouping', () => {
+    // Arrange + Act
+    const vi = interpolate('Tối đa {max} câu', { max: 20000 });
+    setLocale('en');
+    const en = interpolate('At most {max} cues', { max: 20000 });
+    // Assert
+    expect(vi).toBe('Tối đa 20.000 câu');
+    expect(en).toBe('At most 20,000 cues');
+  });
+
+  it.each(['count', 'max', 'skipped', 'found', 'unresolved', 'rest', 'page'])('test_i18n_interpolate_count_param_%s_at_1234_is_grouped_per_locale', (name) => {
+    // Arrange
+    const template = `{${name}}`;
+    // Act
+    const vi = interpolate(template, { [name]: 1234 });
+    setLocale('en');
+    const en = interpolate(template, { [name]: 1234 });
+    // Assert: every count param is grouped (D7: values reach 20,000)
+    expect([vi, en]).toEqual(['1.234', '1,234']);
+  });
+
+  it('test_i18n_interpolate_line_index_and_percent_params_stay_raw', () => {
+    // Arrange
+    const params = { line: 1234, n: 1234, percent: 1234, year: 2026, code: 4040, id: 98765 };
+    // Act
+    const text = interpolate('{line}|{n}|{percent}|{year}|{code}|{id}', params);
+    // Assert
+    expect(text).toBe('1234|1234|1234|2026|4040|98765');
+  });
+
+  it('test_i18n_interpolate_string_params_are_never_reformatted', () => {
+    // Arrange + Act
+    const text = interpolate('{count} {size}', { count: '20000', size: '1920x1080' });
+    // Assert
+    expect(text).toBe('20000 1920x1080');
+  });
+
   it('test_i18n_buildCatalog_merges_feature_files_by_locale', () => {
     const c = buildCatalog({
       '../app/locales/vi.json': { 'app.a': 'A' },

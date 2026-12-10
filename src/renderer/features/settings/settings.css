@@ -1,0 +1,13 @@
+.settings-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--scrim); }
+.settings-dialog { display: grid; gap: 12px; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); font-size: 13px; }
+.settings-dialog h2 { margin: 0; font-size: 15px; }
+.settings-dialog p { margin: 0; }
+.settings-field { display: grid; gap: 4px; }
+.settings-field > label { color: var(--tx2); }
+.settings-field select, .settings-field input { font: inherit; width: 100%; box-sizing: border-box; }
+.settings-hint { color: var(--tx3); font-size: 12px; }
+.settings-error { display: flex; align-items: center; gap: 6px; color: var(--danger); font-size: 12px; }
+.settings-error svg { flex: none; }
+.settings-cache-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.settings-status { color: var(--tx); }
+.settings-actions { display: flex; justify-content: flex-end; }

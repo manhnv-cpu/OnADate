@@ -3,6 +3,9 @@
 // audio clock (AudioContext.currentTime) is the master clock of playback. A MediaElementAudioSourceNode can be created
 // only once per element, hence one node pair per pooled element for its whole life.
 
+/** Time constant of the gain ramp: reaches ~63% of a change in 10 ms, ~99% in 46 ms. */
+const GAIN_SMOOTHING_S = 0.01;
+
 interface Chain {
   source: MediaElementAudioSourceNode;
   gain: GainNode;
@@ -63,7 +66,7 @@ export function createAudioEngine(): AudioEngine {
       const chain = chains.get(el);
       if (!chain || !ctx || chain.last === linear) return;
       chain.last = linear;
-      chain.gain.gain.setValueAtTime(linear, ctx.currentTime);
+      chain.gain.gain.setTargetAtTime(linear, ctx.currentTime, GAIN_SMOOTHING_S); // a fade must not step at frame rate (D4)
     },
     async resume() {
       const c = context();

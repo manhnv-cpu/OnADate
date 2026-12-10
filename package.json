@@ -31,13 +31,14 @@
     "gate:release:unlocked": "node scripts/build-tools/clean-out.mjs && electron-vite build && npm run check:test-hooks",
     "e2e:locked": "node scripts/build-tools/with-out-lock.mjs -- npm run test:e2e --",
     "perf:locked": "node scripts/build-tools/with-out-lock.mjs -- npm run test:perf --",
-    "dist": "electron-vite build && npm run check:test-hooks && electron-builder --mac dmg zip --arm64 --publish never",
-    "verify:dist": "bash scripts/release/verify-dist-signing.sh"
+    "dist": "node scripts/build-tools/with-out-lock.mjs -- npm run dist:unlocked",
+    "dist:unlocked": "node scripts/build-tools/clean-out.mjs && electron-vite build && npm run check:test-hooks && node scripts/release/run-electron-builder.mjs",
+    "verify:dist": "node scripts/release/verify-dist.mjs",
+    "verify:switches": "node scripts/release/probe-startup-switches.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "electron": "45.3.0",
     "immer": "11.2.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -49,6 +50,8 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.3.0",
+    "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "eslint": "10.14.0",
     "eslint-plugin-react-hooks": "7.1.1",

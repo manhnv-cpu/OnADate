@@ -24,7 +24,7 @@ export function ExportProgress() {
       </div>
     );
   }
-  if (run.phase === 'done') return <p role="status" className="export-result" data-testid="export-done">{t('export.done')}</p>;
+  if (run.phase === 'done') return <p role="status" className="export-result export-done" data-testid="export-done">{t('export.done')}</p>;
   if (run.phase === 'cancelled') return <p role="status" className="export-result" data-testid="export-cancelled">{t('export.cancelled')}</p>;
   if (run.phase === 'failed' && run.error !== null) {
     return (

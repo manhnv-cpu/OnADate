@@ -1,65 +1,61 @@
-# Phase 11 — Audio: nhạc nền, gain clip/track, mute, tách audio, fade in/out
+# Phase 11 — Audio: nhạc nền, gain clip/track, mute, tách audio, fade (chỉ mục)
 
 ## Context Links
-- FR-019..FR-022 · NFR-005 · AC-022, 023, 024, 025 · `database/DATABASE_DESIGN.md` Clip (`gainDb`, `audioEnabled`, `detachedFromClipId`, `fadeInUs`, `fadeOutUs`), Track (`gainDb`, `muted`), Constraints
-- `docs/TECHNICAL_DESIGN.md` "Export" (chuỗi audio) · phase-07 (`audio-gain-plan.ts` stub) · phase-08 (`audio-gain-stage.ts` stub, `measureAvOffsetFrames`) · phase-02 (fixture audio)
+- FR-019..FR-022 (`requirements/FRD.md:55-58`) · NFR-005 · AC-022..AC-025 (`requirements/ACCEPTANCE_CRITERIA.md:37-40`) · `database/DATABASE_DESIGN.md:50-63,128`
+- Bằng chứng code + chỗ plan cũ lệch code: `reports/planner-261203-p11-refresh.md` (đọc code ngày 2026-12-03)
+- ADR-004 (`docs/ARCHITECTURE_DECISIONS.md:77`, đồ thị export đã gồm `volume/afade/amix`) · `docs/TECHNICAL_DESIGN.md:56,100,110` · contract v4 (`docs/API_CONTRACT.md:12`)
+- `PROJECT_STATUS.md:65`: đo audio bằng giải mã PCM rồi tính trong JS (không `astats`/`metadata`)
 
 ## Overview
-- Priority P0 (FR-022 Should) · Status pending · Effort M (1 dev, ~1,5 tuần). Song song P09 rồi P10, P12.
-- Lát dọc: đặt nhạc (asset audio, P04/P05 đã có) → chỉnh gain clip/track, mute → tách audio khỏi clip video → fade → preview nghe đúng → export đo được bằng `volumedetect` và giải mã PCM tính bằng JS.
+- Priority P0 (FR-019..021 Must, FR-022 Should) · Status pending · Effort tổng M (~1,5 tuần, 1 dev). Phụ thuộc P07, P08 (done). Chạy song song P12 được, xem "Conflict Prevention".
+- Phần việc nằm hết ở 2 file con; file này không chứa bước.
 
-## Key Insights
-- Một công thức cho cả hai đường: gain tuyến tính = `10^((clip.gainDb + track.gainDb)/20)` × envelope fade (tuyến tính, khớp `afade curve=tri`) × 0 nếu `track.muted` hoặc `!clip.audioEnabled`.
-- Nhạc dài hơn timeline đã bị cắt ở P08 (`atrim=end=<timelineDur>`, `timelineDurationUs` bỏ qua clip audio); phase này chỉ kiểm AC-022.
-- Clip audio tách ra dùng lại asset + proxy của clip video (proxy có audio).
+| Phase | Nội dung | AC | Phụ thuộc | Effort |
+|---|---|---|---|---|
+| [11a](phase-11a-gain-fade-shared-formula-export-preview-inspector.md) | Công thức gain/fade dùng chung → stage export → preview → lệnh + inspector; helper đo PCM | AC-022, AC-023, AC-025 | P07, P08 | M (~4-5 ngày; bất định: mức AAC ở 10 ms đầu, đo ở 11a/7) |
+| [11b](phase-11b-detach-audio-command-inspector-av-sync.md) | Lệnh tách audio → preview/export không phát đôi → nút inspector → AV sync | AC-024 | 11a | S-M (~2-3 ngày) |
 
-## Requirements
-- Functional: gain -60…+12 dB (clip, track); mute track; `detachAudio`: tạo clip audio cùng `timelineStartUs`, `sourceInUs/OutUs`, `gainDb`, `detachedFromClipId`, trên track audio trống đầu tiên (tạo track nếu không có), đặt `audioEnabled=false` trên clip video (FR-021); fade in/out µs, `fadeInUs + fadeOutUs ≤` độ dài clip.
-- Non-functional: −6 dB đo thấp hơn 6 ± 0,5 dB (AC-023); 10 ms đầu/cuối < −50 dBFS, tăng đơn điệu 1 s đầu (AC-025); lệch tiếng/hình sau detach ≤ 1 khung (AC-024).
+## Key Insights (đọc từ code 2026-12-03)
+- Mute đã chạy ở cả hai đường: `buildTimelineIndex` bỏ clip trên track `muted` và clip video `audioEnabled=false` khỏi `audioLane` (`src/shared/project/timeline-index.ts:102-107`), preview dùng cùng luật (`src/renderer/preview-engine/frame-plan.ts:54-59`). P11 chỉ kiểm, không viết lại.
+- Nhạc dài hơn timeline đã bị cắt ở P08 (`timelineDurationUs` bỏ clip audio khi có hình, `timeline-index.ts:142-155`; `apad,atrim=end=` ở `audio-chain.ts:28`). AC-022 chỉ cần test.
+- Điểm cắm có sẵn: `audioGainFilters(_clip, _track): string[]` rỗng (`stages/audio-gain-stage.ts:4`), gọi trước `adelay` (`audio-chain.ts:24`); `clipGainAt(p, clip, tUs)` trả 1 (`preview-engine/audio/audio-gain-plan.ts:5`), gọi mỗi khung (`frame-renderer.ts:76`).
+- Schema S-01 chưa có `volume`, `afade` (`filter-option-schema.ts:22-29`); giá trị phải là số `^-?\d+(\.\d+)?$` (`validate-filter-script.ts:12`) ⇒ `volume=volume=-6dB` bị từ chối, phải ghi hệ số tuyến tính. Build FFmpeg đã bật `volume`, `afade`, `volumedetect` (`scripts/ffmpeg/configure-flags.txt`, khối "Audio chain").
+- Trường dữ liệu có sẵn từ P01: `Clip.gainDb/audioEnabled/detachedFromClipId/fadeInUs/fadeOutUs`, `Track.gainDb/muted` (`src/shared/project/project-types.ts:63-97`); schema giới hạn gain −60…+12 (`project-schema-defs.ts:12`); `FADE_TOO_LONG` đã kiểm (`project-constraints.ts:53`). Không migration, không đổi schema project.
+- Tách audio dùng lại asset của clip video (proxy có audio: `src/main/media/derived-jobs.ts:63`); clip video asset trên track audio là hợp lệ (`project-constraints.ts:47` chỉ cấm asset audio trên track video). Không ghi file mới ⇒ không cần IPC.
 
-## Interfaces
-Consumes: `clipGainAt` stub (P07); `audioGainFilters` stub (P08); `measureAvOffsetFrames` (P08); `projectStore`, `EditCommand`, `InspectorSection`, `ToolbarAction`, `Selection`, `Clip`, `Track` (P01); `addTrackCommand` (P05).
-Produces:
-```ts
-// src/renderer/features/audio/audio-commands.ts
-setClipGainCommand(clipId: string, gainDb: number): EditCommand
-setTrackGainCommand(trackId: string, gainDb: number): EditCommand
-setClipFadesCommand(clipId: string, f: { fadeInUs?: number; fadeOutUs?: number }): EditCommand
-detachAudioCommand(videoClipId: string): EditCommand
-// src/shared/audio-gain.ts  (công thức dùng chung preview + export)
-dbToLinear(db: number): number; fadeEnvelope(clip: Clip, offsetUs: number): number
-```
+## Quyết định (planner chốt chỗ docs để ngỏ; câu hỏi tương ứng ở report)
+- **D1 hệ số tuyến tính trong graph:** `volume=volume=<10^(dB/20), 6 chữ số thập phân>`; chỉ phát khi tổng `clip.gainDb + track.gainDb ≠ 0`; fade = `afade=t=in|out:st:d:curve=tri` (tuyến tính, khớp envelope preview). Không đổi validator.
+- **D2 `audioGainFilters` thêm tham số `durUs`** (độ dài clip trên lưới khung, `GridClip.durUs`) để fade-out kết thúc đúng mép clip export; caller duy nhất `audio-chain.ts:24` sửa 1 dòng.
+- **D3 công thức một chỗ:** `src/shared/audio-gain.ts` dùng cho cả `audioGainFilters` và `clipGainAt`.
+- **D4 làm mượt gain preview:** `audio-engine.ts` `setGain` đổi `setValueAtTime` → `setTargetAtTime(linear, now, 0.01)` để fade không "rè" theo bước khung. Sửa 1 file P07 + fake trong test của nó.
+- **D5 không thêm nút toolbar:** gain track, fade và "Tách audio" nằm trong section inspector `audio` của clip. Lý do: chưa có UI chọn track (`TrackHeader.tsx` không có select); toolbar đã bị khoá độ rộng ở 1100 px (`tests/e2e/text/toolbar-layout.spec.ts`) và P12 định thêm 3 nút.
+- **D6 tách audio không giữ liên kết sau đó:** clip audio mới chép `gainDb`, `fadeInUs`, `fadeOutUs`, ghi `detachedFromClipId`; dời/cắt clip video sau đó không kéo clip audio theo (FR-021 chỉ yêu cầu cùng thời điểm lúc tách).
 
-## Related Code Files
-- Modify (stub P07/P08): `src/renderer/preview-engine/audio/audio-gain-plan.ts`, `src/shared/export-compiler/stages/audio-gain-stage.ts`.
-- Create: `src/shared/audio-gain.ts`, `src/renderer/features/audio/{audio-commands.ts,inspector-section.tsx,toolbar-actions.ts,locales/vi.json,locales/en.json}`, `tests/unit/shared/audio-gain.test.ts`, `tests/unit/renderer/audio/audio-commands.test.ts`, `tests/unit/shared/export-compiler/audio-gain-stage.test.ts`, `tests/integration/audio/*.test.ts`, `tests/support/audio-analysis.ts`, `tests/unit/support/audio-analysis-parse.test.ts`, `tests/e2e/audio/detach.spec.ts`.
+## Success Criteria (AC → bước → lệnh → ngưỡng)
+| AC | Bước | Lệnh | Ngưỡng PASS |
+|---|---|---|---|
+| AC-022 | 11a/8 | `npm run test:integration -- tests/integration/audio/music-bed.test.ts` | `\|dur(audio) − dur(video)\| ≤ 1/30 s` (ffprobe stream); tại t ∈ {10, 150, 290} s: RMS[t, t+0,1) ≥ RMS[t+2, t+2,1) + 2 dB và RMS[t+2, t+2,1) > −35 dBFS |
+| AC-023 | 11a/7 | `npm run test:integration -- tests/integration/audio/audio-export.test.ts` | `\|(mean_0dB − mean_−6dB) − 6\| ≤ 0,5 dB` (`volumedetect`); project chỉ có clip trên track mute ⇒ file không có stream audio |
+| AC-024 | 11b/1, 11b/2, 11b/3, 11b/5 | `npm run test:unit -- tests/unit/renderer/audio` · `npm run test:integration -- tests/integration/audio/detach-av-sync.test.ts` · `npm run e2e:locked -- tests/e2e/audio` | clip audio cùng `timelineStartUs` và độ dài; pass audio đúng 1 input; `maxAbsOffsetFrames ≤ 1`, `events = 3` |
+| AC-025 | 11a/7 | `npm run test:integration -- tests/integration/audio/audio-export.test.ts` | RMS[0, 10 ms) < −50 dBFS; RMS[T−10 ms, T) < −50 dBFS (T = cuối clip trên timeline); 10 cửa sổ 100 ms trong 1 s đầu tăng ngặt; RMS[5,0; 5,1) > −30 dBFS |
 
-## Implementation Steps
-Lệnh là script npm do P01 định nghĩa; integration cần `npm run ffmpeg:build` + `npm run fixtures:gen`.
-1. Test `tests/unit/shared/audio-gain.test.ts`: `test_dbToLinear_minus6_returns_0_501`, `test_fadeEnvelope_half_of_fadein_returns_0_5`, `test_fadeEnvelope_outside_fades_returns_1`. Chạy `npm run test:unit -- tests/unit/shared/audio-gain.test.ts`. Expected: FAIL. Viết `audio-gain.ts`. Expected: PASS.
-2. Test `audio-gain-plan` trong cùng file: `test_clipGainAt_muted_track_returns_0`, `test_clipGainAt_audioDisabled_returns_0`, `test_clipGainAt_clip_minus6_track_plus6_returns_1`. FAIL → thay thân `clipGainAt` → PASS.
-3. Test `audio-gain-stage.test.ts`: `test_audioGainStage_minus6db_emits_volume_minus6dB`, `test_audioGainStage_fades_emit_afade_in_out_tri`, `test_audioGainStage_muted_track_emits_volume_0`. FAIL → thay thân `audioGainFilters` → PASS.
-4. Test `audio-commands.test.ts`: `test_detachAudio_creates_audio_clip_same_start_duration_disables_video_audio` (AC-024 phần state), `test_detachAudio_no_audio_track_creates_one`, `test_detachAudio_asset_without_audio_rejected`, `test_setClipFades_sum_exceeds_duration_rejected`, `test_setClipGain_clamped_to_minus60_plus12`. FAIL → viết → PASS.
-5. `tests/support/audio-analysis.ts`: `meanVolumeDb(file)` (`volumedetect`), `rmsWindowsDb(file, windowMs)` (giải mã `-vn -ac 1 -ar 48000 -f s16le -` rồi tính RMS dBFS từng cửa sổ bằng JS, cùng kiểu `scripts/fixtures/fixture-verify.mjs`; build FFmpeg không có filter thống kê in ra log/file). Test `tests/unit/support/audio-analysis-parse.test.ts`: `test_parse_volumedetect_mean_volume`, `test_rmsWindowsDb_known_pcm_sine_minus_20dbfs_returns_minus_20`. FAIL → viết → PASS.
-6. Integration `tests/integration/audio/audio-export.test.ts`: `test_export_music_7min_on_5min_timeline_audio_duration_equals_timeline_pm1frame` (AC-022: `ffprobe` duration stream audio vs video; có cả tiếng clip và nhạc — RMS > −40 dBFS ở đoạn có clip), `test_export_clip_gain_minus6db_is_6_pm_0_5_db_lower_than_0db` (AC-023, `sine-1khz-10s.wav`), `test_export_muted_track_is_silent` (max_volume ≤ −90 dB), `test_export_detached_audio_av_offset_le_1_frame` (AC-024, `beepflash-1080p30-30s.mp4` + `measureAvOffsetFrames`), `test_export_music_fade_1s_first_last_10ms_below_minus50_rms_monotonic` (AC-025; RMS cửa sổ 100 ms trong 1 s đầu tăng dần). Chạy `npm run test:integration -- tests/integration/audio`. Expected: FAIL trước bước 3, PASS sau.
-7. UI: inspector clip (gain dB, fade in/out), inspector track (gain dB) khi `Selection.kind = 'track'`; toolbar "Tách audio" (bật khi clip video có audio được chọn).
-8. E2E `tests/e2e/audio/detach.spec.ts`: `test_toolbar_detach_audio_creates_linked_audio_clip_and_undo_restores`. Chạy `npm run test:e2e -- tests/e2e/audio`. Expected: PASS.
+RMS tính trong JS trên PCM s16le kênh trái (giải mã bằng `vendor/ffmpeg/bin/ffmpeg`), không dùng `astats`. Cổng chung cuối mỗi phase con: `npm run typecheck` · `npm run lint` · `npm run test:unit` · `npm run gate:release` rc 0.
 
-## Todo List
-- [ ] công thức gain/fade · [ ] preview `clipGainAt` · [ ] export stage · [ ] commands + detach
-- [ ] audio-analysis helper · [ ] integration AC-022..025 · [ ] UI · [ ] e2e detach
+## Thay đổi IPC, schema, file dùng chung
+- **IPC: không đổi, không v5.** Mọi thao tác là lệnh renderer trên `ProjectV1`; `export:start` đã mang project. `IPC_CONTRACT_VERSION` giữ 4 (`src/shared/ipc-contract.ts:10`).
+- **Không sửa file P10 dùng:** `stages/overlay-stage.ts`, `video-clip-chain.ts`, `compile-export.ts`, `segment-plan.ts`, `export-service.ts`, `export-raster-check.ts`, `ipc-contract.ts`, `ipc-schemas.ts`, `frame-renderer.ts`, `passes/overlay-pass.ts` giữ nguyên.
+- **File dùng chung có sửa (đều do 11a):** `filter-option-schema.ts` (+2 khoá trong khối audio, P12 cũng thêm khoá ở khối video), `audio-chain.ts` (1 dòng, D2), `audio-engine.ts` (D4).
 
-## Success Criteria
-- `npm run test:unit -- tests/unit/shared/audio-gain.test.ts tests/unit/renderer/audio`, `npm run test:integration -- tests/integration/audio`, `npm run test:e2e -- tests/e2e/audio` PASS; AC-022..AC-025 PASS.
+## Conflict Prevention (song song P12)
+- P11 sở hữu `src/renderer/features/audio/**`, `src/shared/audio-gain.ts`, 2 stub audio, test audio; P12 sở hữu `features/effects/**`, `passes/{color-adjust,transition}-pass.ts`, `stages/{color-adjust,transition}-stage.ts`. Không giao nhau.
+- Giao nhau duy nhất: `filter-option-schema.ts`. P11 chỉ chèn dòng trong khối `// audio, whole timeline` (`:22-29`); phase nào hợp nhất sau thì rebase, xung đột chỉ là dòng thêm.
+- `clip.fadeInUs/fadeOutUs` là fade **audio** (`DATABASE_DESIGN.md:63`); fade hình của P12 là `Transition` `fadeFromBlack/fadeToBlack`. P12 không đọc hai trường này cho hình.
+- Section inspector: P11 `id: 'audio', order: 10`; P12 chọn id/order khác.
 
-## Risk Assessment
-- `amix` cộng tín hiệu gây clip khi nhiều track to → `normalize=0` (P08) và gain mặc định 0 dB; ghi giới hạn đã biết, không thêm limiter (ngoài phạm vi).
-- Web Audio gain đổi theo khung gây lách tách → `setTargetAtTime` hằng số 10 ms.
+## Rollback
+- Revert commit của 11b rồi 11a. Không migration: project đã lưu vẫn hợp lệ schema v1. Sau revert: gain/fade bị bỏ qua (như trước), clip đã tách vẫn là clip audio và vẫn phát, clip video giữ `audioEnabled=false` nên không phát đôi.
 
-## Security Considerations
-- audit `reports/security-auditor-261113-p01-trust-boundary.md`, owner duyệt 2026-11-13: file nhạc/âm thanh chỉ đọc qua `resolveAllowed(p,'read')` và đường dẫn nó trả về; spawn FFmpeg theo đúng cờ ở phase-04/08 (`-nostdin`, `-protocol_whitelist file,pipe`, `-format_whitelist`). Detach audio ghi file mới vào thư mục được cấp quyền ghi, `.part` rồi rename.
-- File `.part` do main tự suy từ đích đã cấp quyền ghi, mở `O_EXCL|O_NOFOLLOW` (code review P01 M9).
-- Detach audio (audit Re-audit 1, N-01): `ensureExtension` thêm đuôi SAU hộp thoại lưu ⇒ nếu `<tên>.<đuôi>` đã tồn tại thì macOS không hỏi "Replace?". Handler phải từ chối khi đường dẫn sau khi thêm đuôi đã tồn tại (trừ khi người dùng xác nhận ghi đè), và từ chối đích ghi trùng với một input đang có quyền đọc. Ghi luôn qua `.part` mở `O_EXCL|O_NOFOLLOW` rồi rename (S-06: không giữ chuỗi path cũ rồi ghi theo symlink).
-
-## Conflict Prevention
-- Song song P09/P10/P12: chỉ sửa `audio-gain-plan.ts`, `audio-gain-stage.ts`; tạo file trong `features/audio/**`, `src/shared/audio-gain.ts`, `tests/support/audio-analysis.ts`, test audio. Không đụng CI (P09) hay overlay/color/transition.
+## Owner duyệt (2026-12-06)
+- Q1-Q5 duyệt theo khuyến nghị: fixture sóng sin cho AC-025; track mute ⇒ export không có luồng audio; audio tách không liên kết; UI trong inspector, không nút toolbar; giữ 10 ms làm mượt gain.
+- Q6 (PM) duyệt: `filter-option-schema.ts` chung P12, phase merge sau thì rebase.
+- Việc đầu 11a: đo mức AAC ở mép fade (ước ≈ -65 dBFS, ngưỡng -50) trước khi viết test AC-025.

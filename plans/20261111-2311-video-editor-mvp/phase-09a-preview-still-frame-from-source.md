@@ -1,6 +1,6 @@
 # Phase 09a — Khung dừng/chụp preview đọc từ media gốc qua chuỗi lọc của export (T-011, phương án A2)
 
-> **DRAFT — chờ chủ sản phẩm duyệt.** Chưa ai được code theo file này cho tới khi (1) chủ duyệt bản sửa ADR-004 (Proposed, nằm trong `reports/planner-261126-t011-preview-export-1080p.md` §5) và (2) PM tạo ticket dev cho phase này.
+> **Đã duyệt 2026-11-26.** Chủ sản phẩm duyệt phương án A2, ADR-004 Amendment 2026-11-26 (Accepted, văn bản ở `reports/planner-261126-t011-preview-export-1080p.md` §5) và phase này. Ticket dev: T-055.
 
 ## Context Links
 - Đề xuất + so sánh A1/A2 + nháp ADR: `reports/planner-261126-t011-preview-export-1080p.md`
@@ -86,7 +86,7 @@ Lệnh chạy Electron luôn qua khoá `out/` (`npm run e2e:locked`, `npm run pe
 | NFR-004 ca nền 1080p ≥ 0,95 | 11 | lệnh golden `baseline-cuts.spec.ts` rc 0 |
 | AC-015/016 không hồi quy (M2) | 10 | `npm run perf:locked -- tests/perf/preview-playback.spec.ts` rc 0 + số |
 | Không lộ hook, tiến trình chết khi quit | 9, 12 | `quit-kills-children.spec.ts` PASS; `npm run gate:release` rc 0 |
-Số M1 8 GB (độ trễ khung gốc, RSS ffmpeg, SSIM) đo trong phiên M1 của P09 bước 8 / T-025, không chặn đóng phase trên M2.
+Số M2 ở bảng trên là số máy chuẩn (Apple M2 16 GB, `PROJECT_STATUS.md` Owner decisions 2026-11-27); không còn phiên đo riêng trên máy khác ở P09 bước 8 / T-025.
 
 ## Risk Assessment
 - Độ trễ khung gốc HEVC 4K phụ thuộc GOP nguồn (ước lượng 0,2-1 s M2, chưa đo). Giảm: debounce + proxy hiện ngay; bước 6 ghi p95; quá 2 s ⇒ thử `-hwaccel videotoolbox` chỉ khi SSIM bước 6 vẫn ≥ 0,95 (bộ giải mã khác export).

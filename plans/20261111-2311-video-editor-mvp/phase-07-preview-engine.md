@@ -54,7 +54,7 @@ Lệnh là script npm do P01 định nghĩa; e2e/perf cần `npm run ffmpeg:buil
 4. `gl-compositor.ts` (WebGL2: texture từ `<video>`, shader gồm `COLOR_ADJUST_GLSL`, opacity + blackMix, vẽ `OverlayBitmap` trên cùng), `audio-engine.ts` (`MediaElementAudioSourceNode` → `GainNode` = `clipGainAt`), `preview-engine.ts` (vòng rAF: `activeItemsAt` → pool → compositor; `captureFrame` vẽ vào framebuffer offscreen kích thước yêu cầu rồi `toDataURL`).
 5. UI: `PreviewPanel` (canvas giữ tỉ lệ project), `Transport` (play/pause, thời gian, thanh seek), phím Space / ← / →, nghe `playbackStore`; đăng ký test hooks.
 6. E2E `tests/e2e/preview/playback.spec.ts`: `test_preview_seek_shows_frame_code_of_target_frame` (seek tới khung 150 của `coded-1080p30-h264-10s` đã import; chụp 1920×1080; giải mã bằng `decodeFrameCode` từ `scripts/fixtures/frame-code.mjs` = 150 ± 0), `test_preview_upper_track_covers_lower`, `test_preview_hidden_track_not_drawn`. Chạy `npm run test:e2e -- tests/e2e/preview`. Expected: FAIL trước bước 4-5, PASS sau.
-7. Perf `tests/perf/preview-playback.spec.ts` (M1 8 GB): `test_perf_preview_2tracks_1080p30_2audio_60s_fps_ge_28_5_drop_le_5pct` (AC-015, bản chưa có chữ — bản đủ 3 chữ chạy lại ở P14), `test_perf_preview_50_random_seeks_p95_le_200ms` (AC-016, hook `seekAndWait`). Chạy `npm run test:perf -- tests/perf/preview-playback.spec.ts`. Expected: in số đo; PASS theo ngưỡng.
+7. Perf `tests/perf/preview-playback.spec.ts` (máy chuẩn M2 16 GB): `test_perf_preview_2tracks_1080p30_2audio_60s_fps_ge_28_5_drop_le_5pct` (AC-015, bản chưa có chữ — bản đủ 3 chữ chạy lại ở P14), `test_perf_preview_50_random_seeks_p95_le_200ms` (AC-016, hook `seekAndWait`). Chạy `npm run test:perf -- tests/perf/preview-playback.spec.ts`. Expected: in số đo; PASS theo ngưỡng.
 
 ## Todo List
 - [ ] clock · [ ] video pool · [ ] pass stubs · [ ] compositor + audio engine + engine
@@ -62,7 +62,7 @@ Lệnh là script npm do P01 định nghĩa; e2e/perf cần `npm run ffmpeg:buil
 
 ## Success Criteria
 - `npm run test:unit -- tests/unit/renderer/preview` và `npm run test:e2e -- tests/e2e/preview` PASS.
-- Perf AC-015/016 đạt ngưỡng trên M1 8 GB (chưa có chữ); số đo ghi cho P14.
+- Perf AC-015/016 đạt ngưỡng trên máy chuẩn M2 16 GB (chưa có chữ); số đo ghi cho P14.
 
 ## Risk Assessment
 - Seek `<video>` không đúng khung (keyframe) → proxy GOP ngắn (P04); seek chờ `requestVideoFrameCallback` có `mediaTime` khớp.

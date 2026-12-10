@@ -7,8 +7,6 @@ import {
 } from '../../../../src/renderer/features/timeline/commands/timeline-commands';
 import { clipsOf, loadedStore } from './timeline-fixtures';
 
-const code = (r: { ok: boolean } & Record<string, unknown>): string | undefined => (r.ok ? undefined : (r.error as { code: string }).code);
-
 describe('delete', () => {
   it('test_delete_B_with_ripple_C_starts_at_A_end', () => {
     // Arrange: A 0..4, B 4..8, C 8..12
@@ -54,11 +52,15 @@ describe('delete', () => {
     expect(store.getState().project?.subtitleCues).toEqual([expect.objectContaining({ startUs: 1_000_000, endUs: 2_000_000 })]);
   });
 
-  it('test_delete_clip_referenced_by_transition_rejected_VALIDATION_ERROR', () => {
-    // The store's REF_MISSING rule decides; P12 adds the transition clean-up on delete.
+  it('test_delete_clip_referenced_by_transition_with_ripple_accepted_and_transition_removed', () => {
+    // Arrange: B carries a fade to black; P12b deletes the transitions that name a deleted clip, so the store has no dangling reference (REF_MISSING)
     const { store, clipB, v1 } = loadedStore();
     store.apply({ label: 'prep', run: (d) => void d.transitions.push({ id: '00000000-0000-4000-8000-0000000000f2', trackId: v1.id, kind: 'fadeToBlack', fromClipId: clipB.id, toClipId: null, durationUs: 500_000 }) });
-    expect(code(store.apply(deleteItemsCommand([{ kind: 'clip', id: clipB.id }], true)))).toBe('VALIDATION_ERROR');
+    // Act
+    const result = store.apply(deleteItemsCommand([{ kind: 'clip', id: clipB.id }], true));
+    // Assert
+    expect(result.ok).toBe(true);
+    expect(store.getState().project?.transitions).toEqual([]);
   });
 });
 

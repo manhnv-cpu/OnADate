@@ -7,6 +7,8 @@ coverage/
 # test output
 test-results/
 playwright-report/
+# golden picture pairs kept outside test-results/ (Playwright empties that folder each run)
+golden-artifacts/
 
 # FFmpeg LGPL build (P02) and generated fixtures: rebuilt by scripts, never committed
 vendor/ffmpeg/

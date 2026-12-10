@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useT } from '../../i18n/i18n';
+import { useModalFocus } from '../../lib/use-modal-focus';
 import { useProjectStore } from '../../state/project-store';
 import { RecentList } from './RecentList';
 import { openProjectFromDialog, refreshRecent, startNewProject } from './project-actions';
@@ -10,13 +11,14 @@ export function StartScreen() {
   const t = useT();
   const hasProject = useProjectStore((s) => s.project !== null);
   const ready = useProjectUi((s) => s.ready);
+  const ref = useModalFocus<HTMLElement>();
   useEffect(() => {
     if (!hasProject) void refreshRecent();
   }, [hasProject]);
   if (hasProject || !ready) return null;
   return (
     <div className="project-overlay">
-      <section className="project-start" role="dialog" aria-modal="true" aria-label={t('project.start.title')}>
+      <section ref={ref} className="project-start" role="dialog" aria-modal="true" aria-label={t('project.start.title')}>
         <h1>{t('app.title')}</h1>
         <div className="project-start-actions">
           <button type="button" onClick={() => void startNewProject()}>

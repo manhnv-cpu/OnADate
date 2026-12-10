@@ -111,8 +111,9 @@ describe('compileExport (one segment)', () => {
     // Act
     const audio = plan(project).audio;
     // Assert
-    expect(audio?.filterGraph).toContain('adelay=delays=1000:all=1');
-    expect(audio?.filterGraph).toContain('apad,atrim=end=4.000000');
+    expect(audio?.filterGraph).toContain('adelay=delays=48000S:all=1,asetpts=expr=N/SR/TB');
+    expect(audio?.filterGraph).not.toContain('first_pts');
+    expect(audio?.filterGraph).toContain('asetpts=expr=PTS-STARTPTS,apad,atrim=end=4.000000');
     expect(audio?.filterGraph).toContain('amix=inputs=1:normalize=0:duration=longest');
     expect(audio?.durationUs).toBe(4 * S);
     expect(audio?.outputArgs).toEqual(expect.arrayContaining(['-c:a', 'aac', '-ar', '48000']));

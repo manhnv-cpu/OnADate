@@ -49,4 +49,30 @@ describe('runProcess', () => {
     // Assert
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('test_runProcess_binary_stdout_returns_exact_bytes', async () => {
+    // Arrange: 100 000 bytes on stdout (several pipe chunks), cap exactly that
+    const n = 100_000;
+    // Act
+    const outcome = await runProcess({ bin: 'ffmpeg', binPath: h.bin.ffmpeg, args: ['--mode=stdout-bytes', `--bytes=${n}`], timeoutMs: 10_000, collectStdoutBinaryBytes: n }).done;
+    // Assert
+    if (outcome.kind !== 'ok') throw new Error(`expected ok, got ${outcome.kind}`);
+    expect(outcome.bytes?.length).toBe(n);
+    expect(outcome.bytes?.every((b, i) => b === i % 251)).toBe(true);
+  });
+
+  it('test_runProcess_binary_stdout_over_cap_cancels', async () => {
+    // Arrange: the process writes 100 000 bytes, the caller allows 1 000
+    // Act
+    const outcome = await runProcess({ bin: 'ffmpeg', binPath: h.bin.ffmpeg, args: ['--mode=stdout-bytes', '--bytes=100000'], timeoutMs: 10_000, collectStdoutBinaryBytes: 1_000 }).done;
+    // Assert: ended by cancel, nothing returned
+    expect(outcome).toEqual({ kind: 'cancelled' });
+  });
+
+  it('test_runProcess_without_binary_cap_returns_no_bytes', async () => {
+    // Arrange + Act
+    const outcome = await runProcess({ bin: 'ffmpeg', binPath: h.bin.ffmpeg, args: ['--mode=stdout-bytes', '--bytes=10'], timeoutMs: 10_000 }).done;
+    // Assert: progress-less, no ffprobe cap either: the old shape is untouched
+    expect(outcome).toEqual({ kind: 'ok', stdout: '' });
+  });
 });

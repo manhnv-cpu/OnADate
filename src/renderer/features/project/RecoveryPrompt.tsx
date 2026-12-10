@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/i18n';
+import { useModalFocus } from '../../lib/use-modal-focus';
 import { discardRecovery, recoverProject } from './project-actions';
 import { projectUi, useProjectUi } from './project-ui-store';
 
@@ -8,10 +9,11 @@ const baseName = (p: string): string => p.slice(p.lastIndexOf('/') + 1);
 export function RecoveryPrompt() {
   const t = useT();
   const items = useProjectUi((s) => s.recovery);
+  const ref = useModalFocus<HTMLElement>();
   if (items.length === 0) return null;
   return (
     <div className="project-overlay project-overlay-top">
-      <section className="project-dialog" role="alertdialog" aria-modal="true" aria-labelledby="project-recovery-title">
+      <section ref={ref} className="project-dialog" role="alertdialog" aria-modal="true" aria-labelledby="project-recovery-title">
         <h2 id="project-recovery-title">{t('project.recovery.title')}</h2>
         <p>{t('project.recovery.body')}</p>
         <ul className="project-recovery-list">

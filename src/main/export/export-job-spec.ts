@@ -17,7 +17,7 @@ export interface ExportJobSpecOptions {
 }
 
 const WHITELIST: Record<ExportInput['kind'], string | undefined> = { media: undefined, image: 'image2', concat: 'concat,mov' };
-const inputArgs = (i: ExportInput): string[] => [...i.preArgs, ...buildInputArgs(i.path, WHITELIST[i.kind])];
+export const inputArgs = (i: ExportInput): string[] => [...i.preArgs, ...buildInputArgs(i.path, WHITELIST[i.kind])];
 
 function stepOf(pass: ExportPass): JobStep {
   const graph = pass.filterGraph === null ? [] : ['-filter_complex', pass.filterGraph];

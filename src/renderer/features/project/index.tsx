@@ -28,26 +28,27 @@ export function ProjectPanel() {
   const t = useT();
   const name = useProjectStore((s) => s.project?.name ?? null);
   const dirty = useProjectStore((s) => s.dirty);
-  const error = useProjectUi((s) => s.error);
   const autosaveFailed = useProjectUi((s) => s.autosaveFailed);
   useEffect(() => void bootstrap(), []);
   useAutosave();
   useCloseGuard();
   useProjectShortcuts();
+  const statusText = name === null ? '' : `${name}${dirty ? ` ${t('project.status.unsaved')}` : ''}`;
   return (
     <Panel titleKey="panel.project" className="project">
       {name !== null && (
-        <span className="project-status" data-testid="project-status">
-          {name}
-          {dirty ? ` — ${t('project.status.unsaved')}` : ''}
+        // the name is cut with an ellipsis (project.css) and the "unsaved" mark never is; the title shows the whole text on hover
+        <span className="project-status" data-testid="project-status" title={statusText}>
+          <span className="project-name">{name}</span>
+          {dirty && ' '}
+          {dirty && <span className="project-unsaved">{t('project.status.unsaved')}</span>}
         </span>
       )}
-      {error !== null && (
-        <span className="project-error" role="alert">
-          {error}
+      {autosaveFailed && (
+        <span className="project-error" title={t('project.status.autosaveFailed')}>
+          {t('project.status.autosaveFailed')}
         </span>
       )}
-      {autosaveFailed && <span className="project-error">{t('project.status.autosaveFailed')}</span>}
       {createPortal(
         <>
           <StartScreen />

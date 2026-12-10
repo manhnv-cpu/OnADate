@@ -1,0 +1,11 @@
+[golden] › tests/golden/baseline-cuts.spec.ts:28:1 › test_golden_two_tracks_cuts_1080p_20_frames_ssim_ge_095
+[golden] › tests/golden/baseline-cuts.spec.ts:42:1 › test_golden_two_tracks_cuts_1080p_boundary_frames_ssim_ge_095
+[golden] › tests/golden/harness-self-check.spec.ts:16:1 › test_golden_harness_720p_single_clip_20_preview_and_export_frame_codes_match
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_extractFrame_missing_video_rejects_with_ffmpeg_message
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_extractFrame_off_grid_time_throws_and_writes_nothing
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_extractFrame_seek_frame_equals_select_by_index_bytes_k1
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_extractFrame_seek_frame_equals_select_by_index_bytes_k150
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_extractFrame_seek_frame_equals_select_by_index_bytes_k298
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_probeDurationUs_coded_10s_within_one_frame
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_ssimOf_neighbor_frames_below_1
+tests/integration/golden/golden-frames.test.ts :: golden frames with real ffmpeg test_golden_ssimOf_same_png_twice_equals_1

@@ -1,69 +1,73 @@
-# Phase 12 — Chỉnh màu (brightness/contrast/saturation) + crossfade + fade đen
+# Phase 12 — Chỉnh màu + crossfade + fade đen (chỉ mục)
 
 ## Context Links
-- FR-023, FR-024, FR-025 · NFR-004 · AC-026, 027, 028 · R-001 · OQ-016 · ADR-004
-- `database/DATABASE_DESIGN.md` Effect, Transition, Constraints · `requirements/FRD.md` Edge cases (crossfade dài, khác fps/res) · researcher Q5 (`xfade` yêu cầu CFR, cùng res/pix_fmt/timebase)
-- Báo cáo spike: filter màu + công thức đã chọn · phase-07 (`color-adjust-pass.ts`, `transition-pass.ts` stub) · phase-08 (`color-adjust-stage.ts`, `transition-stage.ts` stub) · phase-09 (`runGoldenCase`)
+- FR-023..FR-025 (`requirements/FRD.md:63-65`) · NFR-004 · AC-026..AC-028 (`requirements/ACCEPTANCE_CRITERIA.md:41-43`) · `database/DATABASE_DESIGN.md:68-86,126-127`
+- Bằng chứng code + số đo FFmpeg (2026-12-04): `reports/planner-261204-p12-refresh.md`
+- ADR-004 (`docs/ARCHITECTURE_DECISIONS.md:73-95`: `xfade` trong graph, export theo đoạn, khung tạm dừng/chụp từ media gốc) · OQ-016 đã giải ở spike (`reports/fullstack-developer-261112-spike-wave1-ffmpeg.md:43-84`)
+- Mẫu: P11 (`phase-11-audio-mix-gain-detach-fade.md`, D5 không thêm nút toolbar)
 
 ## Overview
-- Priority P1 (FR-024 Must; FR-023, FR-025 Should) · Status pending · Effort M (1 dev, ~2 tuần). Song song P10, P11.
-- Lát dọc: chọn clip → chỉnh màu/reset → preview shader → export filter LGPL cùng công thức; chọn 2 clip kề → crossfade → preview trộn → export `xfade`; fade từ/về đen.
+- Priority P1 (FR-024 Must; FR-023, FR-025 Should) · Status pending · Effort tổng M-L (~1,5-2 tuần, 1 dev). Phụ thuộc P07, P08, P09 (done). Song song P11 được, xem "Conflict Prevention".
+- Phần việc nằm hết ở 2 file con; file này không chứa bước.
 
-## Key Insights
-- FFmpeg chỉnh màu trên YUV; shader nhận RGB từ `<video>`. Shader phải đổi RGB → YUV (BT.709, limited range như proxy), áp đúng công thức filter, đổi ngược. Viết công thức 1 lần dạng số liệu trong `src/shared/color-adjust-formula.ts`, sinh cả chuỗi filter lẫn hằng số GLSL.
-- Crossfade theo ngữ nghĩa `xfade`: `to.timelineStartUs = from end − durationUs`; thêm crossfade dồn `to` và các item sau trên track sang trái `durationUs` (AC-027: thời lượng = A + B − 1 s).
-- Preview crossfade = opacity của `to` tăng tuyến tính trong vùng chồng = `xfade transition=fade`.
-- **Export theo đoạn (P08, OQ-010 chốt 2026-11-24):** chữ ký `colorAdjustFilters`, `clipFadeFilters`, `joinTrackSegments` giữ nguyên (`phase-08-export-pipeline-core.md:50-53`), nhưng compiler gọi chúng cho từng cửa sổ: clip đã cắt theo cửa sổ và chỉ transition nằm trong cửa sổ (`phase-08-segment-export.md:88`) ⇒ offset `xfade` tính từ đầu cửa sổ. `planSegments` không cắt trong [mốc − d, mốc + d] của transition hay vùng fade clip (`:16`) ⇒ một transition/fade không bao giờ bị chia đôi. P12 không sửa `segment-plan.ts` (P08 sở hữu); vùng ±d giữ nguyên.
+| Phase | Nội dung | AC | Phụ thuộc | Effort |
+|---|---|---|---|---|
+| [12a](phase-12a-color-adjust-formula-validator-shader-inspector.md) | Công thức màu dùng chung → kind validator → stage export → shader → lệnh + section inspector `effects` | AC-026 | P07, P08, P09 | M (~3-4 ngày; bất định: shader khớp khung gốc) |
+| [12b](phase-12b-crossfade-fade-black-geometry-export-preview.md) | Hình học transition → export `xfade`/`fade` theo khung → preview → lệnh + trường inspector | AC-027, AC-028 | 12a | M (~4-5 ngày; bất định: pool preview khi 2 clip cùng phát) |
 
-## Requirements
-- Functional: `brightness` -1…1, `contrast` 0…2, `saturation` 0…3, reset về 0/1/1 (AC-026); crossfade giữa 2 clip kề cùng track, `durationUs ≤ min(len A, len B)/2`; fade from black ở đầu clip, fade to black ở cuối, ≤ độ dài clip; xoá clip có transition → xoá transition theo.
-- Non-functional: SSIM preview vs export ≥ 0,95 (AC-026, AC-027 vùng chuyển cảnh); khung đầu/cuối fade luma Y ≤ 20, đơn điệu trong 1 s (AC-028); clip khác fps/res/codec vẫn export được (AC-027).
+## Key Insights (đọc code 2026-12-04)
+- `eq` không có: `vendor/ffmpeg/bin/ffmpeg -h filter=eq` ⇒ `Unknown filter 'eq'`. Build có `lutyuv`, `hue`, `xfade`, `fade`, `settb` (`scripts/ffmpeg/configure-flags.txt:53-57,92`); `colorlevels`/`colorchannelmixer` không bật, `curves` bị cấm (`:94`). Đổi filter khác = build lại FFmpeg (P02) ⇒ không làm.
+- Validator S-01 chỉ nhận số `^-?\d+(\.\d+)?$`, size, enum (`validate-filter-script.ts:12,61-65`); biểu thức `y=` của `lutyuv` không phải số ⇒ cần kind thứ 4 (D1).
+- Điểm cắm: `colorAdjustFilters(_effects)` (`stages/color-adjust-stage.ts:4`), `clipFadeFilters`, `joinTrackSegments` concat (`stages/transition-stage.ts:12-19`), gọi ở `video-clip-chain.ts:63-70`; preview `COLOR_ADJUST_GLSL`, `colorAdjustUniforms` (`passes/color-adjust-pass.ts:5-11`), `transitionStateAt` (`passes/transition-pass.ts:6`) gọi ở `layers.ts:69-70`; shader trộn `mix(rgb, 0, uBlackMix)` và opacity premultiplied (`gl-shaders.ts:36-38`).
+- Crossfade chồng `durationUs` (`DATABASE_DESIGN.md:86`), store đã chấp nhận phần chồng đúng bằng `durationUs` (`project-constraints.ts:72-92`), giới hạn ≤ min/2 và fade ≤ clip (`:56-70`). Không đổi schema project, không migration.
+- `piecesOf` cắt đầu clip `to` ở `cursor` (`video-clip-chain.ts:30`) ⇒ hiện tại crossfade = cắt cứng, mất `d` đầu clip B. P12 phải sửa chỗ này. `planSegments` đã cấm cắt trong (M−2d, M+d) quanh mỗi transition (`segment-plan.ts:33-39`) ⇒ cả vùng chồng luôn nằm trong một đoạn; không sửa `segment-plan.ts`.
+- `deleteItemsCommand` không xoá transition (`timeline-commands.ts:108-131`) ⇒ khi có transition, xoá clip bị store từ chối `REF_MISSING` (`project-constraints.ts:62-64`). P12 sửa.
+- Khung tạm dừng/chụp là RGBA từ swscale (`still-frame-pass.ts:42-43`); fixture gắn BT.709 (`ffprobe`: `tv,bt709`), đo: RGBA khớp BT.709 sai lệch trung bình 0,29 (BT.601: 2,95, max 18) ⇒ shader dùng BT.709 limited.
 
-## Interfaces
-Consumes: `COLOR_ADJUST_GLSL`, `colorAdjustUniforms`, `transitionStateAt` stub (P07); `colorAdjustFilters`, `clipFadeFilters`, `joinTrackSegments`, `TrackSegment`, `GraphBuilder` stub (P08; chữ ký không đổi, đầu vào theo cửa sổ đoạn); `runGoldenCase` (P09); `projectStore`, `EditCommand`, `InspectorSection`, `ToolbarAction`, `checkProjectConstraints`, `Effect`, `Transition`, `Clip` (P01); `deleteItemsCommand` (P05).
-Produces:
-```ts
-// src/shared/color-adjust-formula.ts
-ColorParams = { brightness: number; contrast: number; saturation: number }
-colorAdjustYuv(y: number, u: number, v: number, p: ColorParams): [number, number, number]   // tham chiếu, 0..255 limited
-colorAdjustFilterString(p: ColorParams): string   // chuỗi filter LGPL đã chọn ở spike
-// src/renderer/features/effects/effects-commands.ts
-setColorAdjustCommand(clipId: string, p: ColorParams): EditCommand; resetColorAdjustCommand(clipId: string): EditCommand
-addTransitionCommand(t: { kind: Transition['kind']; fromClipId: string | null; toClipId: string | null; durationUs: number }): EditCommand
-setTransitionDurationCommand(id: string, durationUs: number): EditCommand; removeTransitionCommand(id: string): EditCommand
-```
+## Quyết định (planner chốt chỗ docs để ngỏ; câu hỏi tương ứng ở report)
+- **D1 màu = `lutyuv=y=(val-128)*C±K` + `hue=s=S`**, K = 128 + 255·B, 6 chữ số thập phân, không nháy, không `clip()` (lut tự kẹp 0..255 như `eq`; đo trên ramp 256 mức: lệch 0). Thêm kind `'lutyuv-linear'` (regex đóng, không nháy/phẩy/hai chấm) vào `FilterOptionKind`. Không phát filter khi tham số mặc định. Q1.
+- **D2 công thức một chỗ** `src/shared/color-adjust-formula.ts`; GLSL chép đúng công thức trong YCbCr BT.709 limited, `bcs = (0,1,1)` ⇒ trả nguyên `rgb`.
+- **D3 màu áp cả viền letterbox:** export giữ điểm cắm sau `pad`/`format` (8-bit chắc chắn, `video-clip-chain.ts:63-66`); `gl-shaders.ts:36` đổi để phát proxy cũng chỉnh màu viền như khung gốc. Q2.
+- **D4 fade theo khung:** N = số khung của `durationUs` (N ≥ 2), F = số khung của mảnh clip trong đoạn. In `fade=t=in:start_frame=0:nb_frames=N−1:color=black`; out `fade=t=out:start_frame=F−N:nb_frames=N−1:color=black` ⇒ khung đầu và khung cuối đen, N khung từ đen tới đủ sáng (đo: `nb_frames=N` hay dạng `st/d` để khung cuối Y = 23-24 > 20). Hệ số preview: `min(1, f/(N−1))` và `min(1, (F−1−f)/(N−1))`.
+- **D5 crossfade có hiệu lực khi và chỉ khi** `clipEnd(from) − to.start === durationUs` cùng track (cùng luật store). Lệch ⇒ cắt cứng ở cả preview lẫn export.
+- **D6 không thêm nút toolbar:** section inspector `effects` (order 40) chứa 3 ô màu + Reset + 3 ô thời lượng (fade từ đen, fade về đen, crossfade với clip sau; 0 = tắt).
+- **D7 lệnh crossfade dồn clip:** đặt/đổi/bỏ crossfade dời `to` và mọi clip sau nó trên cùng track Δ = dMới − dCũ; d làm tròn theo lưới khung; mỗi clip tối đa 1 transition mỗi loại.
+- **D8 audio khi crossfade giữ nguyên:** hai clip cùng kêu trong vùng chồng, không tự `afade` (audio là của P11). Q3.
 
-## Related Code Files
-- Modify (stub P07/P08): `src/renderer/preview-engine/passes/{color-adjust-pass,transition-pass}.ts`, `src/shared/export-compiler/stages/{color-adjust-stage,transition-stage}.ts`.
-- Create: `src/shared/color-adjust-formula.ts`, `src/renderer/features/effects/{effects-commands.ts,inspector-section.tsx,toolbar-actions.ts,locales/vi.json,locales/en.json}`, `tests/unit/shared/color-adjust-formula.test.ts`, `tests/unit/shared/export-compiler/{color-adjust-stage,transition-stage}.test.ts`, `tests/unit/renderer/effects/*.test.ts`, `tests/e2e/effects/*.spec.ts`, `tests/integration/transitions/{fade-black,color-formula-ffmpeg}.test.ts`, `tests/golden/effects-transitions.spec.ts`.
+## Success Criteria (AC → bước → lệnh → ngưỡng)
+| AC | Bước | Lệnh | Ngưỡng PASS |
+|---|---|---|---|
+| AC-026 | 12a/6, 12a/9, 12a/10 | `npm run test:integration -- tests/integration/transitions/color-adjust-export.test.ts` · `npm run e2e:locked -- tests/e2e/effects` · `node scripts/build-tools/with-out-lock.mjs -- npm run test:golden -- tests/golden/effects-transitions.spec.ts` | SSIM ≥ 0,95 trên 20 khung; miếng 8×8 tại (960,810) preview và export RGB = (186, 234, 187) ± 5; YUV export (206, 112, 108) ± 3; Reset ⇒ (0, 1, 1) |
+| AC-027 | 12b/6, 12b/10 | `npm run test:integration -- tests/integration/transitions/crossfade-export.test.ts` · golden như trên | export rc 0, 150 khung, thời lượng 5 s ± 1/30 s (A 3 s + B 3 s − 1 s); SSIM ≥ 0,95 trên 20 khung trong [60, 90); ca phụ A có màu: khung 75 Y = 176 ± 3 (integration), RGB = (157, 197, 157) ± 6 (golden) |
+| AC-028 | 12b/7, 12b/10 | `npm run test:integration -- tests/integration/transitions/fade-black-export.test.ts` · golden như trên | Y trung bình khung 0 và khung cuối ≤ 20; 30 khung đầu không giảm, 30 khung cuối không tăng; khung 15 RGB = (66, 83, 66) ± 5 |
 
-## Implementation Steps
-Lệnh là script npm do P01 định nghĩa.
-1. Test `color-adjust-formula.test.ts`: `test_colorFormula_defaults_identity`, `test_colorFormula_filter_string_uses_only_lgpl_filter_from_spike` (không chứa `eq` nếu spike ghi `eq` không có), và ở `tests/integration/transitions/color-formula-ffmpeg.test.ts`: `test_colorFormula_matches_ffmpeg_on_16_solid_patches` (PNG màu đặc → `ffmpeg -vf <filter>` → so `colorAdjustYuv`, lệch ≤ 2/255). Chạy `npm run test:unit -- tests/unit/shared/color-adjust-formula.test.ts` và `npm run test:integration -- tests/integration/transitions/color-formula-ffmpeg.test.ts`. Expected: FAIL. Viết formula. Expected: PASS.
-2. Test `color-adjust-stage.test.ts`: `test_colorStage_default_effect_emits_nothing`, `test_colorStage_nondefault_emits_formula_filter`. FAIL → thay thân `colorAdjustFilters` → PASS.
-3. Thay `COLOR_ADJUST_GLSL` + `colorAdjustUniforms` bằng chuyển RGB→YUV(BT.709 limited)→công thức→RGB. E2E `tests/e2e/effects/color.spec.ts`: `test_colorShader_vs_ffmpeg_16_solid_patches_max_diff_le_3`, `test_inspector_color_reset_restores_0_1_1` (AC-026 reset). Chạy `npm run test:e2e -- tests/e2e/effects`. Expected: FAIL trước, PASS sau.
-4. Test `effects-commands.test.ts`: `test_addCrossfade_shifts_to_clip_and_following_left_by_duration`, `test_addCrossfade_longer_than_half_shorter_clip_rejected`, `test_addFadeFromBlack_longer_than_clip_rejected`, `test_deleteClip_with_transition_removes_transition`, `test_crossfade_undo_restores_positions`. FAIL → viết commands (xoá transition kèm theo khi xoá clip qua lệnh bọc `deleteItemsCommand`) → PASS.
-5. Test `transition-pass` trong `tests/unit/renderer/effects/transition-pass.test.ts`: `test_transitionStateAt_crossfade_midpoint_to_opacity_0_5`, `test_transitionStateAt_fadeToBlack_last_frame_blackMix_1`. FAIL → thay thân → PASS.
-6. Test `transition-stage.test.ts`: `test_joinTrack_crossfade_emits_xfade_fade_with_offset_len_minus_duration`, `test_joinTrack_mixed_concat_and_xfade_offsets_accumulate`, `test_clipFadeFilters_from_black_emits_fade_in_color_black`, `test_joinTrack_first_clip_cut_at_window_start_xfade_offset_window_local` (clip đầu bị cắt ở mép cửa sổ ⇒ offset = độ dài phần trong cửa sổ − d). FAIL → thay thân `joinTrackSegments`, `clipFadeFilters` → PASS.
-7. UI: inspector clip (3 slider + Reset), inspector transition (độ dài); toolbar "Crossfade với clip sau", "Fade từ đen", "Fade về đen".
-8. Integration `tests/integration/transitions/fade-black.test.ts`: `test_export_fade_from_to_black_first_last_frame_luma_le_20_monotonic_1s` (AC-028; luma trung bình từng khung: giải mã `-vf scale=32:18,format=gray -f rawvideo -pix_fmt gray -` rồi tính trung bình bằng JS, cùng kiểu `forEachGrayFrame` của `scripts/fixtures/fixture-verify.mjs`). Chạy `npm run test:integration -- tests/integration/transitions`. Expected: PASS.
-9. Golden `tests/golden/effects-transitions.spec.ts`: `test_golden_color_adjust_20_frames_ssim_ge_095` (AC-026), `test_golden_crossfade_4k_hevc30_to_1080p60_project30_duration_A_plus_B_minus_1s_ssim_ge_095_in_transition` (AC-027; `ffprobe` thời lượng + 20 khung trong vùng chuyển cảnh). Chạy `npm run test:golden -- tests/golden/effects-transitions.spec.ts`. Expected: PASS.
+Số kỳ vọng là số đo trên `vendor/ffmpeg/bin/ffmpeg` với fixture `coded-*` (ảnh nền RGB (128,160,128) tại (960,810), `scripts/fixtures/frame-code.mjs:13-27`). Cổng chung cuối mỗi phase con: `npm run typecheck` · `npm run lint` · `npm run test:unit` · `npm run gate:release` rc 0.
 
-## Todo List
-- [ ] công thức màu + kiểm FFmpeg · [ ] color stage · [ ] shader + e2e reset · [ ] commands transition
-- [ ] transition pass · [ ] transition stage (xfade/fade) · [ ] UI · [ ] AC-028 · [ ] golden AC-026/027
+## Mutant (luật chung) — quy trình cho 12a/12b
+1. `shasum -a 256 <mọi file phase tạo/sửa> > $SCRATCH/p12-sha-before.txt` (`$SCRATCH` = scratchpad của phiên, ngoài repo).
+2. `rsync -a --exclude node_modules --exclude out --exclude vendor --exclude golden-artifacts --exclude test-results --exclude tests/fixtures/media/generated <repo>/ $SCRATCH/p12-mut/`, rồi `ln -s <repo>/node_modules <repo>/vendor $SCRATCH/p12-mut/` và `ln -s <repo>/tests/fixtures/media/generated $SCRATCH/p12-mut/tests/fixtures/media/generated`.
+3. Mỗi mutant: sửa file trong bản copy, chạy test ghi ở bảng mutant của phase con (cwd = bản copy). Expected: FAIL. Khôi phục bằng `cp <repo>/<file> $SCRATCH/p12-mut/<file>`.
+4. `shasum -a 256 -c $SCRATCH/p12-sha-before.txt` ⇒ mọi dòng `OK`; dán kết quả vào report developer.
 
-## Success Criteria
-- `npm run test:unit -- tests/unit/shared/export-compiler tests/unit/renderer/effects`, `npm run test:e2e -- tests/e2e/effects`, `npm run test:integration -- tests/integration/transitions`, `npm run test:golden -- tests/golden/effects-transitions.spec.ts` PASS; AC-026, 027, 028 PASS.
+## Thay đổi IPC, schema, file dùng chung
+- **IPC: không đổi.** `IPC_CONTRACT_VERSION` giữ 4 (`src/shared/ipc-contract.ts:10`). Schema project giữ v1. Không thêm npm dependency.
+- **File dùng chung có sửa:** `filter-option-schema.ts` (12a: dòng 7 + khối mới sau dòng 17; 12b: thêm `xfade`, `fade` vào khối đó), `validate-filter-script.ts` (12a, S-01 ⇒ `security-auditor`), `video-clip-chain.ts` (12b), `gl-shaders.ts:36` (12a), `timeline-commands.ts` `deleteItemsCommand` (12b).
+- **Không sửa:** `segment-plan.ts`, `compile-export.ts`, `clip-source-chain.ts`, `still-frame-pass.ts`, `overlay-stage.ts`, `audio-chain.ts`, `audio-gain-stage.ts`, `preview-engine/audio/**`, `audio-engine.ts`, `frame-plan.ts`, `layers.ts`, `src/shared/project/**`, `src/shared/ipc-*.ts`, `src/main/**`, `scripts/**`, `package.json`, `tsconfig*.json`, `docs/**`, `tests/unit/renderer/preview/passes-stub.test.ts` (clip mặc định vẫn đồng nhất).
 
-## Risk Assessment
-- Filter LGPL thay `eq` không có tham số saturation tương đương → dùng `hue=s=`; công thức kiểm bằng 16 mảng màu (bước 1) trước khi viết shader.
-- `xfade` lỗi khi timebase khác → mọi clip đã qua `fps=<fps>,format=yuv420p,setsar=1` (P08); thêm `settb=1/<fps>` nếu test bước 6 trên FFmpeg thật báo lỗi.
-- Dồn clip khi thêm crossfade làm lệch text/cue người dùng căn theo hình → chỉ dồn item cùng track (đúng FR-024); ghi giới hạn đã biết.
+## Conflict Prevention (song song P11)
+- P12 sở hữu `F/effects/**`, `P/{color-adjust,transition}-pass.ts`, `S/{color-adjust,transition}-stage.ts`, `src/shared/{color-adjust-formula,transition-geometry}.ts`, test effects/transitions. P11 sở hữu `F/audio/**`, `src/shared/audio-gain.ts`, file audio. Không giao nhau.
+- **File chung duy nhất với P11: `filter-option-schema.ts`.** P11 chỉ chèn dòng trong khối audio (`:22-29`); P12 sửa dòng 7 và chèn khối `// video colour + transitions (P12)` sau dòng 17. Hai hunk khác nhau; phase hợp nhất sau thì rebase, xung đột chỉ là dòng thêm.
+- `clip.fadeInUs/fadeOutUs` là fade **audio** (`DATABASE_DESIGN.md:63`, `segment-plan.ts:40-43`); P12 không đọc cho hình.
+- Section inspector: P11 `id 'audio', order 10`; P12 `id 'effects', order 40`.
 
-## Security Considerations
-- Filter graph (T-014, finding N1): `lutyuv`, `hue`, `xfade`, `fade` nhận số và enum (`transition=` lấy từ danh sách cố định của `Transition['kind']`); graph chỉ dựng từ giá trị có kiểu, chữ người dùng không bao giờ vào giá trị option của filter (chữ được vẽ thành PNG ở P10). Biểu thức `lutyuv=y=` phải chỉ ghép từ số đã kiểm `Number.isFinite` và kẹp khoảng, không từ chuỗi người dùng. `ssim` chỉ dùng trong golden test và app không đặt `stats_file` (tuỳ chọn này ghi file); `security-auditor` quyết định giữ `ssim` trong bản phát hành.
-- Binary không có filter in số liệu ra log hay file (`metadata`, `ametadata` và các filter thống kê đi kèm): đo độ sáng/âm lượng trong test phải giải mã ra rawvideo/PCM rồi tính bằng JS (như `scripts/fixtures/fixture-verify.mjs`).
+## Rollback
+- Revert commit 12b rồi 12a. Không migration: project có `effects`/`transitions` vẫn hợp lệ schema v1. Sau revert: màu bị bỏ qua (stub), clip crossfade vẫn chồng nên export cắt cứng và độ dài giữ A + B − d; xoá clip có transition lại bị từ chối `REF_MISSING` như trước P12.
 
-## Conflict Prevention
-- Song song P10/P11: chỉ sửa `color-adjust-pass.ts`, `transition-pass.ts`, `color-adjust-stage.ts`, `transition-stage.ts`; tạo `features/effects/**`, `src/shared/color-adjust-formula.ts`, test effects.
+## Owner duyệt (2026-12-06)
+- Q1-Q4 duyệt theo khuyến nghị: kind `lutyuv-linear` trong validator S-01 (security-auditor duyệt trước merge); màu áp cả viền letterbox; audio vùng crossfade giữ nguyên mức (crossfade audio để sau); trim mép clip đang crossfade bị từ chối `CLIP_OVERLAP`.
+- Q5 (PM) duyệt: sửa 4 file đã xong ngoài Owns (`validate-filter-script.ts`, `video-clip-chain.ts`, `gl-shaders.ts`, `timeline-commands.ts:118`); `filter-option-schema.ts` chung P11, phase merge sau thì rebase.
+
+## Owner duyệt (2026-12-07) — sau vòng sửa 12a
+- 12a qua cổng: `reports/tester-261207-p11a-p12a-fix1-reverify.md` xanh, re-review 0 Critical/High.
+- H3 chấp nhận test chuỗi ở 12a; P14 thêm e2e đo pixel viền letterbox lúc phát.
+- Hướng A: 12b mở thêm file `tests/unit/shared/export-compiler/validate-filter-script-lutyuv-hostile.test.ts`. Chi tiết ở phase-12b mục "Bổ sung 2026-12-07".

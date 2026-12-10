@@ -2,6 +2,7 @@
 // An extension is written without the leading dot and may have several segments ('beto.json').
 export const MEDIA_EXTENSIONS = ['mp4', 'mov', 'm4v', 'mp3', 'm4a', 'aac', 'wav'] as const;
 export const PROJECT_EXTENSIONS = ['beto.json'] as const;
+export const SUBTITLE_EXTENSIONS = ['srt'] as const;
 /**
  * What the project open/save panels are asked for. macOS cannot filter a multi-dot extension (UTType(filenameExtension:
  * "beto.json") is nil, checked 2026-11-14), so the panel shows every `.json` and main enforces PROJECT_EXTENSIONS.

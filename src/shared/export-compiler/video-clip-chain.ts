@@ -6,6 +6,9 @@ import type { Clip } from '../project/project-types';
 import type { TimelineIndex } from '../project/timeline-index';
 import { frameToUs, usToFfmpegTime, usToFrame } from '../time';
 import type { Fps } from '../time';
+import { activeCrossfadesByTo } from '../transition-geometry';
+import type { ActiveCrossfade } from '../transition-geometry';
+import { clipSourceChain } from './clip-source-chain';
 import type { ExportCompileInput, ExportPass } from './export-compiler-types';
 import { createGraphBuilder } from './graph-builder';
 import type { GridClip } from './frame-grid';
@@ -15,10 +18,15 @@ import { addTextOverlays } from './stages/overlay-stage';
 import { clipFadeFilters, joinTrackSegments } from './stages/transition-stage';
 import type { TrackSegment } from './stages/transition-stage';
 
-type Piece = { kind: 'clip'; clip: Clip; f0: number; f1: number; inUs: number } | { kind: 'gap'; f0: number; f1: number };
+/** A clip piece knows whether it holds the clip's first / last frame (fades) and how long it overlaps the piece before it (crossfade). */
+type Piece =
+  | { kind: 'clip'; clip: Clip; f0: number; f1: number; inUs: number; atStart: boolean; atEnd: boolean; crossfadeInUs: number }
+  | { kind: 'gap'; f0: number; f1: number };
 
-/** Pieces of one track inside [w.startF, w.endF), gaps included, or null when no clip of the track is in the window. */
-function piecesOf(items: Clip[], grid: Map<string, GridClip>, fps: Fps, w: SegmentWindow): Piece[] | null {
+/** Pieces of one track inside [w.startF, w.endF), gaps included, or null when no clip of the track is in the window.
+ *  A clip that fades in from the piece before it (a crossfade in force, D5) is NOT cut at `cursor`: its piece starts at its own first frame and
+ *  overlaps that piece by the crossfade's frames, so no frame of the incoming clip is lost. */
+function piecesOf(items: Clip[], grid: Map<string, GridClip>, fps: Fps, w: SegmentWindow, crossfades: Map<string, ActiveCrossfade>): Piece[] | null {
   const pieces: Piece[] = [];
   let cursor = w.startF;
   for (const clip of items) {
@@ -26,11 +34,16 @@ function piecesOf(items: Clip[], grid: Map<string, GridClip>, fps: Fps, w: Segme
     if (!g) continue;
     const startF = usToFrame(g.startUs, fps);
     const endF = usToFrame(g.startUs + g.durUs, fps);
-    const f0 = Math.max(startF, cursor);
+    const xf = crossfades.get(clip.id);
+    const prev = pieces[pieces.length - 1];
+    const xfFrames = xf ? usToFrame(xf.durationUs, fps) : 0;
+    const overlaps = xf !== undefined && prev?.kind === 'clip' && prev.clip.id === xf.fromClipId && startF >= w.startF && cursor - startF === xfFrames;
+    const f0 = overlaps ? startF : Math.max(startF, cursor);
     const f1 = Math.min(endF, w.endF);
     if (f1 <= f0) continue;
     if (f0 > cursor) pieces.push({ kind: 'gap', f0: cursor, f1: f0 });
-    pieces.push({ kind: 'clip', clip, f0, f1, inUs: g.inUs + (frameToUs(f0, fps) - g.startUs) });
+    // the overlap is a whole number of frames, so the xfade covers exactly the frames the two pieces share
+    pieces.push({ kind: 'clip', clip, f0, f1, inUs: g.inUs + (frameToUs(f0, fps) - g.startUs), atStart: f0 === startF, atEnd: f1 === endF, crossfadeInUs: overlaps ? frameToUs(xfFrames, fps) : 0 });
     cursor = f1;
   }
   if (pieces.length === 0) return null;
@@ -41,14 +54,9 @@ function piecesOf(items: Clip[], grid: Map<string, GridClip>, fps: Fps, w: Segme
 export function buildSegmentPass(i: ExportCompileInput, idx: TimelineIndex, grid: Map<string, GridClip>, w: SegmentWindow, outputPath: string): ExportPass {
   const fps = i.project.settings.fps;
   const { width, height } = EXPORT_PRESETS[i.presetId];
-  // Seek half a frame BEFORE the cut: `-ss` drops frames stamped earlier than it, and a variable-frame-rate source stamps its frames a few ms
-  // either side of the grid, so the frame that belongs ON the cut could be dropped (a flash lost at a seam). Half a frame early keeps the
-  // frame nearest the cut and still drops the one before it. `fps` is then told where the cut is (`start_time` = that half frame) instead of
-  // taking the first frame's jittered stamp as time 0, so every later frame rounds onto the same grid slot as in a one-piece render
-  // (AC-037: rebasing on the first frame moved frames by one slot in the middle of segments).
-  const halfFrameUs = Math.floor(frameToUs(1, fps) / 2);
   const g = createGraphBuilder();
-  const layers = idx.videoLanes.map((l) => piecesOf(l.lane.items, grid, fps, w)).filter((p): p is Piece[] => p !== null);
+  const crossfades = activeCrossfadesByTo(i.project);
+  const layers = idx.videoLanes.map((l) => piecesOf(l.lane.items, grid, fps, w, crossfades)).filter((p): p is Piece[] => p !== null);
   if (layers.length === 0) layers.push([{ kind: 'gap', f0: w.startF, f1: w.endF }]); // nothing but black in this window
 
   let current = '';
@@ -63,20 +71,14 @@ export function buildSegmentPass(i: ExportCompileInput, idx: TimelineIndex, grid
         return { label: g.chain([], [src, `format=pix_fmts=${pix}`, 'setsar=sar=1', `trim=end_frame=${p.f1 - p.f0}`]), durationUs, clipId: null };
       }
       const path = i.assetPaths[p.clip.assetId] ?? '';
-      const seekUs = Math.max(0, p.inUs - halfFrameUs);
-      const n = g.input({ path, preArgs: ['-ss', usToFfmpegTime(seekUs), '-t', usToFfmpegTime(durationUs)], kind: 'media' });
+      const chain = clipSourceChain({ inUs: p.inUs, frames: p.f1 - p.f0, fps, width, height, pix, durationUs });
+      const n = g.input({ path, preArgs: chain.preArgs, kind: 'media' });
       const filters = [
-        `fps=fps=${fps}:start_time=${usToFfmpegTime(p.inUs - seekUs)}:eof_action=pass`,
-        `trim=end_frame=${p.f1 - p.f0}`, // exactly this piece's frames: with `start_time`, fps pads one extra frame at the end of the input
-        'setpts=expr=PTS-STARTPTS',
-        `scale=w=${width}:h=${height}:force_original_aspect_ratio=decrease:force_divisible_by=2`,
-        `pad=w=${width}:h=${height}:x=(ow-iw)/2:y=(oh-ih)/2`,
-        `format=pix_fmts=${pix}`,
-        'setsar=sar=1',
+        ...chain.filters,
         ...colorAdjustFilters(p.clip.effects),
-        ...clipFadeFilters(p.clip, i.project.transitions, fps),
+        ...clipFadeFilters(p.clip, i.project.transitions, fps, { frames: p.f1 - p.f0, atClipStart: p.atStart, atClipEnd: p.atEnd }),
       ];
-      return { label: g.chain([`${n}:v`], filters), durationUs, clipId: p.clip.id };
+      return { label: g.chain([`${n}:v`], filters), durationUs, clipId: p.clip.id, crossfadeInUs: p.crossfadeInUs };
     });
     const joined = joinTrackSegments(g, segs, i.project.transitions);
     current = layer === 0 ? joined : g.chain([current, joined], ['overlay=x=0:y=0:format=auto']);

@@ -1,50 +1,52 @@
-# Phase 14 — Settings, i18n VI/EN, thông báo lỗi, usability test, perf cuối trên M1
+# Phase 14h — Settings, i18n VI/EN, thông báo lỗi, usability test, perf cuối trên máy chuẩn M2
 
 ## Context Links
 - NFR-001..NFR-003, NFR-012, NFR-013 · AC-038 · bản đầy đủ của AC-008, 010, 015, 016, 030, 036, 040 · OQ-015, OQ-017
 - `requirements/BRD.md` OBJ-1 · `reports/brainstormer-261111-video-editor-stack-options.md` §1.4 ("bài dựng chuẩn": 3 clip, trim/split, 1 tiêu đề, SRT, nhạc nền, 1 crossfade, export 1080p) · UC-001
 - Báo cáo spike (ngưỡng đã chốt) · `docs/API_CONTRACT.md` Error codes · plan.md AC coverage
+- [Chỉ mục P14](phase-14-ui-redesign-index.md) (refresh 2026-12-08, T-073: giao diện mới 14a–14g chạy trước; UI-11 chốt ở đây) · [14c](phase-14c-grouped-toolbar-primary-export-timeline-bar.md) (`ToolbarAction.group`) · [14g](phase-14g-modal-focus-trap-and-restore-t071.md) (`useModalFocus`)
 
 ## Overview
-- Priority P0 · Status pending · Effort M (3 dev × ~4 ngày). Chạy sau P10, P11, P12, P13; không có phase song song.
-- Gom phần hoàn thiện: settings, thông báo lỗi có dịch, kiểm i18n, rồi chạy perf đầy đủ (có chữ/cue) trên M1 8 GB, test AV sync 60 phút, và buổi usability 5 người (AC-038).
+- Priority P0 · Status partial (đối chiếu 2026-12-09, `progress.md` mục T-094; bước 1-5, 8, 9 xong; bước 8 gồm mã + unit T-084, kiểm bản đóng gói T-096/T-097, S-02 đóng theo quyết định A của chủ sản phẩm 2026-12-09, nâng Electron phải chạy lại drill (cổng T-098); bước 6 QuickTime xong 2026-12-09 (tự động AVFoundation + mở QuickTime), bước 7 usability được chủ sản phẩm miễn 2026-12-09) · Effort M (3 dev × ~4 ngày). Chạy sau P10, P11, P12, P13b. Bước 1-3 sau 14d + 14g (sửa `AppShell.tsx`, dùng `useModalFocus`); bước 8 chạy được bất cứ lúc nào (chỉ `src/main`); bước 4-7 chạy cuối, trên bản đã có 14a–14g (chiến lược chạy ở chỉ mục P14).
+- Gom phần hoàn thiện: settings, thông báo lỗi có dịch, kiểm i18n, rồi chạy perf đầy đủ (có chữ/cue) trên máy chuẩn Apple M2 16 GB, test AV sync 60 phút, và chủ sản phẩm tự bấm giờ bài dựng chuẩn (AC-038, viết lại 2026-12-07: dùng cá nhân).
 
 ## Requirements
-- Functional: hộp thoại Settings (ngôn ngữ VI/EN, giới hạn cache + dung lượng đang dùng + nút xoá cache, autosave ≤ 30 s, chất lượng export mặc định); mọi `ErrorCode` có câu thông báo VI + EN; cache manager đọc `cacheLimitBytes` từ settings.
-- Non-functional: mọi ngưỡng perf đạt theo số đã chốt sau spike; ≥ 4/5 người dùng mới hoàn thành bài dựng chuẩn ≤ 10 phút không hướng dẫn (AC-038).
+- Functional: hộp thoại Settings (không có công tắc theme — D2 một theme; ngôn ngữ VI/EN, giới hạn cache + dung lượng đang dùng + nút xoá cache, autosave ≤ 30 s, chất lượng export mặc định); mọi `ErrorCode` có câu thông báo VI + EN; giới hạn cache đọc từ `cacheLimitBytes` trong settings (qua `media-ipc.ts:21-22`, xem bước 2).
+- Non-functional: Settings và ErrorToast dùng token/kiểu nút của 14a, focus của 14g (test quét `test_modalFocus_every_aria_modal_dialog_file_uses_useModalFocus` bắt buộc); mọi ngưỡng perf đạt theo số đã chốt sau spike; chủ sản phẩm hoàn thành bài dựng chuẩn ≤ 10 phút, tự bấm giờ (AC-038, plan.md bảng AC).
 
 ## Interfaces
-Consumes: `readSettings`, `writeSettings` (P03); `getCacheManager` (P04); `t`, `setLocale`, `ErrorCode` (P01); mọi test perf đã có (P04, P05, P07, P08); `runGoldenCase` (P09).
+Consumes: `useModalFocus` (14g); `ToolbarAction` với `group`, `icon` (14c); `IconName`, `Icon` (14b); `readSettings`, `writeSettings` (P03); `getCacheManager` (P04); `t`, `setLocale`, `ErrorCode` (P01); mọi test perf đã có (P04, P05, P07, P08); `runGoldenCase` (P09).
 
 ## Related Code Files
-- Create: `src/renderer/features/settings/{SettingsDialog.tsx,toolbar-actions.ts,locales/vi.json,locales/en.json}`, `src/renderer/features/notifications/{ErrorToast.tsx,error-messages.ts,locales/vi.json,locales/en.json}`, `tests/unit/renderer/i18n-coverage.test.ts`, `tests/unit/main/cache/cache-limit-from-settings.test.ts`, `tests/e2e/settings/settings.spec.ts`, `testing/usability/{standard-edit-task.md,session-results.md}`.
-- Modify (phase trước đã xong, sửa tuần tự): `src/main/cache/cache-manager.ts` (đọc giới hạn từ settings), `src/renderer/app/AppShell.tsx` (gắn toast + settings), `tests/perf/preview-playback.spec.ts` (thêm 3 chữ), `tests/perf/export-time.spec.ts` (thêm 10 chữ + 50 cue), `tests/perf/project-scale.spec.ts` (thêm đo mở project).
+- Create: `src/renderer/features/settings/{SettingsDialog.tsx,toolbar-actions.ts,locales/vi.json,locales/en.json}`, `src/renderer/features/notifications/{ErrorToast.tsx,error-messages.ts,locales/vi.json,locales/en.json}`, `tests/unit/renderer/i18n-coverage.test.ts`, `tests/unit/main/cache/cache-limit-from-settings.test.ts`, `tests/e2e/settings/settings.spec.ts`, `testing/usability/{standard-edit-task.md,session-results.md}`, `src/main/security/startup-switch-guard.ts`, `tests/unit/main/startup-switch-guard.test.ts` (bước 8). Action Settings: `group: 'project'`, `icon: 'settings'`.
+- Modify (phase trước đã xong, sửa tuần tự): `src/renderer/app/AppShell.tsx` (gắn toast + settings), `tests/perf/preview-playback.spec.ts` (thêm 3 chữ), `tests/perf/export-time.spec.ts` (thêm 10 chữ + 50 cue), `tests/perf/project-scale.spec.ts` (thêm đo mở project), `src/main/index.ts` (gọi guard switch, bước 8), `src/renderer/app/icons.tsx` (thêm `'settings'` vào `IconName`/`ICON_PATHS`, sau 14b).
 
 ## Implementation Steps
-Lệnh là script npm do P01 định nghĩa. Perf chỉ trên MacBook Air M1 8 GB.
+Lệnh là script npm do P01 định nghĩa. Perf chỉ trên máy chuẩn Apple M2 16 GB (8 nhân, macOS 15.7.4; `PROJECT_STATUS.md` Owner decisions 2026-11-27); M1/8 GB không xác minh, không cam kết.
 1. Test `tests/unit/renderer/i18n-coverage.test.ts`: `test_i18n_vi_and_en_key_sets_equal_for_every_feature`, `test_i18n_every_ErrorCode_has_vi_and_en_message`. Chạy `npm run test:unit -- tests/unit/renderer/i18n-coverage.test.ts`. Expected: FAIL (chưa có `error-messages`). Viết `error-messages.ts` + bổ sung key thiếu. Expected: PASS.
-2. Test `tests/unit/main/cache/cache-limit-from-settings.test.ts`: `test_cache_evicts_to_settings_limit_after_change`. FAIL → sửa `cache-manager.ts` đọc `readSettings().cacheLimitBytes` khi evict → PASS.
+2. Test `tests/unit/main/cache/cache-limit-from-settings.test.ts`: `test_cache_evicts_to_settings_limit_after_change` (khoá hành vi: đổi `cacheLimitBytes` trong settings thì lần evict kế tiếp dùng giới hạn mới). Không sửa `cache-manager.ts`: giới hạn đã được đọc trực tiếp từ settings mỗi lần evict qua `src/main/media/media-ipc.ts:21-22` (`limitBytes: () => getSettingsSnapshot().cacheLimitBytes` + `wireCacheLimit(cache, { onChanged: onSettingsChanged })`); manager giữ không phụ thuộc Electron, không gọi `readSettings()` (async, đọc đĩa) trong vòng evict (báo cáo T-085, review M3). Chạy `npm run test:unit -- tests/unit/main/cache/cache-limit-from-settings.test.ts`. Expected: PASS ngay khi viết (hành vi đã có); độ nhạy chứng minh bằng mutant giới hạn hằng trên bản sao ngoài repo.
 3. UI Settings + ErrorToast; e2e `tests/e2e/settings/settings.spec.ts`: `test_settings_switch_to_en_updates_ui_without_restart`, `test_settings_clear_cache_shows_freed_bytes`. Chạy `npm run test:e2e -- tests/e2e/settings`. Expected: PASS.
 4. Perf đầy đủ: thêm 3 text overlay vào `test_perf_preview_2tracks_1080p30_2audio_60s_fps_ge_28_5_drop_le_5pct` (AC-015 đúng mô tả), thêm 10 chữ + 50 cue vào `test_perf_export_5min_1080p30_2tracks_le_target` (AC-030), thêm `test_perf_project_open_200clips_60min_ready_le_3s` (AC-040 mở: từ `project:open` tới timeline vẽ xong). Chạy `npm run test:perf`. Expected: mọi test PASS theo ngưỡng chốt (AC-008, 010, 015, 016, 030, 040).
-5. Chạy `BETO_LONG=1 npm run test:integration -- tests/integration/export/av-sync.test.ts` (AC-036) và `npm run test:golden` toàn bộ. Expected: PASS.
+5. Chạy `BETO_LONG=1 npm run test:integration -- tests/integration/export/av-sync.test.ts` (AC-036) và `node scripts/build-tools/with-out-lock.mjs -- npm run test:golden` toàn bộ. Expected: PASS; `DEFAULT_MIN_SSIM = 0.95` (`tests/golden/golden-harness.ts:20`) không sửa (UI-11). `npm run test:unit -- tests/unit/shared/ipc-contract.test.ts`: PASS, `IPC_CONTRACT_VERSION` vẫn 4 (P14 không đổi contract).
 6. Kiểm tay: file xuất ở mức Thấp và Cao mở được trong QuickTime (AC-031 phần QuickTime); ghi vào `testing/TEST_REPORT.md`.
-7. Viết `testing/usability/standard-edit-task.md` (kịch bản = bài dựng chuẩn ở §1.4 BS, tài nguyên mẫu, không hướng dẫn, đo thời gian từ mở app tới file MP4). Chạy buổi với 5 người chưa dùng app trên M1 8 GB; ghi `session-results.md` (thời gian, hoàn thành có/không, chỗ vướng). Expected: ≥ 4/5 hoàn thành ≤ 10 phút (AC-038). Không đạt → sửa UX theo chỗ vướng (trong phạm vi MVP) rồi chạy lại với 5 người mới.
-8. Kiểm toàn bộ: `npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:e2e`. Expected: exit 0.
+7. Viết `testing/usability/standard-edit-task.md` (kịch bản = bài dựng chuẩn ở §1.4 BS, tài nguyên mẫu, không hướng dẫn, đo thời gian từ mở app tới file MP4). Chạy trên giao diện mới (14a–14g đã merge). Chủ sản phẩm chạy 1 lần trên `$DEST` (P13b bước 9: `/Applications/BETO.app` hoặc `~/Applications/BETO.app`, Q-B) ở máy chuẩn M2 16 GB, tự bấm giờ; ghi `session-results.md` (thời gian, hoàn thành có/không, chỗ vướng); `ffprobe -v error -show_streams <file>.mp4` có stream video. Expected: ≤ 10 phút (AC-038). Không đạt → sửa UX theo chỗ vướng (trong phạm vi MVP) rồi chạy lại.
+8. Chặn switch Chromium ở bản đóng gói (audit 2026-12-08 S-02, R-01; owner chốt Q-E 2026-12-08: khi packaged từ chối **mọi** phần tử argv bắt đầu bằng `-`, trừ `-psn_*`; không dùng danh sách cấm cố định). Test `tests/unit/main/startup-switch-guard.test.ts`: `test_startupSwitchGuard_packaged_with_any_dash_switch_returns_it` (lần lượt `--renderer-cmd-prefix=x`, `--utility-cmd-prefix=x`, `--gpu-launcher=x`, `--remote-debugging-port=9222`, `--foo` ⇒ mỗi ca trả đúng phần tử đó), `test_startupSwitchGuard_packaged_single_dash_switch_is_blocked`, `test_startupSwitchGuard_packaged_psn_arg_is_allowed` (`-psn_0_123` ⇒ `[]`), `test_startupSwitchGuard_unpackaged_returns_empty` (`npm run test:unit -- tests/unit/main/startup-switch-guard.test.ts`, Expected: FAIL → PASS). Tạo `src/main/security/startup-switch-guard.ts` `blockedStartupSwitches(isPackaged: boolean, argv: string[]): string[]` (khuôn `src/main/window/renderer-url.ts:3-4`; đầu vào `process.argv.slice(1)`). Gọi trong `src/main/index.ts` với 2 điều kiện (planner Q3, re-check audit): đồng bộ ở cấp module, trước `app.setName` và trước `app.whenReady()`/mọi `await`; danh sách khác rỗng ⇒ ghi stderr + `app.exit(1)` (không `app.quit()`, vì `before-quit` chặn được). Đánh đổi đã chấp nhận: `-AppleLanguages` và mọi switch khác hết tác dụng ở bản đóng gói (bản dev không đổi). Bản 13b (BETO chưa chạy): `open -a "$DEST" --args --remote-debugging-port=9222`, rồi `open -a "$DEST" --args --renderer-cmd-prefix=/usr/bin/true`; sau 5 s mỗi lần `pgrep -x BETO` exit 1, `lsof -nP -iTCP:9222 -sTCP:LISTEN` không in gì; `open "$DEST"` không tham số vẫn mở bình thường. Kiểm bản đóng gói đã làm (2026-12-09, T-096/T-097): chạy trực tiếp binary của `dist/drill-p14/BETO-0.1.0.app` (CDHash `df5780065b81…`), 3 switch T-096 + 9 lần chạy T-097 đều rc 1, không file đánh dấu, không cổng debug; chưa thử đường `open --args`. S-02 đóng theo quyết định A (chủ sản phẩm 2026-12-09): phần dư trước JS (`--enable-logging --log-file`, `--user-data-dir`) ghi ở 13b Risk Assessment; nâng Electron phải chạy lại drill (cổng T-098).
+9. Kiểm toàn bộ: `npm run lint && npm run typecheck && npm run test:unit && npm run test:integration && npm run test:e2e`. Expected: exit 0.
 
 ## Todo List
-- [ ] i18n coverage + error messages · [ ] cache limit từ settings · [ ] Settings + toast + e2e
-- [ ] perf đầy đủ M1 · [ ] AV sync 60 phút + golden · [ ] QuickTime tay · [ ] usability AC-038 · [ ] chạy toàn bộ suite
+- [x] i18n coverage + error messages (bước 1) · [x] cache limit từ settings (bước 2, không sửa `cache-manager.ts`) · [x] Settings + toast + e2e (bước 3)
+- [x] perf đầy đủ máy chuẩn M2 (bước 4, run 8 `perf:locked` rc 0) · [x] AV sync 60 phút + golden (bước 5, T-090 + T-088) · [x] QuickTime (bước 6, 2026-12-09: AVFoundation playable cả Thấp/Cao, bitrate Cao 710.725 > Thấp 313.348 b/s; mở trong QuickTime cho chủ sản phẩm; `testing/TEST_REPORT.md`) · [x] ~~usability~~ miễn — chủ sản phẩm bỏ bước 7 ngày 2026-12-09, AC-038 không chạy (bước 7, `testing/usability/` chưa có) · [x] chạy toàn bộ suite (bước 9, run 8)
+- [x] chặn switch Chromium (bước 8): mã + unit xong (T-084); kiểm bản đóng gói xong (T-096/T-097, `reports/fullstack-developer-261209-t096-p14-drill-build-and-switch-marker-test.md`); S-02 đóng theo quyết định A của chủ sản phẩm 2026-12-09, phần dư ghi ở 13b Risk Assessment; nâng Electron phải chạy lại drill (cổng T-098)
 
 ## Success Criteria
-- Mọi AC trong bảng AC coverage của `plan.md` có kết quả PASS ghi trong `testing/TEST_REPORT.md` (tester ghi), kể cả AC-038 với ≥ 4/5 người.
+- Mọi AC trong bảng AC coverage của `plan.md` có kết quả PASS ghi trong `testing/TEST_REPORT.md` (tester ghi), kể cả AC-038 (chủ sản phẩm ≤ 10 phút) và UI-01..UI-11 của [chỉ mục P14](phase-14-ui-redesign-index.md).
 
 ## Risk Assessment
 - Perf đầy đủ trượt sau khi có chữ/cue → `performance-engineer` đo nút thắt (raster cache, số `<video>`); sửa trong phase sở hữu file.
 - Usability không đạt → vòng sửa UX + test lại tốn ~1 tuần; dùng tuần dự phòng 11-12.
-- Tìm 5 người dùng mới đúng persona mất thời gian → PM tuyển từ tuần 8.
 
 ## Security Considerations
-- Kết quả usability chỉ ghi mã người tham gia, không ghi tên/email; không ghi video màn hình nếu không có đồng ý.
+- Kết quả usability không ghi đường dẫn/tên file media riêng của chủ sản phẩm; không ghi video màn hình.
 
 ## Rollback
 - Revert MR. Settings mới có giá trị mặc định; file `settings.json` cũ đọc lỗi thì reset về mặc định (P03).

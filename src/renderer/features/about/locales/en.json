@@ -1,0 +1,19 @@
+{
+  "about.open": "Version & licences",
+  "about.title": "About BETO",
+  "about.close": "Close",
+  "about.loading": "Reading application information…",
+  "about.error": "Could not read the application information (error code: {code}).",
+  "about.version": "BETO version",
+  "about.contract": "IPC contract version",
+  "about.ffmpeg": "FFmpeg",
+  "about.licensesDir": "Licences folder",
+  "about.configure": "FFmpeg configure line (ffmpeg -buildconf)",
+  "about.licences": "Third-party software licences",
+  "about.lgplNotice": "BETO uses FFmpeg under the LGPL-2.1-or-later licence, dynamically linked with the libav* libraries. You can replace the libraries in Resources/lib with your own build from the same source.",
+  "about.sourceUrl": "FFmpeg source",
+  "about.sourceSha": "Source sha256",
+  "about.col.name": "Component",
+  "about.col.licence": "Licence",
+  "about.col.file": "Licence file"
+}

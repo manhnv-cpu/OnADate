@@ -1,0 +1,235 @@
+diff -ruN repo-base-step3/src/main/dialog/dialog-ipc.ts repo/src/main/dialog/dialog-ipc.ts
+--- repo-base-step3/src/main/dialog/dialog-ipc.ts	2026-11-27 16:32:21
++++ repo/src/main/dialog/dialog-ipc.ts	2026-11-27 16:33:08
+@@ -3,6 +3,7 @@
+ //  - picked media / dropped files: READ grant for that exact regular file, extension re-checked here (vet-media-paths.ts);
+ //    what was rejected comes back as `skipped` (contract v2);
+ //  - picked project: READ grant for that exact `.beto.json` file (anything else: path null, no grant);
++//  - picked subtitle (contract v4): READ grant for that exact `.srt` file, same vetting as a project (anything else: path null, no grant);
+ //  - save project / save export: WRITE grant for that exact file only (extension forced), never for a media file;
+ //  - picked folder (relink search): a single-use SEARCH ROOT, not a read grant (P06 security audit S-01): main may walk it once
+ //    and grants only the exact files that match an asset; nothing in the folder becomes readable or importable.
+@@ -13,7 +14,7 @@
+ import { registerHandler } from '../ipc/ipc-router';
+ import { log } from '../logging/logger';
+ import { allowRead, allowSearchRoot, allowWrite, isReadInput } from '../security/path-guard';
+-import { MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, ensureExtension } from './allowed-extensions';
++import { MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, SUBTITLE_EXTENSIONS, ensureExtension } from './allowed-extensions';
+ import { checkSaveTarget } from './save-target';
+ import { summarizeSkipped } from './summarize-skipped';
+ import { vetMediaPaths, vetPaths } from './vet-media-paths';
+@@ -58,6 +59,14 @@
+     // regular `.beto.json` file gets the read grant and the renderer gets the canonical path back.
+     const vetted = vetPaths(r.canceled ? [] : r.filePaths.slice(0, 1), PROJECT_EXTENSIONS, allowRead);
+     logSkipped('dialog:openProject', vetted.skipped);
++    return ok({ path: vetted.paths[0] ?? null });
++  });
++
++  registerHandler('dialog:openSubtitle', async () => {
++    const r = await showOpen({ properties: ['openFile'], filters: [{ name: 'SRT', extensions: [...SUBTITLE_EXTENSIONS] }] });
++    // The panel filter is a hint: only a regular file whose canonical target ends in `.srt` gets the read grant (never a write grant).
++    const vetted = vetPaths(r.canceled ? [] : r.filePaths.slice(0, 1), SUBTITLE_EXTENSIONS, allowRead);
++    logSkipped('dialog:openSubtitle', vetted.skipped);
+     return ok({ path: vetted.paths[0] ?? null });
+   });
+ 
+diff -ruN repo-base-step3/src/shared/ipc-contract.ts repo/src/shared/ipc-contract.ts
+--- repo-base-step3/src/shared/ipc-contract.ts	2026-11-27 16:32:21
++++ repo/src/shared/ipc-contract.ts	2026-11-27 16:33:08
+@@ -1,4 +1,4 @@
+-// IPC contract v3 (FROZEN). Source of truth: docs/API_CONTRACT.md.
++// IPC contract v4 (FROZEN). Source of truth: docs/API_CONTRACT.md.
+ // Changing anything here after the freeze = bump IPC_CONTRACT_VERSION + a Changelog row in the doc.
+ // Runtime-free on purpose (no ajv import): the sandboxed preload bundles this file.
+ import type { AppError, ErrorCode } from './ipc-error-codes';
+@@ -7,7 +7,7 @@
+ 
+ export { ERROR_CODES } from './ipc-error-codes';
+ export type { AppError, ErrorCode };
+-export const IPC_CONTRACT_VERSION = 3;
++export const IPC_CONTRACT_VERSION = 4;
+ 
+ export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
+ export type JobId = string; // uuid
+@@ -35,6 +35,8 @@
+   'app:getInfo': { req: Empty; res: { appVersion: string; ipcContractVersion: number; ffmpegVersion: string; ffmpegBuildconf: string; licensesDir: string } };
+   'dialog:openMedia': { req: { multi: true }; res: PickedPaths };
+   'dialog:openProject': { req: Empty; res: PathResult };
++  /** v4 (P10): a `.srt` picked in the panel gets a READ grant, so `subtitle:importSrt` can pass the path guard. Other files: `{ path: null }`. */
++  'dialog:openSubtitle': { req: Empty; res: PathResult };
+   'dialog:saveProject': { req: { suggestedName: string }; res: PathResult };
+   'dialog:saveExport': { req: { suggestedName: string; ext: 'mp4' | 'srt' }; res: PathResult };
+   'dialog:pickFolder': { req: Empty; res: PathResult };
+@@ -90,7 +92,7 @@
+ 
+ // Runtime whitelists (preload + main router). The compile-time check below fails if a list drifts from the interfaces.
+ export const IPC_CHANNEL_NAMES = [
+-  'app:getInfo', 'dialog:openMedia', 'dialog:openProject', 'dialog:saveProject', 'dialog:saveExport', 'dialog:pickFolder', 'dialog:registerDropped',
++  'app:getInfo', 'dialog:openMedia', 'dialog:openProject', 'dialog:openSubtitle', 'dialog:saveProject', 'dialog:saveExport', 'dialog:pickFolder', 'dialog:registerDropped',
+   'settings:get', 'settings:set', 'recent:list', 'recent:remove',
+   'project:open', 'project:save', 'project:autosave', 'project:listRecovery', 'project:recover', 'project:discardRecovery',
+   'media:import', 'media:ensureDerived', 'media:getDerived', 'media:stillFrame', 'media:relinkCheck', 'media:relinkSearch',
+diff -ruN repo-base-step3/src/shared/ipc-schemas.ts repo/src/shared/ipc-schemas.ts
+--- repo-base-step3/src/shared/ipc-schemas.ts	2026-11-27 16:32:21
++++ repo/src/shared/ipc-schemas.ts	2026-11-27 16:33:08
+@@ -44,6 +44,7 @@
+   'app:getInfo': empty,
+   'dialog:openMedia': obj({ multi: { const: true } }),
+   'dialog:openProject': empty,
++  'dialog:openSubtitle': empty,
+   'dialog:saveProject': obj({ suggestedName: fileName }),
+   'dialog:saveExport': obj({ suggestedName: fileName, ext: { enum: ['mp4', 'srt'] } }),
+   'dialog:pickFolder': empty,
+diff -ruN repo-base-step3/tests/unit/main/dialog/open-subtitle-dialog.test.ts repo/tests/unit/main/dialog/open-subtitle-dialog.test.ts
+--- repo-base-step3/tests/unit/main/dialog/open-subtitle-dialog.test.ts	1970-01-01 08:00:00
++++ repo/tests/unit/main/dialog/open-subtitle-dialog.test.ts	2026-11-27 16:32:52
+@@ -0,0 +1,84 @@
++// dialog:openSubtitle (contract v4): what the user picks becomes a READ grant for that exact `.srt` file, so subtitle:importSrt can pass
++// the path guard. Anything else comes back as { path: null } with no grant. Electron's dialog and the IPC router are replaced.
++import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { clearGrants, resolveAllowed } from '../../../../src/main/security/path-guard';
++
++type Handler = (req: Record<string, never>) => Promise<{ ok: boolean; data?: { path: string | null } }>;
++const handlers = new Map<string, Handler>();
++const picked = vi.hoisted(() => ({ filePaths: [] as string[], canceled: false, options: undefined as unknown }));
++vi.mock('electron', () => ({
++  BrowserWindow: { getFocusedWindow: () => null },
++  dialog: {
++    showOpenDialog: async (options: unknown) => {
++      picked.options = options;
++      return { canceled: picked.canceled, filePaths: picked.filePaths };
++    },
++    showSaveDialog: async () => ({ canceled: true }),
++  },
++}));
++vi.mock('../../../../src/main/ipc/ipc-router', () => ({ registerHandler: (c: string, h: Handler) => void handlers.set(c, h) }));
++vi.mock('../../../../src/main/logging/logger', () => ({ log: { info: () => undefined, warn: () => undefined, error: () => undefined } }));
++
++let dir = '';
++beforeEach(async () => {
++  dir = realpathSync(mkdtempSync(join(tmpdir(), 'beto-open-srt-')));
++  picked.canceled = false;
++  picked.filePaths = [];
++  handlers.clear();
++  const { registerDialogIpc } = await import('../../../../src/main/dialog/dialog-ipc');
++  registerDialogIpc();
++});
++afterEach(() => {
++  clearGrants();
++  rmSync(dir, { recursive: true, force: true });
++});
++const openSubtitle = async (): Promise<string | null> => {
++  const handler = handlers.get('dialog:openSubtitle');
++  if (!handler) throw new Error('dialog:openSubtitle is not registered');
++  const r = await handler({});
++  return r.data?.path ?? null;
++};
++
++describe('dialogIpc dialog:openSubtitle', () => {
++  it('test_dialogIpc_openSubtitle_grants_read_only_to_srt_file', async () => {
++    // Arrange: a real .srt picked in the panel
++    const srt = join(dir, 'Lời thoại.SRT');
++    writeFileSync(srt, '1\n00:00:01,000 --> 00:00:02,000\nA\n');
++    picked.filePaths = [srt];
++    // Act
++    const path = await openSubtitle();
++    // Assert: the canonical path comes back, it is readable, and it is NOT writable (a picked file is never overwritten by an export)
++    expect(path).toBe(srt);
++    expect(resolveAllowed(srt, 'read')).toBe(srt);
++    expect(resolveAllowed(srt, 'write')).toBeNull();
++    expect(picked.options).toMatchObject({ properties: ['openFile'], filters: [{ name: 'SRT', extensions: ['srt'] }] });
++  });
++
++  it('test_dialogIpc_openSubtitle_other_extension_or_symlink_to_one_gets_null_and_no_grant', async () => {
++    // Arrange: a text file, and a link named .srt that leads to it (the panel filter is only a hint)
++    const txt = join(dir, 'notes.txt');
++    const link = join(dir, 'looks-like.srt');
++    writeFileSync(txt, 'secret');
++    symlinkSync(txt, link);
++    // Act
++    picked.filePaths = [txt];
++    const plain = await openSubtitle();
++    picked.filePaths = [link];
++    const linked = await openSubtitle();
++    // Assert
++    expect([plain, linked]).toEqual([null, null]);
++    expect(resolveAllowed(txt, 'read')).toBeNull();
++    expect(resolveAllowed(link, 'read')).toBeNull();
++  });
++
++  it('test_dialogIpc_openSubtitle_cancel_returns_null', async () => {
++    // Arrange
++    picked.canceled = true;
++    picked.filePaths = [join(dir, 'ignored.srt')];
++    // Act + Assert
++    expect(await openSubtitle()).toBeNull();
++  });
++});
+diff -ruN repo-base-step3/tests/unit/shared/ipc-contract.test.ts repo/tests/unit/shared/ipc-contract.test.ts
+--- repo-base-step3/tests/unit/shared/ipc-contract.test.ts	2026-11-27 16:32:21
++++ repo/tests/unit/shared/ipc-contract.test.ts	2026-11-27 16:32:52
+@@ -77,16 +77,33 @@
+     expect(sorted([...RETRYABLE_CODES])).toEqual(sorted(expectedRetryable));
+   });
+ 
+-  it('test_ipcContract_version_3_lists_media_stillFrame', () => {
++  it('test_ipcContract_version_4_still_lists_media_stillFrame', () => {
+     // Arrange + Act
+     const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
+     const row = section('### Media', '### Subtitle').split('\n').find((l) => l.startsWith('| `media:stillFrame`')) ?? '';
+     // Assert: code, doc header and the channel table agree
+-    expect(IPC_CONTRACT_VERSION).toBe(3);
++    expect(IPC_CONTRACT_VERSION).toBe(4);
+     expect(docVersion).toBe(String(IPC_CONTRACT_VERSION));
+     expect(IPC_CHANNEL_NAMES).toContain('media:stillFrame');
+     expect(row).toContain('rgba');
+     expect(row).toContain('MEDIA_NOT_FOUND');
++  });
++
++  it('test_ipcContract_version_is_4_and_openSubtitle_req_empty', () => {
++    // Arrange
++    const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
++    const row = section('### App, dialog, settings', '### Project').split('\n').find((l) => l.startsWith('| `dialog:openSubtitle`')) ?? '';
++    const req: IpcChannels['dialog:openSubtitle']['req'] = {};
++    // Act
++    const empty = validateRequest('dialog:openSubtitle', req);
++    const extra = validateRequest('dialog:openSubtitle', { path: '/etc/passwd' });
++    // Assert: version, doc and whitelist agree; the request carries nothing a renderer could aim at a path
++    expect(IPC_CONTRACT_VERSION).toBe(4);
++    expect(docVersion).toBe('4');
++    expect(IPC_CHANNEL_NAMES).toContain('dialog:openSubtitle');
++    expect(row).toContain('.srt');
++    expect(empty).toEqual({ ok: true });
++    expect(extra.ok).toBe(false);
+   });
+ 
+   it('test_ipcSchema_stillFrame_rejects_extra_property', () => {
+diff -ruN repo-base-step3/docs/API_CONTRACT.md repo/docs/API_CONTRACT.md
+--- repo-base-step3/docs/API_CONTRACT.md	2026-11-27 16:32:21
++++ repo/docs/API_CONTRACT.md	2026-11-27 16:33:08
+@@ -9,7 +9,7 @@
+ ## Conventions (base URL, versioning, auth, error model)
+ - **Transport:** request/response = `ipcRenderer.invoke` ↔ `ipcMain.handle`; event main → renderer = `webContents.send`. Renderer chỉ thấy `window.api` do preload expose qua `contextBridge`; không expose `ipcRenderer` thô.
+ - **Tên channel:** `<domain>:<action>` (kebab/camel thấp), ví dụ `project:open`. Event: `<domain>:<event>`.
+-- **Versioning:** `IPC_CONTRACT_VERSION = 3`. Preload và main build cùng nhau nên không cần thương lượng phiên bản; hằng số dùng cho test và log.
++- **Versioning:** `IPC_CONTRACT_VERSION = 4`. Preload và main build cùng nhau nên không cần thương lượng phiên bản; hằng số dùng cho test và log.
+ - **Auth:** không có. Kiểm soát = whitelist channel + validate payload bằng schema ở main + kiểm path (path phải từ hộp thoại hệ thống, project đang mở, hoặc thư mục app data/cache).
+ - **Thời gian:** số nguyên µs (`*Us`). **Tỉ lệ:** `0..1`. **Path:** tuyệt đối, POSIX.
+ - **Kết quả:** mọi `invoke` trả `Result<T>`; không throw qua IPC.
+@@ -31,6 +31,7 @@
+ | `app:getInfo` | — | `{ appVersion, ipcContractVersion, ffmpegVersion, ffmpegBuildconf: string, licensesDir }` | `FFMPEG_NOT_FOUND` |
+ | `dialog:openMedia` | `{ multi: true }` | `{ paths: string[]; skipped: string[] }` (cả hai rỗng nếu huỷ) | — |
+ | `dialog:openProject` | — | `{ path: string \| null }` (chỉ file `.beto.json`; file khác ⇒ `null`) | — |
++| `dialog:openSubtitle` | — | `{ path: string \| null }` (chỉ file `.srt`; file khác ⇒ `null`; chỉ cấp quyền đọc) | — |
+ | `dialog:saveProject` | `{ suggestedName }` (main ép đuôi `.beto.json`) | `{ path: string \| null }` (luôn kết thúc `.beto.json`) | `EXPORT_OUTPUT_EXISTS`, `IO_PERMISSION_DENIED` |
+ | `dialog:saveExport` | `{ suggestedName, ext: 'mp4' \| 'srt' }` | `{ path: string \| null }` | `EXPORT_OUTPUT_EXISTS`, `IO_PERMISSION_DENIED` (xem `details.reason`) |
+ | `dialog:pickFolder` | — | `{ path: string \| null }` (thư mục chuẩn hoá; chỉ đăng ký làm thư mục tìm cho relink dùng một lần, không phải quyền đọc: xem ghi chú 2026-11-20) | — |
+@@ -176,4 +177,4 @@
+ | 2026-11-13 | 1 (frozen) | Freeze ở P01. Thêm `window.api.registerDroppedFiles(files: File[]): Promise<Result<{ paths: string[] }>>`: preload lấy đường dẫn bằng `webUtils.getPathForFile` rồi gọi kênh nội bộ `dialog:registerDropped` (Q3, chủ sản phẩm duyệt 2026-11-12). Kênh này không cho renderer gọi trực tiếp để renderer không vượt được path guard. |
+ | 2026-11-14 | 2 | `dialog:openMedia` và `dialog:registerDropped` trả `{ paths: string[]; skipped: string[] }`; `window.api.registerDroppedFiles(files: File[]): Promise<Result<{ paths: string[]; skipped: string[] }>>` (finding L9: renderer báo được file bị bỏ qua). Đuôi project chốt là `.beto.json` cho `dialog:openProject`/`dialog:saveProject` (main ép đuôi; xem ghi chú hành vi). Request không đổi. Lưu project/export: đích sau khi giải symlink phải có đúng đuôi, sai thì `IO_PERMISSION_DENIED` với `details.reason='extension-mismatch'` (không đổi version). |
+ | 2026-11-26 | 3 | Thêm `media:stillFrame` (T-011 phương án A2, ADR-004 Amendment 2026-11-26, chủ sản phẩm duyệt): trả 1 khung RGBA giải mã từ media gốc qua chuỗi lọc của export, cho khung dừng/chụp của preview. `asset.originalPath` của kênh này phải là đường dẫn tuyệt đối (bắt đầu bằng `/`), ≤ 4096 ký tự, không chứa NUL, sai thì `VALIDATION_ERROR`. Chỉ thêm kênh; các kênh khác không đổi. |
+-| 2026-11-27 | 4 (kế hoạch P10, chưa có trong code; code hiện là v3) | Quyết định đã duyệt, chưa áp dụng: thêm `dialog:openSubtitle`; `export:start` thay `rasters-unsupported` bằng các lý do `raster-*`; `subtitle:importSrt` thêm `srt-too-large` và chốt `SRT_ENCODING_UNSUPPORTED` cho encoding ngoài UTF-8/UTF-16 có BOM. Xem mục "v4 — kế hoạch P10". |
++| 2026-11-27 | 4 | Thêm `dialog:openSubtitle`; `export:start` thay `rasters-unsupported` bằng các lý do `raster-*`; `subtitle:importSrt` thêm `srt-too-large` và chốt `SRT_ENCODING_UNSUPPORTED` cho encoding ngoài UTF-8/UTF-16 có BOM. Xem mục "v4 — kế hoạch P10". |

@@ -1,4 +1,4 @@
-// UI-only state of the project feature (dialogs, recovery list, recent list, last error). Not project data: the project
+// UI-only state of the project feature (dialogs, recovery list, recent list). Not project data: the project
 // itself lives in state/project-store.ts. Same useSyncExternalStore pattern as the other stores.
 import { useSyncExternalStore } from 'react';
 import type { IpcChannels } from '@shared/ipc-contract';
@@ -17,13 +17,12 @@ export interface ProjectUiState {
   decision: ((d: Decision) => void) | null;
   /** Project whose autosave is deleted once the action that replaces it succeeded ("Bỏ" must not delete it earlier, M3). */
   pendingDiscardId: string | null;
-  error: string | null;
   missingAssetIds: string[];
   lastAutosaveAt: string | null;
   autosaveFailed: boolean;
 }
 
-const initial: ProjectUiState = { ready: false, newDialogOpen: false, recovery: [], recent: [], decision: null, pendingDiscardId: null, error: null, missingAssetIds: [], lastAutosaveAt: null, autosaveFailed: false };
+const initial: ProjectUiState = { ready: false, newDialogOpen: false, recovery: [], recent: [], decision: null, pendingDiscardId: null, missingAssetIds: [], lastAutosaveAt: null, autosaveFailed: false };
 let state = initial;
 const listeners = new Set<() => void>();
 

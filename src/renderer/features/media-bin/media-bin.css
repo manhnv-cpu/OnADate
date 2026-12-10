@@ -1,11 +1,11 @@
 .media-bin-body { display: grid; gap: 8px; align-content: start; min-height: 100%; }
 .media-bin-status { min-height: 1em; font-size: 12px; }
 .media-bin-list, .media-bin-notices { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.media-bin-notices li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 1px solid #5a3a3a; border-radius: 6px; background: #2a1d1d; color: #ffb4a9; font-size: 12px; }
-.media-bin-item { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid #2c2e35; border-radius: 6px; background: #1d1e24; cursor: grab; }
+.media-bin-notices li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 1px solid var(--danger-line); border-radius: var(--r-md); background: var(--danger-bg); color: var(--danger); font-size: 12px; }
+.media-bin-item { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s2); cursor: grab; }
 .media-bin-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.media-bin-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #a9acb8; }
-.media-bin-badge { padding: 0 6px; border: 1px solid #3a3d47; border-radius: 4px; font-size: 11px; }
+.media-bin-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--tx2); }
+.media-bin-badge { padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: 11px; }
 .media-bin-job { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.media-bin-progress { flex: 1; min-width: 40px; height: 6px; border-radius: 3px; background: #2c2e35; overflow: hidden; }
-.media-bin-progress-fill { display: block; height: 100%; background: #6ea8fe; transition: width 0.2s linear; }
+.media-bin-progress { flex: 1; min-width: 40px; height: 6px; border-radius: var(--r-sm); background: var(--s3); overflow: hidden; }
+.media-bin-progress-fill { display: block; height: 100%; background: var(--primary); transition: width var(--dur-mid) var(--ease-out); }

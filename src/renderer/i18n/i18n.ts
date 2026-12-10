@@ -27,9 +27,24 @@ export const catalog: Catalog = buildCatalog(
 let locale: Locale = 'vi';
 const listeners = new Set<() => void>();
 
+// D7: only these params are counts and get locale digit grouping (vi "20.000", en "20,000"). Everything else (line
+// numbers, cue index {n}, {percent}, years, codes, ids) renders raw. Allow-list, so a new numeric param stays raw.
+const COUNT_PARAMS: ReadonlySet<string> = new Set(['count', 'max', 'skipped', 'found', 'unresolved', 'rest', 'page']);
+const numberFormats = new Map<Locale, Intl.NumberFormat>();
+
+function formatParam(name: string, value: string | number): string {
+  if (typeof value !== 'number' || !COUNT_PARAMS.has(name)) return String(value);
+  let fmt = numberFormats.get(locale);
+  if (!fmt) numberFormats.set(locale, (fmt = new Intl.NumberFormat(locale)));
+  return fmt.format(value);
+}
+
 export function interpolate(template: string, params?: Params): string {
   if (!params) return template;
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (name in params ? String(params[name]) : whole));
+  return template.replace(/\{(\w+)\}/g, (whole, name: string) => {
+    const value = params[name];
+    return value === undefined ? whole : formatParam(name, value);
+  });
 }
 
 export function t(key: string, params?: Params): string {

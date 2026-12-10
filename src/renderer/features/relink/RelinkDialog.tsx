@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useT } from '../../i18n/i18n';
+import { useModalFocus } from '../../lib/use-modal-focus';
 import { useProjectStore } from '../../state/project-store';
 import { baseName } from '../media-bin/media-bin-model';
 import { useProjectUi } from '../project/project-ui-store';
@@ -9,13 +10,14 @@ import { useRelinkUi } from './relink-ui-store';
 /** Opened by RelinkPanel when project:open / project:recover left assets missing. Nothing is relinked without a click here. */
 export function RelinkDialog({ onLater }: { onLater: () => void }) {
   const t = useT();
+  const ref = useModalFocus<HTMLElement>();
   const project = useProjectStore((s) => s.project);
   const missingIds = useProjectUi((s) => s.missingAssetIds);
   const { busy, notice, mismatch, unresolved } = useRelinkUi((s) => s);
   const missing = useMemo(() => (project?.assets ?? []).filter((a) => missingIds.includes(a.id)), [project, missingIds]);
   return (
     <div className="relink-overlay">
-      <section className="relink-dialog" role="dialog" aria-modal="true" aria-labelledby="relink-title" onKeyDown={(e) => e.key === 'Escape' && onLater()}>
+      <section ref={ref} className="relink-dialog" role="dialog" aria-modal="true" aria-labelledby="relink-title" onKeyDown={(e) => e.key === 'Escape' && onLater()}>
         <h2 id="relink-title">{t('relink.title')}</h2>
         <p>{t('relink.body', { count: missing.length })}</p>
         <div className="relink-toolbar">

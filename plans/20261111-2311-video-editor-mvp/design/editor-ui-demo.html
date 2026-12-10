@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETO · Demo giao diện màn dựng (T-067)</title>
+<!--
+  T-067 design demo. One static file: no build, no network, no external images.
+  Two directions share one DOM; only tokens + a few signature rules differ:
+    A "Phòng dựng"  (dark, warm graphite, film-strip video clips, tungsten-amber selection, tally-red playhead)
+    B "Bàn soi"     (light, lightbox desk + contact-sheet media bin, chinagraph-red marks, ink primary)
+  Font: macOS system stack (SF Pro), full Vietnamese coverage, nothing to load.
+  Spacing: 8 px grid with 4 px half steps. Track heights = current TRACK_HEIGHT_PX (64/48/36/36) so timeline geometry does not change.
+  Thumbnails are CSS placeholders (gradients), not media.
+-->
+<style>
+/* ---------- tokens shared by both directions ---------- */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Noto Sans", sans-serif;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-tc: 22px;   /* type scale */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; /* spacing scale */
+  --h-ctl: 28px; --h-ctl-sm: 24px; --h-panel-head: 36px; --h-toolbar: 48px; --h-status: 28px;
+  --track-head: 160px; --ruler: 28px;
+  --dur-fast: 120ms; --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font); font-size: var(--fs-md); line-height: 1.4; background: #0b0b0c; display: flex; flex-direction: column; }
+
+/* ---------- direction A: Phòng dựng (dark) ---------- */
+.app[data-dir="a"] {
+  color-scheme: dark;
+  --bg: #161514; --s1: #1E1D1B; --s2: #272523; --s3: #322F2C; --s-press: #3B3834;
+  --lane: #191817; --lane-alt: #1B1A18;
+  --line: #34312E; --line-strong: #6E6961;
+  --tx: #EDEAE4; --tx2: #B5AFA6; --tx3: #9A948A;
+  --primary: #F2B544; --on-primary: #1E1606; --primary-hover: #F6C463; --primary-press: #DDA032;
+  --pressed-bg: rgba(242, 181, 68, .14); --pressed-line: #8C6A2C; --pressed-tx: #F2B544;
+  --select: #F2B544; --playhead: #FF5B4F; --focus: #8AB4FF;
+  --danger: #FFA294; --danger-bg: #3A1F1C; --danger-line: #6E3A33;
+  --warn: #F5CF7A; --warn-bg: #33291A; --warn-line: #6A5427;
+  --stage-surround: #0E0D0C;
+  --v-body: #2C4257; --v-edge: #5D8DB8; --a-body: #24453A; --a-edge: #4FA383;
+  --t-body: #4E3A2A; --t-edge: #C98A55; --s-body: #3D3550; --s-edge: #9A86C9;
+  --chip-bg: rgba(12, 11, 10, .72); --chip-tx: #EDEAE4; --item-tx: #EDEAE4;
+  --wave: #7FC9A8; --gain-line: #F2B544;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px;
+  --pop: 0 8px 24px rgba(0, 0, 0, .5);
+}
+/* ---------- direction B: Bàn soi (light) ---------- */
+.app[data-dir="b"] {
+  color-scheme: light;
+  --bg: #E1E4E9; --s1: #F7F8FA; --s2: #FFFFFF; --s3: #ECEEF2; --s-press: #E0E3E8;
+  --lane: #FFFFFF; --lane-alt: #FAFBFC;
+  --line: #D9DDE3; --line-strong: #848B96;
+  --tx: #15171C; --tx2: #464B55; --tx3: #5F6571;
+  --primary: #1B1D22; --on-primary: #FFFFFF; --primary-hover: #33363E; --primary-press: #000000;
+  --pressed-bg: #E6E9EE; --pressed-line: #15171C; --pressed-tx: #15171C;
+  --select: #C8302A; --playhead: #C8302A; --focus: #1D5FD0;
+  --danger: #9F1F16; --danger-bg: #FCE9E6; --danger-line: #F1B8AF;
+  --warn: #7A4A00; --warn-bg: #FBF0D9; --warn-line: #E8C982;
+  --stage-surround: #121317;
+  --v-body: #CFE0F2; --v-edge: #4F7FB0; --a-body: #CDEBDD; --a-edge: #3F8F6C;
+  --t-body: #F3DEC8; --t-edge: #B5763F; --s-body: #E2DCF2; --s-edge: #7D6BB3;
+  --chip-bg: rgba(255, 255, 255, .92); --chip-tx: #15171C; --item-tx: #15171C;
+  --wave: #3F8F6C; --gain-line: #15171C;
+  --r-sm: 3px; --r-md: 5px; --r-lg: 8px;
+  --pop: 0 1px 2px rgba(20, 24, 32, .08), 0 8px 24px rgba(20, 24, 32, .10);
+}
+
+/* ---------- demo bar (not part of the design) ---------- */
+.demo { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 6px 16px; background: #0b0b0c; color: #d6d6d6; font-size: 12px; border-bottom: 1px solid #2a2a2a; }
+.demo strong { color: #fff; font-weight: 600; }
+.demo fieldset { display: flex; align-items: center; gap: 2px; margin: 0; padding: 2px; border: 1px solid #3a3a3a; border-radius: 6px; }
+.demo legend { float: left; padding: 0 6px 0 4px; color: #a8a8a8; }
+.demo label { position: relative; }
+.demo input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.demo label span { display: block; padding: 3px 10px; border-radius: 4px; }
+.demo input:checked + span { background: #f0f0f0; color: #111; }
+.demo input:focus-visible + span { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+.demo .legend-notes { color: #c8c8c8; }
+.pin { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #B0218A; color: #fff; font-size: 11px; font-weight: 700; flex: 0 0 auto; }
+.app[data-notes="off"] .pin { display: none; }
+
+/* ---------- app frame ---------- */
+.app { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: var(--h-toolbar) minmax(0, 1fr) var(--h-status); background: var(--bg); color: var(--tx); }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+svg.i { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.fill { fill: currentColor; stroke: none; }
+
+/* buttons: ghost (default), secondary, primary, icon. States: hover, active, focus-visible, disabled, pressed. */
+button { font: inherit; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--h-ctl); padding: 0 10px; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--tx2); font-size: var(--fs-md); font-weight: 500; white-space: nowrap; cursor: default;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.btn.sec { background: var(--s2); border-color: var(--line); color: var(--tx); }
+.btn.pri { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.btn.ico { width: var(--h-ctl); padding: 0; }
+.btn.sm { height: var(--h-ctl-sm); padding: 0 8px; font-size: var(--fs-sm); }
+.btn.sm.ico { width: var(--h-ctl-sm); padding: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { background: var(--s3); color: var(--tx); }
+  .btn.pri:not(:disabled):hover { background: var(--primary-hover); color: var(--on-primary); }
+}
+.btn:not(:disabled):active { background: var(--s-press); }
+.btn.pri:not(:disabled):active { background: var(--primary-press); }
+.btn[aria-pressed="true"] { background: var(--pressed-bg); border-color: var(--pressed-line); color: var(--pressed-tx); }
+.btn:disabled, .btn[aria-disabled="true"] { color: var(--tx3); opacity: .55; }
+.btn.pri:disabled { background: var(--s3); color: var(--tx3); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn.danger-text { color: var(--danger); }
+
+/* ---------- toolbar ---------- */
+.toolbar { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-3); background: var(--s1); border-bottom: 1px solid var(--line); min-width: 0; }
+.wordmark { display: flex; align-items: center; gap: var(--sp-2); margin-right: var(--sp-2); font-weight: 700; letter-spacing: .06em; font-size: var(--fs-md); color: var(--tx); }
+.wordmark i { display: block; width: 18px; height: 18px; border-radius: var(--r-sm); background: var(--primary); position: relative; }
+.wordmark i::after { content: ""; position: absolute; inset: 5px 4px 5px 7px; background: var(--on-primary); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tb-group { display: flex; align-items: center; gap: 2px; }
+.tb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 var(--sp-2); flex: 0 0 auto; }
+.tb-spacer { flex: 1 1 auto; }
+/* Below 1280 px the file and SRT groups keep their icons; the label stays in the accessible name (sr), so one row holds down to 1100 px. */
+@media (max-width: 1279px) { .collapse .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .collapse .btn { width: var(--h-ctl); padding: 0; } }
+
+/* ---------- workspace ---------- */
+.workspace { display: grid; min-height: 0; gap: 1px; background: var(--line);
+  grid-template-columns: clamp(224px, 19vw, 288px) minmax(0, 1fr) clamp(280px, 22vw, 336px);
+  grid-template-rows: minmax(0, 1fr) clamp(236px, 38vh, 344px); }
+.panel { background: var(--s1); min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.panel-head { flex: 0 0 var(--h-panel-head); display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) 0 var(--sp-3); border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--tx); }
+.panel-head .meta { color: var(--tx3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.panel-head .grow { flex: 1; }
+.panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--sp-3); }
+.timeline-panel { grid-column: 1 / -1; }
+
+/* ---------- placeholder scenes (CSS only) ---------- */
+.sc { background-color: #333; }
+.sc-beach { background: radial-gradient(circle at 78% 22%, #FFF3C4 0 6%, transparent 7%), linear-gradient(180deg, #A9DAF2 0%, #74B9E2 40%, #2D7DB2 52%, #4FA6CB 60%, #EAD3A7 67%, #D3B583 100%); }
+.sc-bridge { background: radial-gradient(ellipse 30% 8% at 50% 62%, rgba(255, 196, 92, .9), transparent 70%), radial-gradient(circle at 20% 30%, #E9EEF9 0 1%, transparent 1.5%), radial-gradient(circle at 70% 18%, #E9EEF9 0 .8%, transparent 1.3%), linear-gradient(180deg, #0B1530 0%, #1E2F5E 58%, #0A1022 60%, #14244F 100%); }
+.sc-hoian { background: radial-gradient(circle at 22% 38%, #FFB547 0 6%, transparent 7%), radial-gradient(circle at 48% 30%, #FF5E3A 0 5%, transparent 6%), radial-gradient(circle at 74% 40%, #FFD36B 0 6%, transparent 7%), linear-gradient(180deg, #2B1712 0%, #6A2D1E 55%, #2A1510 100%); }
+.sc-interview { background: radial-gradient(ellipse 18% 28% at 46% 46%, #C9A58A, transparent 70%), linear-gradient(135deg, #5F7064 0%, #2F3A33 100%); }
+.sc-audio { background: linear-gradient(135deg, var(--a-body), color-mix(in srgb, var(--a-body) 70%, var(--a-edge))); display: grid; place-items: center; color: var(--wave); }
+
+/* ---------- media bin ---------- */
+.bin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.asset { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-2); align-items: center; padding: var(--sp-1); border: 1px solid transparent; border-radius: var(--r-md); }
+@media (hover: hover) and (pointer: fine) { .asset:hover { background: var(--s3); } }
+.asset .thumb { position: relative; width: 64px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); overflow: hidden; }
+.asset .thumb .dur { display: none; }
+.asset > span:nth-child(2) { min-width: 0; }
+.asset .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); font-size: var(--fs-sm); font-weight: 500; }
+.asset .meta { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; color: var(--tx2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.badge { padding: 0 5px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: var(--fs-xs); line-height: 15px; font-weight: 600; letter-spacing: .02em; color: var(--tx2); }
+.asset[aria-current="true"] { border-color: var(--line-strong); background: var(--s2); }
+.job { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--tx2); }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 62%; background: var(--focus); }
+.notice { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-2); border: 1px solid var(--danger-line); border-radius: var(--r-md); background: var(--danger-bg); color: var(--danger); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.notice.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); }
+.notice p { margin: 0; flex: 1; }
+.empty { display: grid; gap: var(--sp-3); justify-items: start; color: var(--tx2); font-size: var(--fs-sm); padding: var(--sp-2) 0; }
+.empty p { margin: 0; }
+/* B: contact sheet. Two columns of frames, name under each frame, duration printed on the frame edge. */
+.app[data-dir="b"] .bin-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); align-items: start; }
+.app[data-dir="b"] .asset { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px; background: var(--s2); border-color: var(--line); align-items: start; }
+.app[data-dir="b"] .asset .thumb { width: 100%; border-radius: 2px; outline: 1px solid rgba(0, 0, 0, .08); }
+.app[data-dir="b"] .asset .thumb .dur { display: block; position: absolute; right: 3px; bottom: 3px; padding: 0 4px; border-radius: 2px; background: rgba(255, 255, 255, .92); color: #15171C; font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.app[data-dir="b"] .asset .meta .d { display: none; }
+.app[data-dir="b"] .asset[aria-current="true"] { border-color: var(--select); box-shadow: 0 0 0 1px var(--select); }
+
+/* ---------- preview ---------- */
+.preview .panel-body { display: flex; flex-direction: column; gap: var(--sp-2); padding: 0; }
+.stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: var(--sp-3); background: var(--stage-surround); container-type: size; }
+.app[data-dir="b"] .stage { margin: var(--sp-3) var(--sp-3) 0; border-radius: var(--r-lg); box-shadow: var(--pop); }
+.frame { position: relative; overflow: hidden; background: #000; aspect-ratio: 16 / 9; width: min(100cqw, 100cqh * 16 / 9); }
+.app[data-aspect="916"] .frame { aspect-ratio: 9 / 16; width: min(100cqw, 100cqh * 9 / 16); }
+.frame .sc { position: absolute; inset: 0; }
+.ov-title { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); color: #fff; font-weight: 700; font-size: clamp(14px, 4.2cqh, 30px); text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .6); white-space: nowrap; }
+.ov-sub { position: absolute; left: 50%; top: 90%; transform: translate(-50%, -50%); width: max-content; max-width: 90%; padding: 2px 8px; background: rgba(0, 0, 0, .62); color: #fff; font-size: clamp(10px, 2.7cqh, 18px); text-align: center; border-radius: 2px; }
+.app[data-aspect="916"] .ov-title { font-size: clamp(12px, 2.6cqh, 22px); white-space: normal; text-align: center; width: 86%; }
+.app[data-aspect="916"] .ov-sub { font-size: clamp(9px, 1.7cqh, 14px); }
+.stage-msg { position: absolute; inset: auto 0 var(--sp-3); margin: 0; text-align: center; color: #C9CDD4; font-size: var(--fs-sm); }
+.transport { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3) var(--sp-2); }
+.app[data-dir="b"] .transport { padding-top: var(--sp-1); }
+.deck { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 0 var(--sp-2); }
+.deck b { font-size: var(--fs-tc); font-weight: 500; letter-spacing: .02em; color: var(--tx); }
+.deck span { font-size: var(--fs-sm); color: var(--tx3); }
+.app[data-dir="a"] .deck b { color: var(--primary); }
+
+/* range input, used by seek and inspector sliders. --p = filled percent, set by script. */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; margin: 0; min-width: 0; --p: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--tx2) 0 var(--p), var(--line) var(--p) 100%); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--tx); border: 2px solid var(--s1); box-shadow: 0 0 0 1px var(--line-strong); }
+.app[data-dir="a"] .seek::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--primary) 0 var(--p), var(--line) var(--p) 100%); }
+input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+input[type="range"]:disabled { opacity: .5; }
+.seek { flex: 1 1 auto; }
+
+/* ---------- inspector ---------- */
+.sel-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--sp-2); align-items: center; padding-bottom: var(--sp-3); margin-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.sel-card .thumb { width: 56px; aspect-ratio: 16 / 9; border-radius: var(--r-sm); }
+.sel-card b { display: block; font-weight: 600; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-card span { font-size: var(--fs-xs); color: var(--tx2); font-variant-numeric: tabular-nums; }
+.isec { padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.isec:last-child { border-bottom: 0; margin-bottom: 0; }
+.isec h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); font-weight: 600; }
+.isec h4 { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--tx2); }
+.isec h4:first-of-type { margin-top: 0; }
+.fld { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 6px var(--sp-2); align-items: center; margin-bottom: var(--sp-3); }
+.fld label { font-size: var(--fs-sm); color: var(--tx2); }
+.fld input[type="range"] { grid-column: 1 / -1; }
+.num { width: 72px; height: var(--h-ctl-sm); padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--s2); color: var(--tx); font: inherit; font-size: var(--fs-sm); text-align: right; font-variant-numeric: tabular-nums; }
+.num:hover { border-color: var(--tx3); }
+.num:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.num[aria-invalid="true"] { border-color: var(--danger); }
+.num:disabled { opacity: .5; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.row2 .fld { grid-template-columns: 1fr; }
+.row2 .num { width: 100%; }
+.sec-actions { display: flex; justify-content: flex-end; }
+.btn.block { width: 100%; }
+.hint { font-size: var(--fs-xs); color: var(--tx3); margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); }
+
+/* ---------- timeline ---------- */
+.tl-tools { display: flex; align-items: center; gap: 2px; min-width: 0; }
+@media (max-width: 1279px) { .tl-tools .collapse .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .tl-tools .collapse .btn { width: auto; padding: 0 6px; } }
+.kind-i { margin-left: -6px; display: none; }
+@media (max-width: 1279px) { .kind-i { display: block; } .demo .legend-notes, .demo > strong { display: none; } }
+.zoom { display: flex; align-items: center; gap: 2px; color: var(--tx3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.tl-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; background: var(--lane); }
+.tl-canvas { position: relative; min-width: 100%; }
+.tl-row { display: flex; border-bottom: 1px solid var(--line); }
+.tl-head { position: sticky; left: 0; z-index: 4; flex: 0 0 var(--track-head); width: var(--track-head); display: flex; align-items: center; gap: 2px; padding: 0 var(--sp-1) 0 var(--sp-2); background: var(--s1); border-right: 1px solid var(--line); }
+.tl-head .kind { width: 4px; align-self: stretch; margin: 6px 6px 6px 0; border-radius: 2px; }
+.tl-head .nm { flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-row.is-hidden .tl-lane { opacity: .35; }
+.tl-row.is-locked .tl-lane { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--tx3) 10%, transparent) 6px 7px); }
+.tl-lane { position: relative; flex: 0 0 auto; }
+.tl-row:nth-child(even) .tl-lane { background-color: var(--lane-alt); }
+.ruler-row .tl-head { background: var(--s1); }
+.ruler { height: var(--ruler); cursor: col-resize; background: var(--s1); }
+.tick { position: absolute; bottom: 0; height: 6px; border-left: 1px solid var(--line-strong); }
+.tick.major { height: 12px; }
+.tick.major span { position: absolute; left: 4px; bottom: 9px; font-size: var(--fs-xs); color: var(--tx3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.item { position: absolute; top: 4px; overflow: hidden; border-radius: var(--r-sm); border: 1px solid var(--edge); background: var(--body); color: var(--item-tx); cursor: grab; }
+.item.k-video { --body: var(--v-body); --edge: var(--v-edge); }
+.item.k-audio { --body: var(--a-body); --edge: var(--a-edge); }
+.item.k-text { --body: var(--t-body); --edge: var(--t-edge); }
+.item.k-subtitle { --body: var(--s-body); --edge: var(--s-edge); }
+.item .tiles { position: absolute; inset: 0; background-size: 64px 100%; background-repeat: repeat-x; opacity: .9; }
+.item .lbl-chip { position: absolute; left: 4px; top: 4px; z-index: 2; max-width: calc(100% - 8px); padding: 1px 6px; border-radius: 3px; background: var(--chip-bg); color: var(--chip-tx); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item.k-text .lbl-chip, .item.k-subtitle .lbl-chip { background: transparent; color: var(--item-tx); top: 50%; transform: translateY(-50%); padding: 0 6px; }
+.item.k-audio .lbl-chip { top: 3px; }
+/* trim grips: visible on hover and on the selected item */
+.grip { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 3; cursor: ew-resize; display: grid; place-items: center; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.grip::before { content: ""; width: 2px; height: 40%; max-height: 16px; border-radius: 1px; background: var(--chip-tx); box-shadow: 0 0 0 1px var(--chip-bg); }
+.grip.s { left: 0; } .grip.e { right: 0; }
+@media (hover: hover) and (pointer: fine) { .item:hover .grip { opacity: 1; } }
+.item[aria-pressed="true"] .grip { opacity: 1; }
+.item[aria-pressed="true"] { border-color: var(--select); box-shadow: 0 0 0 1px var(--select), inset 0 0 0 1px var(--select); z-index: 2; }
+.item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; z-index: 3; }
+.tl-row.is-locked .item { cursor: not-allowed; }
+/* A signature: video clips as film strip, perforations top and bottom */
+.app[data-dir="a"] .item.k-video::before, .app[data-dir="a"] .item.k-video::after { content: ""; position: absolute; left: 0; right: 0; height: 6px; z-index: 1;
+  background: repeating-linear-gradient(90deg, rgba(237, 234, 228, .38) 0 4px, transparent 4px 10px) 3px 50% / 100% 2px no-repeat, #0D0C0B; }
+.app[data-dir="a"] .item.k-video::before { top: 0; } .app[data-dir="a"] .item.k-video::after { bottom: 0; }
+.app[data-dir="a"] .item.k-video .tiles { top: 6px; bottom: 6px; }
+.app[data-dir="a"] .item.k-video .lbl-chip { top: 9px; }
+/* B signature: selected item gets a chinagraph tab */
+.app[data-dir="b"] .item[aria-pressed="true"]::after { content: ""; position: absolute; right: -1px; top: -1px; width: 10px; height: 10px; background: var(--select); clip-path: polygon(0 0, 100% 0, 100% 100%); z-index: 4; }
+/* fades and crossfade (proposal 1): drawn from the transitions the project already holds */
+.fade { position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none; }
+.fade.in { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .78), transparent); }
+.fade.out { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, .78), transparent); }
+.fade svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fade line { stroke: #fff; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.fade-knob { position: absolute; top: 2px; width: 10px; height: 10px; z-index: 3; border-radius: 2px; background: #fff; border: 1px solid #000; transform: translateX(-50%); }
+.xfade { position: absolute; z-index: 3; display: grid; place-items: center; border: 1px solid var(--select); border-radius: var(--r-sm); background: color-mix(in srgb, var(--s1) 70%, transparent); color: var(--tx); padding: 0; cursor: pointer; }
+.xfade svg { width: 100%; height: 100%; }
+.xfade line { stroke: currentColor; stroke-width: 1.5; }
+@media (hover: hover) and (pointer: fine) { .xfade:hover { background: var(--s1); } }
+.wave { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wave .bars { fill: var(--wave); opacity: .85; }
+.wave .gain { fill: none; stroke: var(--gain-line); stroke-width: 1.5; }
+.wave .shade { fill: rgba(0, 0, 0, .28); }
+.app[data-dir="b"] .wave .shade { fill: rgba(255, 255, 255, .55); }
+.playhead { position: absolute; top: 0; bottom: 0; width: 0; z-index: 5; border-left: 2px solid var(--playhead); pointer-events: none; transform: translateX(-1px); }
+.playhead::before { content: ""; position: absolute; top: 0; left: -7px; width: 12px; height: 12px; background: var(--playhead); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+
+/* ---------- status bar ---------- */
+.status { display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-3); background: var(--s1); border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--tx2); white-space: nowrap; min-width: 0; }
+.status .proj { color: var(--tx); font-weight: 500; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); margin: 0 6px 1px 8px; vertical-align: middle; }
+.status .grow { flex: 1; }
+.status .btn { height: 22px; font-size: var(--fs-sm); }
+.status .warnlink { color: var(--warn); }
+
+/* ---------- states toggled by the demo ---------- */
+.only-empty { display: none; }
+.app[data-state="empty"] .only-empty { display: revert; }
+.app[data-state="empty"] .empty.only-empty { display: grid; }
+.app[data-state="empty"] .only-busy { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .grip { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Demo controls (not part of the app) -->
+<div class="demo" role="region" aria-label="Điều khiển bản demo">
+  <strong>BETO · demo giao diện (T-067)</strong>
+  <fieldset><legend>Hướng</legend>
+    <label><input type="radio" name="dir" value="a" checked><span>A · Phòng dựng (tối)</span></label>
+    <label><input type="radio" name="dir" value="b"><span>B · Bàn soi (sáng)</span></label>
+  </fieldset>
+  <fieldset><legend>Khung</legend>
+    <label><input type="radio" name="aspect" value="169" checked><span>16:9</span></label>
+    <label><input type="radio" name="aspect" value="916"><span>9:16</span></label>
+  </fieldset>
+  <fieldset><legend>Dữ liệu</legend>
+    <label><input type="radio" name="state" value="busy" checked><span>Đang dựng</span></label>
+    <label><input type="radio" name="state" value="empty"><span>Dự án trống</span></label>
+  </fieldset>
+  <fieldset><legend>Ghi chú</legend>
+    <label><input type="radio" name="notes" value="on" checked><span>Hiện</span></label>
+    <label><input type="radio" name="notes" value="off"><span>Ẩn</span></label>
+  </fieldset>
+  <span class="legend-notes"><span class="pin">1</span> Đề xuất: fade/chồng mờ trên clip · <span class="pin">2</span> Đề xuất: ảnh thu nhỏ media</span>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- One icon set, 16 px grid, 1.5 stroke, drawn for this demo -->
+  <symbol id="i-new" viewBox="0 0 16 16"><path d="M9 1.75H4.5c-.97 0-1.75.78-1.75 1.75v9c0 .97.78 1.75 1.75 1.75h7c.97 0 1.75-.78 1.75-1.75V6L9 1.75ZM9 1.75V6h4.25M8 8.25v3.5M6.25 10h3.5"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h3l1.5 1.75h5c.83 0 1.5.67 1.5 1.5v6.25c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M3.25 2.25h7.5l3 3v7.5c0 .55-.45 1-1 1h-9.5c-.55 0-1-.45-1-1v-9.5c0-.55.45-1 1-1ZM5.25 2.25v3h5v-3M5 13.75v-4h6v4"/></symbol>
+  <symbol id="i-saveas" viewBox="0 0 16 16"><path d="M7 13.75H3.25c-.55 0-1-.45-1-1v-9.5c0-.55.45-1 1-1h7.5l3 3v2M5.25 2.25v3h5v-3M9.5 14l.45-1.8 3.3-3.3 1.35 1.35-3.3 3.3Z"/></symbol>
+  <symbol id="i-import" viewBox="0 0 16 16"><path d="M8 1.75v7.5M5 6.25l3 3 3-3M1.75 9.5h3l1 1.75h4.5l1-1.75h3v3c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3.5 2.5 6.5l3 3M2.75 6.5h6.75a3.75 3.75 0 0 1 0 7.5H7"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="M10.5 3.5l3 3-3 3M13.25 6.5H6.5a3.75 3.75 0 0 0 0 7.5H9"/></symbol>
+  <symbol id="i-split" viewBox="0 0 16 16"><circle cx="4" cy="4.5" r="1.75"/><circle cx="4" cy="11.5" r="1.75"/><path d="M5.5 5.5 13.5 12M5.5 10.5 13.5 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5M6.25 4.25v-1.5h3.5v1.5M4 4.25l.6 9.1c.05.5.46.9.97.9h4.86c.5 0 .92-.4.97-.9l.6-9.1M6.75 7v4.5M9.25 7v4.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M3 3.25h10M8 3.25v10M6 13.25h4"/></symbol>
+  <symbol id="i-srt-in" viewBox="0 0 16 16"><path d="M1.75 4.75h6M1.75 7.75h4M1.75 10.75h6M12 2.5v8M9.5 8.25 12 10.75l2.5-2.5M9.5 13.5h5"/></symbol>
+  <symbol id="i-srt-out" viewBox="0 0 16 16"><path d="M1.75 4.75h6M1.75 7.75h4M1.75 10.75h6M12 10.75v-8M9.5 5 12 2.5 14.5 5M9.5 13.5h5"/></symbol>
+  <symbol id="i-export" viewBox="0 0 16 16"><path d="M8 10V1.75M5 4.75l3-3 3 3M5.5 7H3.75c-.55 0-1 .45-1 1v5.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V8c0-.55-.45-1-1-1H10.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.75v10.5L13 8Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 2.75h2.75v10.5H4ZM9.25 2.75H12v10.5H9.25Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M3.25 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3.25v9.5L5.5 8Z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 16 16"><path d="M12.75 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 3.25v9.5L10.5 8Z"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 16 16"><path d="M2.25 6v4h2.5l3.5 3V3l-3.5 3ZM10.5 5.75a3 3 0 0 1 0 4.5M12.25 3.75a5.5 5.5 0 0 1 0 8.5"/></symbol>
+  <symbol id="i-spk-off" viewBox="0 0 16 16"><path d="M2.25 6v4h2.5l3.5 3V3l-3.5 3ZM10.5 6l4 4M14.5 6l-4 4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M4 7.25h8v6.5H4ZM5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 16 16"><path d="M4 7.25h8v6.5H4ZM5.5 7.25V5a2.5 2.5 0 0 1 4.9-.7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.25 8 3.25 14.5 8 14.5 8 12 12.75 8 12.75 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M1.5 8S4 3.25 8 3.25 14.5 8 14.5 8 12 12.75 8 12.75 1.5 8 1.5 8ZM2.5 2.5l11 11"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 16 16"><path d="M3 2.75v5a5 5 0 0 0 10 0v-5h-3v5a2 2 0 0 1-4 0v-5ZM3 5.25h3M10 5.25h3"/></symbol>
+  <symbol id="i-ripple" viewBox="0 0 16 16"><path d="M1.75 4.5h3.5v7h-3.5M14.25 4.5h-3.5v7h3.5M9.5 8H6.75M8 6.5 6.5 8 8 9.5"/></symbol>
+  <symbol id="i-zin" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5M5 7h4M7 5v4"/></symbol>
+  <symbol id="i-zout" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25l3.5 3.5M5 7h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2 14.5 13.5h-13ZM8 6.5v3M8 11.5v.01"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.75 3.25v3h3M3.1 6.25A5.25 5.25 0 1 1 3.75 10.5"/></symbol>
+  <symbol id="i-detach" viewBox="0 0 16 16"><path d="M7 4.25l1.25-1.25a2.65 2.65 0 0 1 3.75 3.75L10.75 8M9 11.75l-1.25 1.25a2.65 2.65 0 0 1-3.75-3.75L5.25 8M2 5.5h1.5M5.5 2v1.5M14 10.5h-1.5M10.5 14v-1.5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 16 16"><path d="M2.25 2.75h11.5v10.5H2.25ZM5 2.75v10.5M11 2.75v10.5M2.25 6H5M2.25 10H5M11 6h2.75M11 10h2.75"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 16 16"><path d="M1.75 3.75h12.5v8.5H1.75ZM4.25 9.25h4.5M10.25 9.25h1.5M4.25 6.75h1.5M7.25 6.75h4.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 16 16"><path d="M6 12V3.5l7-1.5v8.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></symbol>
+</svg>
+
+<div class="app" id="app" data-dir="a" data-aspect="169" data-state="busy" data-notes="on">
+  <!-- TOOLBAR: grouped (Dự án · Nhập · Hoàn tác · Chữ/Phụ đề), one primary action at the right. Split/Delete/+Track moved to the timeline bar. -->
+  <header class="toolbar" role="toolbar" aria-label="BETO">
+    <span class="wordmark"><i aria-hidden="true"></i>BETO</span>
+    <div class="tb-group collapse" role="group" aria-label="Dự án">
+      <button class="btn" type="button" title="Tạo mới (⌘N)"><svg class="i"><use href="#i-new"/></svg><span class="lbl">Tạo mới</span></button>
+      <button class="btn" type="button" title="Mở (⌘O)"><svg class="i"><use href="#i-open"/></svg><span class="lbl">Mở</span></button>
+      <button class="btn" type="button" title="Lưu (⌘S)"><svg class="i"><use href="#i-save"/></svg><span class="lbl">Lưu</span></button>
+      <button class="btn" type="button" title="Lưu thành… (⇧⌘S)"><svg class="i"><use href="#i-saveas"/></svg><span class="lbl">Lưu thành…</span></button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button class="btn sec" type="button"><svg class="i"><use href="#i-import"/></svg>Nhập media</button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <div class="tb-group" role="group" aria-label="Lịch sử">
+      <button class="btn ico" type="button" aria-label="Hoàn tác" title="Hoàn tác (⌘Z)"><svg class="i"><use href="#i-undo"/></svg></button>
+      <button class="btn ico" type="button" aria-label="Làm lại" title="Làm lại (⇧⌘Z)" disabled><svg class="i"><use href="#i-redo"/></svg></button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <div class="tb-group collapse" role="group" aria-label="Chữ và phụ đề">
+      <button class="btn" type="button" title="Thêm chữ tại đầu phát"><svg class="i"><use href="#i-text"/></svg><span class="lbl">Thêm chữ</span></button>
+      <button class="btn" type="button" title="Nhập SRT"><svg class="i"><use href="#i-srt-in"/></svg><span class="lbl">Nhập SRT</span></button>
+      <button class="btn" type="button" title="Xuất SRT"><svg class="i"><use href="#i-srt-out"/></svg><span class="lbl">Xuất SRT</span></button>
+    </div>
+    <span class="tb-spacer"></span>
+    <button class="btn pri" type="button"><svg class="i"><use href="#i-export"/></svg>Xuất video</button>
+  </header>
+
+  <main class="workspace">
+    <!-- MEDIA BIN -->
+    <section class="panel" aria-labelledby="h-bin">
+      <div class="panel-head"><h2 id="h-bin">Thư viện media</h2><span class="pin" title="Đề xuất 2">2</span><span class="meta only-busy">5</span><span class="grow"></span>
+        <button class="btn sm ico" type="button" aria-label="Nhập media" title="Nhập media"><svg class="i"><use href="#i-plus"/></svg></button></div>
+      <div class="panel-body">
+        <div class="notice only-busy" role="alert"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg><p>Đã bỏ qua 1 tệp (không phải media được hỗ trợ).</p>
+          <button class="btn sm ico" type="button" aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <ul class="bin-list only-busy" aria-label="Thư viện media">
+          <li class="asset" draggable="true" aria-current="true"><span class="thumb sc sc-beach" aria-hidden="true"><span class="dur">0:24</span></span><span><span class="name">bai-bien-my-khe.mp4</span><span class="meta"><span class="d">0:24</span></span></span></li>
+          <li class="asset" draggable="true"><span class="thumb sc sc-bridge" aria-hidden="true"><span class="dur">0:41</span></span><span><span class="name">cau-rong-dem.mp4</span><span class="meta"><span class="d">0:41</span><span class="badge">4K</span></span></span></li>
+          <li class="asset" draggable="true"><span class="thumb sc sc-hoian" aria-hidden="true"><span class="dur">1:12</span></span><span><span class="name">pho-co-hoi-an.mov</span><span class="meta"><span class="d">1:12</span><span class="badge">VFR</span></span></span></li>
+          <li class="asset" draggable="true"><span class="thumb sc sc-interview" aria-hidden="true"><span class="dur">3:05</span></span><span><span class="name" title="Phỏng vấn bà Năm ở Sơn Trà.mov">Phỏng vấn bà Năm ở Sơn Trà.mov</span><span class="meta"><span class="d">3:05</span><span class="badge">4K</span><span class="badge">VFR</span></span></span>
+            <span class="job"><span class="bar" role="progressbar" aria-label="Bản proxy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i></i></span><span>Bản proxy 62%</span><button class="btn sm" type="button">Huỷ</button></span></li>
+          <li class="asset" draggable="true"><span class="thumb sc sc-audio" aria-hidden="true"><svg class="i"><use href="#i-music"/></svg><span class="dur">2:48</span></span><span><span class="name">nhac-nen-acoustic.m4a</span><span class="meta"><span class="d">2:48</span><span class="badge">AUDIO</span></span></span></li>
+        </ul>
+        <div class="empty only-empty"><p>Chưa có media. Nhập tệp hoặc kéo thả vào đây.</p><button class="btn sec" type="button"><svg class="i"><use href="#i-import"/></svg>Nhập media</button></div>
+      </div>
+    </section>
+
+    <!-- PREVIEW -->
+    <section class="panel preview" aria-labelledby="h-prev">
+      <div class="panel-head"><h2 id="h-prev">Xem trước</h2><span class="grow"></span><span class="meta" id="fmt">16:9 · 1920×1080 · 30 khung/giây</span></div>
+      <div class="panel-body">
+        <div class="stage">
+          <div class="frame" role="img" aria-label="Xem trước khung hình dự án">
+            <div class="sc sc-beach only-busy"></div>
+            <div class="ov-title only-busy">Đà Nẵng, tháng 10</div>
+            <div class="ov-sub only-busy">Ăn quả nhớ kẻ trồng cây, đường ưu ái ở Đà Nẵng</div>
+            <p class="stage-msg only-empty" role="status">Thêm clip vào dòng thời gian để xem trước.</p>
+          </div>
+        </div>
+        <div class="transport" role="group" aria-label="Điều khiển phát">
+          <button class="btn ico" type="button" id="stepBack" aria-label="Lùi một khung" title="Lùi một khung (←)"><svg class="i fill"><use href="#i-back"/></svg></button>
+          <button class="btn ico sec" type="button" id="play" aria-label="Phát" aria-pressed="false" title="Phát / Tạm dừng (Space)"><svg class="i fill"><use href="#i-play"/></svg></button>
+          <button class="btn ico" type="button" id="stepFwd" aria-label="Tiến một khung" title="Tiến một khung (→)"><svg class="i fill"><use href="#i-fwd"/></svg></button>
+          <span class="deck" aria-live="off"><b id="tc">00:10:06</b><span id="tcTotal">/ 01:04:00</span></span>
+          <input class="seek" id="seek" type="range" min="0" max="1920" step="1" value="306" aria-label="Vị trí đầu phát">
+        </div>
+      </div>
+    </section>
+
+    <!-- INSPECTOR -->
+    <aside class="panel" aria-labelledby="h-insp">
+      <div class="panel-head"><h2 id="h-insp">Thuộc tính</h2></div>
+      <div class="panel-body" id="insp">
+        <p class="empty only-empty">Chọn một mục trên dòng thời gian để chỉnh sửa.</p>
+        <div class="only-busy">
+          <div class="sel-card"><span class="thumb sc sc-beach" id="selThumb" aria-hidden="true"></span><span><b id="selName">bai-bien-my-khe.mp4</b><span id="selMeta">Video 1 · 00:00:00 → 00:18:00 · 18,0 giây</span></span></div>
+          <p class="hint" id="selNote" hidden>Bản demo chỉ vẽ Thuộc tính của clip video và clip âm thanh.</p>
+
+          <section class="isec" id="secFx" aria-labelledby="h-fx">
+            <h3 id="h-fx">Hiệu ứng</h3>
+            <div role="group" aria-labelledby="h-color">
+              <h4 id="h-color">Chỉnh màu</h4>
+              <div class="fld"><label for="f-br">Độ sáng (−1 … 1)</label><input class="num" id="f-br" inputmode="decimal" value="0,10"><input type="range" min="-1" max="1" step="0.05" value="0.1" aria-label="Độ sáng" data-for="f-br"></div>
+              <div class="fld"><label for="f-ct">Tương phản (0 … 2)</label><input class="num" id="f-ct" inputmode="decimal" value="1,15"><input type="range" min="0" max="2" step="0.05" value="1.15" aria-label="Tương phản" data-for="f-ct"></div>
+              <div class="fld"><label for="f-sat">Độ bão hoà (0 … 3)</label><input class="num" id="f-sat" inputmode="decimal" value="1,20"><input type="range" min="0" max="3" step="0.05" value="1.2" aria-label="Độ bão hoà" data-for="f-sat"></div>
+              <div class="sec-actions"><button class="btn sm" type="button"><svg class="i"><use href="#i-reset"/></svg>Đặt lại màu</button></div>
+            </div>
+            <div role="group" aria-labelledby="h-tr">
+              <h4 id="h-tr">Chuyển cảnh</h4>
+              <div class="fld"><label for="f-fi">Hiện dần từ đen (giây, 0 = tắt)</label><input class="num" id="f-fi" inputmode="decimal" value="1,0"></div>
+              <div class="fld"><label for="f-fo">Tối dần về đen (giây, 0 = tắt)</label><input class="num" id="f-fo" inputmode="decimal" value="0"></div>
+              <div class="fld"><label for="f-xf">Chồng mờ với clip sau (giây, 0 = tắt)</label><input class="num" id="f-xf" inputmode="decimal" value="1,0"></div>
+            </div>
+          </section>
+
+          <section class="isec" id="secAu" aria-labelledby="h-au">
+            <h3 id="h-au">Âm thanh</h3>
+            <div class="fld"><label for="f-cg">Âm lượng clip (dB)</label><input class="num" id="f-cg" inputmode="decimal" value="−3,0"><input type="range" min="-60" max="12" step="0.5" value="-3" aria-label="Âm lượng clip" data-for="f-cg"></div>
+            <div class="fld"><label for="f-tg">Âm lượng track “Video 1” (dB)</label><input class="num" id="f-tg" inputmode="decimal" value="0,0"><input type="range" min="-60" max="12" step="0.5" value="0" aria-label="Âm lượng track Video 1" data-for="f-tg"></div>
+            <div class="row2">
+              <div class="fld"><label for="f-afi">Mờ dần vào (giây)</label><input class="num" id="f-afi" inputmode="decimal" value="0,5"></div>
+              <div class="fld"><label for="f-afo">Mờ dần ra (giây)</label><input class="num" id="f-afo" inputmode="decimal" value="0,5"></div>
+            </div>
+            <button class="btn sec block" type="button" id="detach"><svg class="i"><use href="#i-detach"/></svg>Tách audio</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- TIMELINE -->
+    <section class="panel timeline-panel" aria-labelledby="h-tl">
+      <div class="panel-head">
+        <h2 id="h-tl">Dòng thời gian</h2><span class="pin" title="Đề xuất 1">1</span>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <div class="tl-tools" role="toolbar" aria-label="Công cụ dòng thời gian">
+          <button class="btn sm" type="button" title="Cắt tại đầu phát (S)"><svg class="i"><use href="#i-split"/></svg>Cắt</button>
+          <button class="btn sm" type="button" title="Xoá (Delete)"><svg class="i"><use href="#i-trash"/></svg>Xoá</button>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <button class="btn sm" type="button" aria-pressed="true" data-toggle><svg class="i"><use href="#i-magnet"/></svg>Bắt dính</button>
+          <button class="btn sm" type="button" aria-pressed="false" data-toggle><svg class="i"><use href="#i-ripple"/></svg>Xoá nối liền (ripple)</button>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="tb-group collapse" role="group" aria-label="Thêm track">
+            <button class="btn sm" type="button" title="+ Track video" aria-label="+ Track video"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-film"/></svg><span class="lbl">Track video</span></button>
+            <button class="btn sm" type="button" title="+ Track âm thanh" aria-label="+ Track âm thanh"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-music"/></svg><span class="lbl">Track âm thanh</span></button>
+            <button class="btn sm" type="button" title="+ Track chữ" aria-label="+ Track chữ"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-text"/></svg><span class="lbl">Track chữ</span></button>
+            <button class="btn sm" type="button" title="+ Track phụ đề" aria-label="+ Track phụ đề"><svg class="i"><use href="#i-plus"/></svg><svg class="i kind-i"><use href="#i-cc"/></svg><span class="lbl">Track phụ đề</span></button>
+          </span>
+        </div>
+        <span class="grow"></span>
+        <div class="zoom" role="group" aria-label="Thu phóng">
+          <button class="btn sm ico" type="button" id="zout" aria-label="Thu nhỏ" title="Thu nhỏ"><svg class="i"><use href="#i-zout"/></svg></button>
+          <span id="zlbl">18 px/giây</span>
+          <button class="btn sm ico" type="button" id="zin" aria-label="Phóng to" title="Phóng to"><svg class="i"><use href="#i-zin"/></svg></button>
+        </div>
+      </div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-canvas" id="tl"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="status">
+    <span><span class="proj">Vlog Đà Nẵng</span><span class="dot" aria-hidden="true"></span>chưa lưu</span>
+    <span id="fmt2">1920×1080 · 30 khung/giây</span>
+    <button class="btn sm warnlink only-busy" type="button"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Còn 1 media thiếu. Liên kết lại</button>
+    <span class="grow"></span>
+    <button class="btn sm" type="button">Giới thiệu</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const FPS = 30, DUR = 64;
+  let pps = 18;                 // px per second, the timeline zoom
+  let t = 10.2;                 // playhead, seconds
+  let selected = 'c1';
+  const tracks = [
+    { id: 't1', kind: 'text', name: 'Chữ 1', h: 36, flags: ['locked', 'hidden'], items: [{ id: 'x1', s: 2, e: 14, label: 'Đà Nẵng, tháng 10' }] },
+    { id: 's1', kind: 'subtitle', name: 'Phụ đề 1', h: 36, flags: ['locked', 'hidden'], items: [
+      { id: 'q1', s: 9, e: 13, label: 'Ăn quả nhớ kẻ trồng cây, đường ưu ái ở Đà Nẵng' }, { id: 'q2', s: 20, e: 24, label: 'Cầu Rồng về đêm' },
+      { id: 'q3', s: 40, e: 45, label: 'Phố cổ Hội An lên đèn' }, { id: 'q4', s: 52, e: 57, label: 'Hẹn gặp lại Đà Nẵng' }] },
+    { id: 'v1', kind: 'video', name: 'Video 1', h: 64, flags: ['muted', 'locked', 'hidden'], items: [
+      { id: 'c1', s: 0, e: 18, label: 'bai-bien-my-khe.mp4', scene: 'beach', fadeIn: 1 },
+      { id: 'c2', s: 18, e: 38, label: 'cau-rong-dem.mp4', scene: 'bridge' },
+      { id: 'c3', s: 38, e: 64, label: 'pho-co-hoi-an.mov', scene: 'hoian', fadeOut: 1.5 }], xfades: [{ at: 18, d: 1, from: 'c1' }] },
+    { id: 'a1', kind: 'audio', name: 'Âm thanh 1', h: 48, flags: ['muted', 'locked'], items: [{ id: 'm1', s: 0, e: 64, label: 'nhac-nen-acoustic.m4a', fadeIn: 2, fadeOut: 3 }] },
+  ];
+  const state = { muted: {}, locked: {}, hidden: {} };
+  const FLAG = {
+    muted: { on: 'Bật tiếng track', off: 'Tắt tiếng track', iOn: 'i-spk-off', iOff: 'i-spk' },
+    locked: { on: 'Mở khoá track', off: 'Khoá track', iOn: 'i-lock', iOff: 'i-unlock' },
+    hidden: { on: 'Hiện track', off: 'Ẩn track', iOn: 'i-eye-off', iOff: 'i-eye' },
+  };
+  const KIND_EDGE = { video: '--v-edge', audio: '--a-edge', text: '--t-edge', subtitle: '--s-edge' };
+  const pad = (n) => String(n).padStart(2, '0');
+  const tc = (sec) => { const f = Math.round(sec * FPS); return `${pad(Math.floor(f / FPS / 60))}:${pad(Math.floor(f / FPS) % 60)}:${pad(f % FPS)}`; };
+  const vn = (x, d = 1) => x.toFixed(d).replace('.', ',').replace('-', '−');
+  const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+  function waveSvg(it, w, h) {
+    const bars = [];
+    const env = (x) => { const s = x / pps; let g = 1; if (s < it.fadeIn) g = s / it.fadeIn; if (s > (it.e - it.s) - it.fadeOut) g = ((it.e - it.s) - s) / it.fadeOut; return Math.max(0, g); };
+    for (let x = 1; x < w; x += 3) {
+      const a = 0.35 + 0.3 * Math.abs(Math.sin(x * 0.11)) + 0.25 * Math.abs(Math.sin(x * 0.037 + 1.3)) * Math.abs(Math.cos(x * 0.0071));
+      const bh = Math.max(1, a * (h - 16) * env(x));
+      bars.push(`M${x} ${(h + 10 - bh) / 2}h2v${bh}h-2Z`);
+    }
+    const fi = it.fadeIn * pps, fo = w - it.fadeOut * pps;
+    return `<svg class="wave" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <path class="shade" d="M0 0H${fi}L0 ${h}Z M${fo} 0H${w}V${h}Z"/><path class="bars" d="${bars.join('')}"/>
+      <polyline class="gain" points="0,${h - 2} ${fi},4 ${fo},4 ${w},${h - 2}"/></svg>`;
+  }
+
+  function itemHtml(tr, it) {
+    const left = it.s * pps, w = (it.e - it.s) * pps, h = tr.h - 8;
+    const kindVi = { video: 'Clip', audio: 'Clip', text: 'Chữ', subtitle: 'Phụ đề' }[tr.kind];
+    let inner = '';
+    if (it.scene) inner += `<span class="tiles sc sc-${it.scene}" aria-hidden="true"></span>`;
+    if (tr.kind === 'audio') inner += waveSvg(it, w, h);
+    if (tr.kind === 'video' && it.fadeIn) inner += `<span class="fade in" style="width:${it.fadeIn * pps}px" title="Hiện dần từ đen: ${vn(it.fadeIn)} giây"><svg aria-hidden="true" viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="10" x2="10" y2="0"/></svg></span><span class="fade-knob" style="left:${it.fadeIn * pps}px" title="Đề xuất: kéo để chỉnh Hiện dần từ đen" aria-hidden="true"></span>`;
+    if (tr.kind === 'video' && it.fadeOut) inner += `<span class="fade out" style="width:${it.fadeOut * pps}px" title="Tối dần về đen: ${vn(it.fadeOut)} giây"><svg aria-hidden="true" viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="0" x2="10" y2="10"/></svg></span><span class="fade-knob" style="left:${w - it.fadeOut * pps}px" aria-hidden="true"></span>`;
+    const icn = tr.kind === 'text' ? icon('i-text') + ' ' : '';
+    inner += `<span class="lbl-chip">${icn}${esc(it.label)}</span><span class="grip s" title="Cắt đầu"></span><span class="grip e" title="Cắt cuối"></span>`;
+    return `<div class="item k-${tr.kind}" role="button" tabindex="0" data-id="${it.id}" data-track="${tr.id}" aria-pressed="${it.id === selected}" aria-label="${kindVi} ${esc(it.label)}" style="left:${left}px;width:${w}px;height:${h}px">${inner}</div>`;
+  }
+
+  function render() {
+    const lane = DUR * pps;
+    let ticks = '';
+    const step = pps >= 24 ? 1 : 1, major = pps >= 30 ? 2 : pps >= 12 ? 5 : 10;
+    for (let s = 0; s <= DUR; s += step) {
+      const isMajor = s % major === 0;
+      ticks += `<span class="tick${isMajor ? ' major' : ''}" style="left:${s * pps}px">${isMajor ? `<span>${Math.floor(s / 60)}:${pad(s % 60)}</span>` : ''}</span>`;
+    }
+    let html = `<div class="tl-row ruler-row"><div class="tl-head"></div><div class="tl-lane ruler" id="ruler" style="width:${lane}px" aria-label="Thước thời gian">${ticks}</div></div>`;
+    for (const tr of tracks) {
+      const flags = tr.flags.map((f) => {
+        const on = !!state[f][tr.id], d = FLAG[f];
+        return `<button class="btn sm ico" type="button" data-flag="${f}" data-tid="${tr.id}" aria-pressed="${on}" aria-label="${on ? d.on : d.off} ${tr.name}" title="${on ? d.on : d.off} ${tr.name}">${icon(on ? d.iOn : d.iOff)}</button>`;
+      }).join('');
+      let xf = '';
+      for (const x of tr.xfades || []) {
+        const w = Math.max(20, x.d * pps);
+        xf += `<button class="xfade" type="button" data-xf="${x.from}" style="left:${x.at * pps - w / 2}px;width:${w}px;top:14px;height:${tr.h - 28}px" aria-label="Chồng mờ ${vn(x.d)} giây giữa bai-bien-my-khe.mp4 và cau-rong-dem.mp4" title="Chồng mờ với clip sau: ${vn(x.d)} giây"><svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><line x1="1" y1="1" x2="9" y2="9"/><line x1="1" y1="9" x2="9" y2="1"/></svg></button>`;
+      }
+      const cls = `tl-row${state.hidden[tr.id] ? ' is-hidden' : ''}${state.locked[tr.id] ? ' is-locked' : ''}`;
+      const items = app.dataset.state === 'empty' ? [] : tr.items;
+      if (app.dataset.state === 'empty') xf = '';
+      html += `<div class="${cls}" style="height:${tr.h}px"><div class="tl-head"><span class="kind" style="background:var(${KIND_EDGE[tr.kind]})" aria-hidden="true"></span><span class="nm" title="${tr.name}">${tr.name}</span>${flags}</div>
+        <div class="tl-lane" style="width:${lane}px">${items.map((it) => itemHtml(tr, it)).join('')}${xf}</div></div>`;
+    }
+    html += `<div class="playhead" id="ph"></div>`;
+    const tl = document.getElementById('tl');
+    tl.style.width = `calc(var(--track-head) + ${lane}px)`;
+    tl.innerHTML = html;
+    document.getElementById('zlbl').textContent = `${pps} px/giây`;
+    paintTime();
+  }
+
+  function paintTime() {
+    const ph = document.getElementById('ph');
+    if (ph) ph.style.left = `calc(var(--track-head) + ${t * pps}px)`;
+    document.getElementById('tc').textContent = tc(t);
+    const seek = document.getElementById('seek');
+    seek.value = Math.round(t * FPS);
+    seek.style.setProperty('--p', `${(t / DUR) * 100}%`);
+  }
+
+  // selection
+  function select(id) {
+    selected = id;
+    document.querySelectorAll('.item').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.id === id)));
+    let it, tr;
+    for (const x of tracks) for (const y of x.items) if (y.id === id) { it = y; tr = x; }
+    if (!it) return;
+    document.getElementById('selName').textContent = it.label;
+    document.getElementById('selMeta').textContent = `${tr.name} · ${tc(it.s)} → ${tc(it.e)} · ${vn(it.e - it.s)} giây`;
+    document.getElementById('selThumb').className = `thumb sc ${it.scene ? 'sc-' + it.scene : 'sc-audio'}`;
+    const isVideo = tr.kind === 'video', isAudio = tr.kind === 'audio';
+    document.getElementById('secFx').hidden = !isVideo;
+    document.getElementById('secAu').hidden = !(isVideo || isAudio);
+    document.getElementById('detach').hidden = !isVideo;
+    document.getElementById('selNote').hidden = isVideo || isAudio;
+    document.querySelector('label[for="f-tg"]').textContent = `Âm lượng track “${tr.name}” (dB)`;
+  }
+  document.getElementById('tl').addEventListener('click', (e) => {
+    const flag = e.target.closest('[data-flag]');
+    if (flag) { const f = flag.dataset.flag, id = flag.dataset.tid; state[f][id] = !state[f][id]; render(); document.querySelector(`[data-flag="${f}"][data-tid="${id}"]`).focus(); return; }
+    const xf = e.target.closest('[data-xf]');
+    if (xf) { select(xf.dataset.xf); document.getElementById('f-xf').focus(); return; }
+    const it = e.target.closest('.item');
+    if (it) select(it.dataset.id);
+  });
+  document.getElementById('tl').addEventListener('keydown', (e) => {
+    const it = e.target.closest('.item');
+    if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(it.dataset.id); }
+  });
+  document.getElementById('tl').addEventListener('pointerdown', (e) => {
+    const r = e.target.closest('#ruler');
+    if (!r) return;
+    const box = r.getBoundingClientRect();
+    t = Math.max(0, Math.min(DUR, Math.round(((e.clientX - box.left) / pps) * FPS) / FPS));
+    paintTime();
+  });
+
+  // transport
+  let playing = false, last = 0;
+  const playBtn = document.getElementById('play');
+  function setPlaying(p) {
+    playing = p;
+    playBtn.setAttribute('aria-pressed', String(p));
+    playBtn.setAttribute('aria-label', p ? 'Tạm dừng' : 'Phát');
+    playBtn.querySelector('use').setAttribute('href', p ? '#i-pause' : '#i-play');
+    if (p) { last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    if (!playing) return;
+    t += (now - last) / 1000; last = now;
+    if (t >= DUR) t = 0;
+    paintTime();
+    requestAnimationFrame(tick);
+  }
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  const step = (d) => { setPlaying(false); t = Math.max(0, Math.min(DUR, (Math.round(t * FPS) + d) / FPS)); paintTime(); };
+  document.getElementById('stepBack').addEventListener('click', () => step(-1));
+  document.getElementById('stepFwd').addEventListener('click', () => step(1));
+  document.getElementById('seek').addEventListener('input', (e) => { t = Number(e.target.value) / FPS; paintTime(); });
+  document.getElementById('zin').addEventListener('click', () => { pps = Math.min(48, Math.round(pps * 1.5)); render(); });
+  document.getElementById('zout').addEventListener('click', () => { pps = Math.max(8, Math.round(pps / 1.5)); render(); });
+
+  // toggles and sliders
+  document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+  const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  document.querySelectorAll('#insp input[type="range"]').forEach((r) => {
+    const num = document.getElementById(r.dataset.for);
+    const dec = Number(r.step) < 0.1 ? 2 : 1;
+    fill(r);
+    r.addEventListener('input', () => { num.value = vn(Number(r.value), dec); num.removeAttribute('aria-invalid'); fill(r); });
+    num.addEventListener('change', () => {
+      const v = Number(num.value.replace('−', '-').replace(',', '.'));
+      if (!Number.isFinite(v) || num.value.trim() === '') { num.setAttribute('aria-invalid', 'true'); return; }
+      const c = Math.min(Number(r.max), Math.max(Number(r.min), v));
+      r.value = c; num.value = vn(c, dec); num.removeAttribute('aria-invalid'); fill(r);
+    });
+  });
+
+  // empty project: transport disabled and 00:00:00, as Transport.tsx does when the timeline has no item
+  function applyEmpty() {
+    const empty = app.dataset.state === 'empty';
+    for (const id of ['stepBack', 'play', 'stepFwd', 'seek']) document.getElementById(id).disabled = empty;
+    t = empty ? 0 : 10.2;
+    document.getElementById('tcTotal').textContent = empty ? '/ 00:00:00' : '/ 01:04:00';
+  }
+  // demo switches
+  const ASPECT = { 169: ['16:9 · 1920×1080 · 30 khung/giây', '1920×1080 · 30 khung/giây'], 916: ['9:16 · 1080×1920 · 30 khung/giây', '1080×1920 · 30 khung/giây'] };
+  document.querySelectorAll('.demo input').forEach((inp) => inp.addEventListener('change', () => {
+    app.dataset[inp.name === 'dir' ? 'dir' : inp.name] = inp.value;
+    if (inp.name === 'aspect') { document.getElementById('fmt').textContent = ASPECT[inp.value][0]; document.getElementById('fmt2').textContent = ASPECT[inp.value][1]; }
+    if (inp.name === 'state') { setPlaying(false); applyEmpty(); render(); }
+  }));
+
+  const q = new URLSearchParams(location.search);
+  for (const n of ['dir', 'aspect', 'state', 'notes']) {
+    const v = q.get(n), el = v && document.querySelector(`.demo input[name="${n}"][value="${v}"]`);
+    if (el) { el.checked = true; el.dispatchEvent(new Event('change')); }
+  }
+  render();
+  select(selected);
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,8 @@
-// Stub (P01). Owner: P13 (update:*).
+// update:* channels. Fixed answers from update-service.ts (no feed, no network).
+import { registerHandler } from '../ipc/ipc-router';
+import { checkForUpdate, installUpdate } from './update-service';
+
 export function registerUpdateIpc(): void {
-  // No channels yet: register-all-handlers answers every unregistered channel with INTERNAL "not implemented".
+  registerHandler('update:check', async () => checkForUpdate());
+  registerHandler('update:install', async () => installUpdate());
 }

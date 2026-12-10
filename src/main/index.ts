@@ -7,10 +7,23 @@ import { initLogger, log } from './logging/logger';
 import { mediaSchemeRegistration, registerMediaProtocolHandler } from './media/media-protocol';
 import { appPaths } from './paths/app-paths';
 import { allowAppDirectory, resolveAllowed } from './security/path-guard';
+import { blockedStartupSwitches, switchNames } from './security/startup-switch-guard';
 import { denyAllPermissions, installWebContentsHardening } from './security/web-contents-hardening';
 import { registerMainTestHook } from './test-hooks/main-test-hooks';
 import { appSchemeRegistration, registerAppProtocolHandler, rendererDir } from './window/app-protocol';
 import { createMainWindow, trustedOrigins } from './window/create-main-window';
+
+// Audit S-02/R-01: first statement, synchronous, before setName/whenReady. app.exit, not app.quit: before-quit can veto a quit.
+// app.exit is async: the rest of this module still runs, so 'activate' and 'ready' check startupRefused and do nothing.
+const blockedSwitches = blockedStartupSwitches(app.isPackaged, process.argv.slice(1));
+const startupRefused = blockedSwitches.length > 0;
+if (startupRefused) {
+  try {
+    process.stderr.write(`BETO refused command-line switches: ${switchNames(blockedSwitches).join(' ')}\n`);
+  } finally {
+    app.exit(1); // fail closed even when stderr throws (review L2)
+  }
+}
 
 app.setName('BETO');
 // BETO_USER_DATA_DIR is honoured only when not packaged (see app-paths.ts); apply it before anything reads userData.
@@ -25,12 +38,14 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 app.on('activate', () => {
+  if (startupRefused) return;
   if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
 });
 process.on('unhandledRejection', (reason) => log.error('unhandled rejection', { code: errorCode(reason) }));
 process.on('uncaughtException', (err) => log.error('uncaught exception', { code: errorCode(err) }));
 
 void app.whenReady().then(async () => {
+  if (startupRefused) return;
   for (const dir of [paths.userData, paths.logs, paths.autosave, paths.cache, paths.proxies, paths.thumbs, paths.waveforms, paths.exportTmp]) {
     mkdirSync(dir, { recursive: true });
   }

@@ -1,83 +1,58 @@
-# Phase 13 — Đóng gói DMG, ký Developer ID, notarize, notice LGPL, auto-update
+# Phase 13 — Đóng gói dùng cá nhân: `.app` ký ad-hoc, About + bảng giấy phép (chỉ mục)
+
+> Tên file giữ từ bản cũ để link không gãy. Từ 2026-12-06 phase này **không** có DMG phát hành, notarize, Developer ID hay auto-update (`PROJECT_STATUS.md:145`, mục "Personal use (owner 2026-12-06)").
 
 ## Context Links
-- FR-031 · NFR-009, NFR-010, NFR-014 · AC-034, AC-035, AC-042 · ADR-002, ADR-006 · OQ-003, OQ-008, OQ-014 · R-002
-- `docs/SYSTEM_ARCHITECTURE.md` Deployment view · `docs/TECHNICAL_DESIGN.md` Configuration and secrets · `docs/API_CONTRACT.md` `app:getInfo`, `update:*`
-- Báo cáo spike E5 (cách ký trong-ra-ngoài đã chạy) · phase-02 (`vendor/ffmpeg`, checker, `licenses/ffmpeg/SOURCE.md`) · phase-04 (`resolveFfmpegPaths` packaged) · plan.md Q1, Q4, Q5
+- FR-031 · NFR-009, NFR-010, NFR-013, NFR-014 · AC-034, AC-035, AC-042 (+ AC-038 chạy ở P14) · ADR-002, ADR-006 (cần thay, xem report) · OQ-003, OQ-008, OQ-014
+- Quyết định chủ sản phẩm: `PROJECT_STATUS.md:145` (dùng cá nhân, ký ad-hoc, tuỳ chọn cert tự ký, không notarize, không feed update, giữ About + bảng giấy phép, bundle ID `vn.beto.editor`)
+- Bằng chứng + câu hỏi: `reports/planner-261207-p13-personal-use-refresh.md` · spike E5: `reports/fullstack-developer-261113-spike-wave3-e3-e5.md`, `spike/sign/electron-builder.yml`
+- Nghĩa vụ LGPL: `licenses/ffmpeg/SOURCE.md` · cổng P02: `scripts/ffmpeg/{check-ffmpeg-buildconf,check-macho-bundle}.mjs`
 
 ## Overview
-- Priority P0 · Status pending · Effort M (1 dev, ~1,5 tuần). Chạy sau P06 trong cùng tuần 5-6, song song P07, P08.
-- Lát dọc: `npm run dist` → `.app` có `Resources/{bin,lib,licenses}` → ký mọi Mach-O lồng + app (hardened runtime) → notarize + staple → DMG + zip → máy sạch mở được; About hiển thị notice LGPL; app kiểm/tải/cài bản mới, từ chối bản ký sai.
+- Priority P0 · Status done 2026-12-09 (13a, 13b done; 13c tuỳ chọn chưa làm) · Effort tổng M (~4 ngày, 1 dev). Phụ thuộc P02, P04 (done). Chạy song song 11b/12b được: không chung file (xem 13b "Conflict Prevention").
+- Phần việc nằm ở 3 file con; file này không chứa bước.
 
-## Key Insights
-- `electron-updater` trên macOS cần target `zip` (Squirrel.Mac) cạnh `dmg`; Squirrel.Mac kiểm chữ ký bản tải khớp designated requirement của app đang chạy ⇒ đáp ứng "chữ ký sai thì từ chối".
-- Không thêm biến môi trường đổi feed trong code phát hành: bản test feed build bằng `-c.publish.url=http://127.0.0.1:8765/`.
-- Bundle ID `vn.beto.editor` + tên app `BETO` (đã chốt 2026-11-12, plan.md Q5) khoá đường dẫn Application Support và kênh update — KHÔNG đổi sau phát hành.
+| Phase | Nội dung | AC | Phụ thuộc | Effort |
+|---|---|---|---|---|
+| [13a](phase-13a-about-licence-table-app-info-update-stub.md) | `app:getInfo` thật → dialog About (phiên bản, FFmpeg, dòng configure, bảng giấy phép) → `update:*` trả giá trị cố định, không mạng | AC-034 (About) | P02, P04 | S-M (~1,5 ngày) |
+| [13b](phase-13b-adhoc-signed-app-build-verify-install.md) | `electron-builder` → `.app` ký ad-hoc, entitlements rỗng + fuses → `verify:dist` → script cài/rollback (kiểm chữ ký, staging) → smoke + luồng cập nhật = build lại | AC-034 (bundle), AC-035, AC-042 | 13a | M (~2 ngày; bất định: TCC/keychain khi ký lại, chép symlink dylib, App Management) |
+| [13c](phase-13c-optional-self-signed-cert-and-hardened-runtime-trial.md) | (tuỳ chọn) cert tự ký ghim hash SHA-1 + thử phương án B (hardened runtime, 2 entitlement, ≤ 30 phút) | — (không AC) | 13b bước 9 | S |
 
-## Requirements
-- Functional: `app:getInfo` trả `appVersion`, `ipcContractVersion`, `ffmpegVersion`, `ffmpegBuildconf`, `licensesDir`; About hiển thị FFmpeg LGPL 2.1+, link nguồn, dòng configure (AC-034); kiểm update 5 s sau khởi động (chỉ khi `app.isPackaged`), tải nền, cài khi khởi động lại; lỗi chữ ký → `UPDATE_SIGNATURE_INVALID`, không cài (AC-042).
-- Non-functional: `codesign --verify --deep --strict` pass, `spctl --assess --type execute` chấp nhận trên macOS 13 arm64 sạch, `ffmpeg`/`ffprobe` + dylib có hardened runtime (AC-035); `minimumSystemVersion: 13.0`, chỉ arm64 (NFR-014).
+## Key Insights (đọc code 2026-12-07)
+- `electron-builder` **chưa có** trong `package.json`; script `dist`/`verify:dist` (`package.json:34-35`) gọi công cụ và file chưa tồn tại. `electron` nằm ở `dependencies` (`package.json:40`): electron-builder 26.18.0 từ chối build (`spike/sign/node_modules/app-builder-lib/out/util/packageMetadata.js:114-121`).
+- electron-builder 26.18.0 (bản spike E5 đã chạy với Electron 45.3.0) nhận `identity: "-"` = ký ad-hoc và cảnh báo ad-hoc + `hardenedRuntime` cần `disable-library-validation` (`app-builder-lib/out/mac/MacTargetHelper.js:37-43`). Cert tự ký đi đường "non-Apple certificate" (`codeSign/macCodeSign.js:236-252`). Key `electronFuses` có sẵn (`configuration.d.ts:260,507-545`).
+- Stub chờ P13: `src/main/app/app-ipc.ts`, `src/main/update/update-ipc.ts` (kênh chưa đăng ký trả INTERNAL), `src/renderer/features/about/index.tsx` (Panel rỗng ở statusbar, `src/renderer/app/AppShell.tsx:25`).
+- Contract v4 đủ dùng, không đổi: `app:getInfo` (`src/shared/ipc-contract.ts:35`, lỗi duy nhất `FFMPEG_NOT_FOUND` theo `docs/API_CONTRACT.md:31`), `update:check/install` + event (`ipc-contract.ts:69-70,78-79`).
+- Bản đóng gói tìm ffmpeg ở `<resourcesPath>/bin` (`src/main/ffmpeg/ffmpeg-paths.ts:27`), mọi spawn qua `runProcess` (`src/main/ffmpeg/run-process.ts:44`). Main bundle `require("ajv/dist/2020.js")`, `require("ajv-formats")` (`out/main/index.js:26-27`) ⇒ asar phải chứa `node_modules` production.
+- Bản đóng gói chỉ nạp `app://beto` (`src/main/window/renderer-url.ts:4`, `create-main-window.ts:48`), file đọc từ `__dirname/../renderer` (`app-protocol.ts:14`) tức trong `app.asar`. About là dialog trong cửa sổ chính, không mở cửa sổ mới (`PROJECT_STATUS.md:79`).
 
-## Interfaces
-Consumes: `resolveFfmpegPaths` (P04); `check-ffmpeg-buildconf.mjs`, `vendor/ffmpeg/{bin,lib,licenses,ffmpeg-configure.txt}`, `licenses/ffmpeg/SOURCE.md` (P02); `registerHandler`, `sendToRenderer`, `IPC_CONTRACT_VERSION`, `log` (P01); script `dist`, `verify:dist` (P01).
-Produces:
-```ts
-// src/main/update/updater.ts
-startUpdater(): void          // no-op khi !app.isPackaged
-mapUpdaterError(e: Error): AppError   // lỗi chữ ký Squirrel → UPDATE_SIGNATURE_INVALID, mạng → UPDATE_NETWORK_ERROR
-// src/main/app/app-info.ts
-getAppInfo(): Promise<Result<IpcChannels['app:getInfo']['res']>>
-```
-Config key bắt buộc (`electron-builder.yml`):
-```yaml
-mac: { target: [dmg, zip], arch: [arm64], hardenedRuntime: true, minimumSystemVersion: "13.0",
-       entitlements: build/entitlements.mac.plist, notarize: true,
-       binaries: [Contents/Resources/bin/ffmpeg, Contents/Resources/bin/ffprobe] }
-extraResources: [{ from: vendor/ffmpeg/bin, to: bin }, { from: vendor/ffmpeg/lib, to: lib }, { from: licenses, to: licenses },
-                 { from: vendor/ffmpeg/ffmpeg-configure.txt, to: licenses/ffmpeg/ffmpeg-configure.txt }]
-publish: { provider: generic, url: <FEED_URL theo plan.md Q4> }
-```
+## Quyết định (planner chốt; cái cần chủ sản phẩm duyệt có câu hỏi trong report)
+- **D1 thêm devDependency `electron-builder` 26.18.0 (ghim chính xác) + chuyển `electron` 45.3.0 sang `devDependencies`.** Phương án khác: script tự chép `Electron.app` (0 dep) nhưng mất asar, asar integrity và fuses, tự viết ký trong-ra-ngoài. Khuyến nghị D1 (cùng công cụ D1 cũ của plan.md, đã chạy ở spike). **Chủ sản phẩm duyệt (Q1).**
+- **D2 `hardenedRuntime: false`** cho cả ad-hoc lẫn cert tự ký: cả hai không có Team ID nên library validation của hardened runtime chặn nạp `Electron Framework`/dylib ffmpeg; cách duy nhất giữ hardened runtime là entitlement `disable-library-validation` (audit 2026-11-13 cấm khi còn giả định Team ID; audit 2026-12-08 cho thử lại = phương án B, 13c bước 2-3). Đánh đổi: biến `DYLD_*` và gắn debugger có hiệu lực với tiến trình BETO (S-00 Low, chấp nhận). **Chủ sản phẩm + security-auditor duyệt (Q2, Q-A).**
+- **D3 target `dir`** (chỉ `dist/mac-arm64/BETO.app`), không DMG/zip; cài bằng script: kiểm `codesign --verify --deep --strict` + quarantine, `ditto` vào staging rồi đổi tên thành `/Applications/BETO.app` (bị từ chối ⇒ `~/Applications/BETO.app`, Q-B), bản cũ chuyển (không chép) sang `dist/app-backup/` (= rollback; S-03, S-04, S-08).
+- **D4 `update:check` → `{ available: false }`, `update:install` → `UPDATE_NOT_DOWNLOADED`**, không `electron-updater`, `publish: null` (không sinh `app-update.yml`). Contract v4, `IPC_CONTRACT_VERSION` giữ 4.
+- **D5 "Cập nhật" = build lại + cài đè** (AC-042 viết lại). Dữ liệu ở `~/Library/Application Support/BETO` (tên từ `productName`, `src/main/paths/app-paths.ts:12-14`) không bị chạm.
+- **D6 identity chọn bằng biến môi trường** `BETO_SIGN_IDENTITY` = SHA-1 40 hex của cert (trống = ad-hoc `-`; không dùng tên vì electron-builder chọn identity theo chuỗi con, `codeSign/macCodeSign.js:229`), số phiên bản thử bằng `BETO_BUILD_VERSION` (→ `-c.extraMetadata.version`); cả hai kiểm định dạng trong `scripts/release/run-electron-builder.mjs` rồi truyền bằng argv, không qua shell (S-06, S-07). Không sửa `package.json` để thử.
+- **D7 fuses đọc bằng parser riêng** trong `verify-dist.mjs`: sentinel đúng 1 lần, đọc byte độ dài (Electron 45.3.0 = 9, yêu cầu ≥ 8), đọc vị trí 0-7 theo chỉ số; không import gói bắc cầu `@electron/fuses` (S-05).
+- **D8 macOS 13 chỉ kiểm tĩnh** (`LSMinimumSystemVersion` 13.0 + `minos` 13.0 của ffmpeg/dylib); bỏ máy macOS 13 sạch vì chỉ có máy chủ sản phẩm (macOS 15.7.4). **Chủ sản phẩm xác nhận (Q4).**
+- **D9 bỏ** `.github/workflows/release.yml`, `tests/release/**`, icon riêng. **Entitlements tường minh:** `mac.entitlements` + `mac.entitlementsInherit` trỏ `build/entitlements.empty.plist` (`<dict/>` rỗng; thay `build/entitlements.mac.plist` cũ). Thiếu 2 key này electron-builder ký app và mọi Mach-O lồng bằng template có `allow-jit`, `allow-unsigned-executable-memory`, `disable-library-validation` (`mac/MacTargetHelper.js:146-171`, S-01 High). `verify:dist` check `entitlements`: 0 key ở mọi Mach-O khi không hardened runtime; chỉ `allow-jit` + `disable-library-validation` khi có (phương án B ở 13c, `build/entitlements.option-b.plist`). CI `ci-verify.yml` không đổi (job `scripts` tự chạy test mới).
 
-## Related Code Files
-- Modify (stub P01): `src/main/app/app-ipc.ts`, `src/main/update/update-ipc.ts`, `src/renderer/features/about/index.tsx`.
-- Create: `electron-builder.yml`, `build/{entitlements.mac.plist,icon.icns}`, `scripts/release/{verify-dist-signing.sh,publish-release.md}`, `.github/workflows/release.yml`, `src/main/app/app-info.ts`, `src/main/update/updater.ts`, `src/renderer/features/about/{AboutDialog.tsx,locales/vi.json,locales/en.json}`, `src/renderer/features/update/{UpdateToast.tsx,locales/vi.json,locales/en.json}`, `tests/unit/main/{app-info,updater}.test.ts`, `tests/e2e/about/about.spec.ts`, `tests/release/{update-feed-server.mjs,update-flow-runbook.md,clean-machine-checklist.md}`.
+## Success Criteria (AC → bước → lệnh → ngưỡng)
+| AC | Bước | Lệnh | Ngưỡng PASS |
+|---|---|---|---|
+| AC-034 (About) | 13a/6-8 | `npm run test:unit -- tests/unit/renderer/about` · `npm run e2e:locked -- tests/e2e/about` | About hiện `FFmpeg 9.0.2`, `LGPL-2.1-or-later`, URL nguồn + sha256 khớp `licenses/ffmpeg/SOURCE.md`, dòng configure có `--enable-videotoolbox`, không có `--enable-gpl`/`--enable-nonfree` |
+| AC-034 (bundle) | 13b/7 | `npm run verify:dist -- dist/mac-arm64/BETO.app` | `[check-ffmpeg-buildconf] exit 0`, `[check-macho-bundle] exit 0`, `[licence-files] exit 0` |
+| AC-035 | 13b/7, 13b/9 | `npm run verify:dist -- dist/mac-arm64/BETO.app` rồi `npm run verify:dist -- "$DEST"` (`/Applications/BETO.app`, bị từ chối ⇒ `~/Applications/BETO.app`, Q-B); `open "$DEST"` | exit 0 cả hai (gồm `[entitlements] exit 0`); không hộp thoại Gatekeeper; `main.log` có `BETO starting {"version":"0.1.0","packaged":true}`, 0 dòng `renderer failed to load` |
+| AC-042 | 13a/5, 13b/10 | `npm run test:unit -- tests/unit/main/update` · `BETO_BUILD_VERSION=0.1.1 npm run dist` + `node scripts/release/install-local-app.mjs dist/mac-arm64/BETO.app` | About = 0.1.1, project `ac042` còn trong danh sách gần đây và mở được; `dist/app-backup/BETO-0.1.0.app` tồn tại; cài lại bản backup ⇒ About = 0.1.0, project mở được; `update:check` = `{available:false}` |
 
-## Implementation Steps
-Lệnh là script npm do P01 định nghĩa. Ký/notarize cần chứng chỉ trong keychain + biến `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` (không commit).
-1. Test `tests/unit/main/app-info.test.ts`: `test_appInfo_parses_ffmpeg_version_9_0_2_and_buildconf`, `test_appInfo_missing_binary_returns_FFMPEG_NOT_FOUND`. Chạy `npm run test:unit -- tests/unit/main/app-info.test.ts`. Expected: FAIL. Viết `app-info.ts` + nối `app-ipc.ts`. Expected: PASS.
-2. Test `updater.test.ts`: `test_mapUpdaterError_squirrel_code_signature_message_returns_UPDATE_SIGNATURE_INVALID`, `test_mapUpdaterError_enotfound_returns_UPDATE_NETWORK_ERROR`, `test_startUpdater_not_packaged_is_noop`. FAIL → viết `updater.ts` + `update-ipc.ts` (`update:check`, `update:install` → `quitAndInstall`; event `update:available`, `update:downloaded`) → PASS.
-3. About + toast update. E2E `tests/e2e/about/about.spec.ts`: `test_about_shows_lgpl_notice_source_link_and_configure_line` (AC-034 phần About; configure line khớp `vendor/ffmpeg/ffmpeg-configure.txt`). Chạy `npm run test:e2e -- tests/e2e/about`. Expected: FAIL trước, PASS sau.
-4. `electron-builder.yml` (khoá ở mục Interfaces), entitlements tối thiểu (`com.apple.security.cs.allow-jit`). Chạy `npm run dist`. Expected: `dist/*.dmg`, `dist/*.zip`, `latest-mac.yml`; ghi kích thước DMG (OQ-014).
-5. `scripts/release/verify-dist-signing.sh BETO.app`: `codesign --verify --deep --strict --verbose=2`; với từng file trong `Contents/Resources/{bin,lib}`: `codesign -dv` có `flags=0x10000(runtime)`; `spctl --assess --type execute -vv`; `xcrun stapler validate <dmg>`; `node scripts/ffmpeg/check-ffmpeg-buildconf.mjs <app>/Contents/Resources/bin/ffmpeg` và `node scripts/ffmpeg/check-macho-bundle.mjs <app>/Contents/Resources` (S-07, chạy với `env -u DYLD_LIBRARY_PATH -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_INSERT_LIBRARIES`; mỗi check in `[<tên>] exit <n>`, check nào ≠ 0 ⇒ script exit ≠ 0); có `Contents/Resources/licenses/ffmpeg/{LGPL-2.1.txt,ffmpeg-configure.txt}`. Chạy `npm run verify:dist -- dist/mac-arm64/BETO.app`. Expected: exit 0 (AC-034 bundle, AC-035 phần máy build). Kiểm S-07: `mv vendor/ffmpeg vendor/ffmpeg.off && npm run verify:dist -- dist/mac-arm64/BETO.app; mv vendor/ffmpeg.off vendor/ffmpeg` ⇒ vẫn exit 0 và in `[check-ffmpeg-buildconf] exit 0`, `[check-macho-bundle] exit 0` (chứng minh check đọc binary trong bundle, không đọc `vendor/`).
-6. `tests/release/clean-machine-checklist.md`: cài DMG trên macOS 13 arm64 sạch (VM hoặc máy mượn), mở app không cảnh báo, chạy lại `spctl`/`codesign` (AC-035). Người phát hành chạy, ghi kết quả vào `testing/TEST_REPORT.md`.
-7. `tests/release/update-feed-server.mjs` + `update-flow-runbook.md` (AC-042, chạy trên máy M1): build v0.1.0 và v0.1.1 với `-c.publish.url=http://127.0.0.1:8765/`; phục vụ v0.1.1 → mở v0.1.0 → thấy "Có bản mới" → tải xong → khởi động lại = 0.1.1. Lần 2: ký lại zip v0.1.1 bằng chữ ký ad-hoc (`codesign --force --deep -s -`), cập nhật `sha512` trong `latest-mac.yml` → app báo `UPDATE_SIGNATURE_INVALID`, vẫn 0.1.0.
-8. `.github/workflows/release.yml`: chỉ `workflow_dispatch`, environment `release` có reviewer (CLAUDE.md §7), runner macOS arm64; secrets: chứng chỉ p12 base64 + mật khẩu, API key notarize; bước: build FFmpeg (cache) → checker → `npm run dist` → `npm run verify:dist` → upload artifact. Upload lên feed là bước tay trong `scripts/release/publish-release.md` (kèm tarball nguồn FFmpeg + configure line cùng host, NFR-009).
+## Risk Assessment (chi tiết ở từng file con)
+- Gatekeeper chặn app ad-hoc **khi có** `com.apple.quarantine` (tải về, AirDrop) → chỉ cài từ `dist/` cục bộ; `verify:dist` fail nếu bundle có xattr này.
+- Ký lại ad-hoc đổi `cdhash` ⇒ quyền TCC (Desktop/Documents/Downloads, ổ ngoài) và mục keychain "BETO Safe Storage" hỏi lại sau mỗi lần build → cert tự ký (13c bước 1) giữ designated requirement ổn định.
 
-## Todo List
-- [ ] app-info · [ ] updater + IPC · [ ] About + toast + e2e AC-034 · [ ] electron-builder + dist
-- [ ] verify-dist-signing · [ ] checklist máy sạch AC-035 · [ ] runbook update AC-042 · [ ] release workflow + publish runbook
-
-## Success Criteria
-- `npm run test:unit -- tests/unit/main/app-info.test.ts tests/unit/main/updater.test.ts`, `npm run test:e2e -- tests/e2e/about`, `npm run verify:dist -- <app>` PASS.
-- Checklist máy sạch (AC-035) và runbook update (AC-042) có kết quả PASS ghi trong `testing/TEST_REPORT.md`.
-
-## Risk Assessment
-- Notarize từ chối vì dylib lồng chưa ký runtime → liệt kê dylib trong `mac.binaries` hoặc ký trước bằng `codesign --options runtime` trong `afterPack`; kết quả spike E5 là chuẩn.
-- Thiếu tài khoản Apple (plan.md Q1) → bước 4-8 BLOCKED; vẫn làm được bước 1-3.
-- Đổi bundle ID sau phát hành → mất dữ liệu + gãy update (plan.md Q5).
-
-## Security Considerations
-- Chứng chỉ, API key notarize chỉ trong keychain máy ký hoặc secrets của environment `release`; không in ra log. Feed chỉ HTTPS (trừ feed test localhost). Release cần người duyệt.
-- Bổ sung (audit `reports/security-auditor-261113-p01-trust-boundary.md`, owner duyệt 2026-11-13):
-  - Electron fuses: `RunAsNode=false`, `EnableNodeOptionsEnvironmentVariable=false`, `EnableNodeCliInspectArguments=false`, `EnableEmbeddedAsarIntegrityValidation=true` + `OnlyLoadAppFromAsar=true` (asar bật), `GrantFileProtocolExtraPrivileges=false`, `EnableCookieEncryption=true`; `verify:dist` assert fuses.
-  - Hardened runtime chỉ entitlement `allow-jit`; KHÔNG `allow-dyld-environment-variables`, KHÔNG `disable-library-validation`. ffmpeg/ffprobe + dylib ký cùng Team ID (layout `@rpath` đã đúng từ P02, không cần `install_name_tool`). Chạy lại gate giấy phép P02 trên bundle; `minos` của ffmpeg phải là 13.0.
-  - Giữ `check:test-hooks` trong `dist`. Ghim GitHub Actions theo SHA.
-  - Renderer phục vụ qua `app://beto` từ trong `app.asar` chưa được kiểm (code review P01 Re-review 2): e2e trên `.app` đã đóng gói phải assert `location.origin === 'app://beto'` và `fetch('app://beto/index.html')` trả 200.
-- Bổ sung (audit `reports/security-auditor-261114-t014-filters-ssim-m2.md`, owner duyệt 2026-11-14):
-  - S-07: gate T-014 hiện chỉ chạy trên `vendor/ffmpeg` (`ffmpeg:check-license`, CI `ffmpeg-build.yml`), còn `ffmpeg -filters` liệt kê filter của `libavfilter.dylib` nạp qua `@rpath` ⇒ dylib sai chép vào `Resources/lib` lọt qua. `verify:dist` (`scripts/release/verify-dist-signing.sh`, bước 5) PHẢI chạy `check-ffmpeg-buildconf.mjs <app>/Contents/Resources/bin/ffmpeg` VÀ `check-macho-bundle.mjs <app>/Contents/Resources` trên app ĐÃ đóng gói, `DYLD_*` đã unset; bất kỳ check ≠ 0 ⇒ `verify:dist` ≠ 0 và workflow release dừng trước upload artifact. Kiểm: lệnh `mv vendor/ffmpeg …` ở bước 5.
-
-## Conflict Prevention
-- Song song P07/P08: chỉ ghi file gốc đóng gói, `build/**`, `scripts/release/**`, `release.yml`, `src/main/{app,update}/**`, `features/{about,update}/**`, test release/about. Không sửa `package.json` (script đã có từ P01).
-
-## Rollback
-- Bản lỗi đã lên feed: trỏ `latest-mac.yml` về bản trước (`scripts/release/publish-release.md` mục Rollback). Người đã cập nhật giữ bản mới (updater không hạ cấp) ⇒ phát hành bản vá số cao hơn. Dữ liệu người dùng (project, autosave) không đổi giữa bản vì schemaVersion vẫn 1.
+## Owner duyệt (2026-12-08)
+- Q1 duyệt D1: `electron-builder` 26.18.0 ghim chính xác + `electron` sang devDependencies, chỉ đổi `package.json` ở bước 1 của 13b.
+- Q2 duyệt D2 (`hardenedRuntime: false`) có điều kiện: security-auditor duyệt plan 13b trước khi bắt đầu 13b; kết quả báo chủ sản phẩm trước khi build app.
+- Q3 bắt đầu ad-hoc; cert tự ký (13c bước 1) chỉ làm khi hộp thoại hỏi quyền gây phiền.
+- Q4 duyệt D8: macOS 13 chỉ kiểm tĩnh.
+- Điều kiện bảo mật (2026-12-08, `reports/security-auditor-261208-p13-hardened-runtime-off.md`): Q-A giữ D2, thử phương án B sau AC-035 (≤ 30 phút, bản sao); Q-B thử `/Applications` trước, lùi về `~/Applications`, không để quyền App Management; Q-C "Always Allow" chỉ khi `verify:dist` ghim hash cert. 13b bắt đầu sau khi security-auditor xác nhận lại 0 Critical/High.
+- Plan 13b đã sửa theo S-01..S-08 + Q-A/Q-B/Q-C (2026-12-08): bảng finding → bước → lệnh ở `reports/planner-261208-p13b-security-amend.md`; S-02 thành P14 bước 8; bước tuỳ chọn (cert, phương án B) tách sang 13c.

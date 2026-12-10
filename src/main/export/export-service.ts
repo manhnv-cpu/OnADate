@@ -11,13 +11,17 @@ import { presetMatchesAspect } from '@shared/export-presets';
 import { fail, ok } from '@shared/app-error';
 import type { ExportRequest, JobId, Result } from '@shared/ipc-contract';
 import { checkProjectConstraints } from '@shared/project/project-constraints';
+import { frameToUs } from '@shared/time';
 import { log } from '../logging/logger';
 import { logCode } from '../jobs/error-code';
 import { JobResultError, JobRunnerClosedError } from '../jobs/job-errors';
 import type { JobRunner } from '../jobs/job-types';
 import { resolveAllowed } from '../security/path-guard';
+import { guardAudioPass } from './export-audio-guard';
+import type { ProbeAudioPass } from './export-audio-guard';
 import { buildExportJobSpec } from './export-job-spec';
 import { enqueueExportJob } from './export-power-blocker';
+import { checkRasters } from './export-raster-check';
 import { exists, finalizeExportOutput, isInput, uniquePartPath } from './export-publish';
 import type { PowerSaveBlockerLike } from './export-power-blocker';
 
@@ -31,6 +35,8 @@ export interface ExportServiceDeps {
   segmentRule?: SegmentRule;
   /** Tests only: the random part of the `.part` name (default: 6 random bytes as hex). */
   partSuffix?: () => string;
+  /** Tests only: reads the audio pass file for the T-065 guard. Production uses ffprobe (probeAudioPass). */
+  probeAudio?: ProbeAudioPass;
 }
 
 export { finalizeExportOutput } from './export-publish';
@@ -60,19 +66,23 @@ export function createExportService(d: ExportServiceDeps): { start(r: ExportRequ
     return ok(paths);
   }
 
+  /** One at a time (checkRasters capped the total, this keeps the disk and the page cache from taking all of it at once). `wx`: never over an existing file. */
   async function writeRasters(r: ExportRequest, tmpDir: string): Promise<RasterRef[]> {
-    return Promise.all(r.rasters.map(async (x) => {
-      const path = join(tmpDir, `raster-${x.refId}.png`);
+    const written: RasterRef[] = [];
+    for (const x of r.rasters) {
+      const path = join(tmpDir, `raster-${x.refId}.png`); // refId is a uuid, proven by the request schema
       await writeFile(path, x.png, { flag: 'wx', mode: 0o600 });
-      return { refId: x.refId, path, width: x.width, height: x.height };
-    }));
+      written.push({ refId: x.refId, path, width: x.width, height: x.height });
+    }
+    return written;
   }
 
   async function run(r: ExportRequest): Promise<Result<{ jobId: JobId }>> {
     if (!presetMatchesAspect(r.presetId, r.project.settings.aspect)) return refuse('preset-aspect', 'The preset does not match the project aspect');
     if (checkProjectConstraints(r.project).length > 0) return refuse('project-invalid');
-    // S-03: until P10 checks each refId against the project's text overlays and cues (and caps the bytes), a raster is not accepted
-    if (r.rasters.length > 0) return refuse('rasters-unsupported');
+    // S-03: every picture is one the project shows, a real PNG of the declared size, within the byte caps (nothing is written before this)
+    const rasterVerdict = checkRasters(r);
+    if (!rasterVerdict.ok) return rasterVerdict;
     const found = d.resolvePaths?.();
     if (found && !found.ok) return fail('FFMPEG_NOT_FOUND', 'The bundled ffmpeg is missing or not executable');
     const output = resolveAllowed(r.outputPath, 'write');
@@ -104,11 +114,13 @@ export function createExportService(d: ExportServiceDeps): { start(r: ExportRequ
       if (present && isInput(output, inputs)) return await discard(tmpDir).then(() => fail('EXPORT_OUTPUT_EXISTS', 'The output file is also an input of this project: export to another name', { reason: 'is-input' }));
       for (const f of plan.extraFiles) await writeFile(f.path, f.contents, { flag: 'wx', mode: 0o600 });
       const dir = tmpDir;
+      const started: { jobId?: JobId } = {}; // set right after enqueue; onSuccess runs after the job's steps, so it is there by then (only used in a log line)
       const spec = buildExportJobSpec(plan, {
         partPath,
         tmpDir: dir,
         extraTempPaths: rasters.map((x) => x.path),
         onSuccess: async () => {
+          await guardAudioPass(plan.audio, { frameUs: frameToUs(1, r.project.settings.fps), probe: d.probeAudio, jobId: started.jobId }); // before anything is published (T-065)
           const published = await finalizeExportOutput(partPath, output, inputs, r.overwrite);
           if (!published.ok) throw new JobResultError(published.error);
           return { outputPath: output };
@@ -121,7 +133,8 @@ export function createExportService(d: ExportServiceDeps): { start(r: ExportRequ
           }
         },
       });
-      return ok({ jobId: enqueueExportJob(d.runner, d.blocker, spec) });
+      started.jobId = enqueueExportJob(d.runner, d.blocker, spec);
+      return ok({ jobId: started.jobId });
     } catch (err) {
       log.error('export could not start', { code: logCode(err) });
       if (tmpDir) await discard(tmpDir);

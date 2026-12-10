@@ -73,7 +73,7 @@ Lệnh từ `package.json`: `test:unit`, `test:integration` (dưới `run-awake.
 - [ ] S1-S2 planSegments · [ ] S3 runJobSteps · [ ] S4 runner (chỉ thêm) · [ ] S5 compile theo đoạn · [ ] S6-S7 job spec + blocker · [ ] S8 dọn dẹp · [ ] S9 mối nối · [ ] S10 perf · [ ] S11
 
 ## Success Criteria
-- S1-S11 PASS; test cũ `tests/unit/main/jobs/**` PASS không sửa; AC-030 (M2; M1 ở T-025/P14), AC-032, AC-033 PASS với nhiều đoạn; AC-036/037 PASS qua mọi mối nối.
+- S1-S11 PASS; test cũ `tests/unit/main/jobs/**` PASS không sửa; AC-030 (máy chuẩn M2 16 GB; bản đủ chữ ở P14), AC-032, AC-033 PASS với nhiều đoạn; AC-036/037 PASS qua mọi mối nối.
 
 ## Risk Assessment
 - Đoạn thiếu/thừa 1 khung (làm tròn `-t`/`fps`) ⇒ S9 bắt; giảm thiểu: cho input dư 1 khung nguồn ở cuối đoạn, `-frames:v` cắt đúng.

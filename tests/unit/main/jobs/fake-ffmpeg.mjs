@@ -5,10 +5,12 @@
 //   hang-silent      no output at all, SIGTERM ends it
 //   die-signal       one progress block, then kills itself with SIGKILL
 //   needs-progress   exits 3 unless argv has `-progress pipe:1` (the runner must ask for progress on stdout), else one block + exit 0
+//   stdout-bytes     writes --bytes=<n> bytes to stdout (byte i = i % 251), exit 0 (a still frame on pipe:1)
 //   fail-exit        25 noise lines + an echoed expression on stderr, exit --exit (default 1)
 // Options valid in every mode: `--part=<file>` is created first so tests can check the runner deletes it;
 // `--argvOut=<file>` receives the argv as JSON; `--log=<file>` gets one line per start (the last argv entry);
 // `--writeLast=<n>` writes n bytes into the last argv entry (ffmpeg's output path) so a job can succeed for real.
+import { Buffer } from 'node:buffer';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { setInterval, setTimeout } from 'node:timers';
@@ -57,6 +59,10 @@ if (mode === 'ok') {
 } else if (mode === 'die-signal') {
   block(1000);
   setTimeout(() => process.kill(process.pid, 'SIGKILL'), 20);
+} else if (mode === 'stdout-bytes') {
+  const bytes = Buffer.alloc(Number(opts.bytes ?? 0));
+  for (let i = 0; i < bytes.length; i++) bytes[i] = i % 251;
+  process.stdout.write(bytes, () => process.exit(0));
 } else if (mode === 'fail-exit') {
   for (let i = 0; i < 25; i++) process.stderr.write(`noise line ${i} /Users/u/clip${i}.mp4\n`);
   process.stderr.write("Error when parsing the expression 'SECRET_LINE_1 top secret\n");

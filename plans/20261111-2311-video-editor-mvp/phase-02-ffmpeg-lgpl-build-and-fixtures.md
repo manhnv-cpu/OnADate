@@ -69,7 +69,7 @@ Create: `scripts/ffmpeg/{build-ffmpeg-lgpl.sh,configure-flags.txt,ffmpeg-9.0.2.s
 - Mọi fixture trong bảng sinh được trên máy dev và runner CI đã chọn.
 
 ## Risk Assessment
-- VideoToolbox không chạy trên runner ảo → fixture/integration chuyển runner tự host M1 (plan.md D4).
+- VideoToolbox không chạy trên runner ảo → fixture/integration chuyển runner tự host Apple Silicon (plan.md D4).
 - Build FFmpeg 10-20 phút → cache theo hash script.
 - Thiếu filter màu đã chọn → checker báo `missing`, quay lại báo cáo spike (OQ-016).
 

@@ -10,7 +10,7 @@ BETO đóng gói `ffmpeg` và `ffprobe` (FFmpeg 9.0.2) **liên kết động** v
 | Upstream | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
 | sha256 | `8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e` (ghim trong `scripts/ffmpeg/ffmpeg-9.0.2.sha256`, script build kiểm mỗi lần chạy) |
 | Chữ ký `.asc` | Chưa kiểm bằng `gpg --verify` (máy dev không có `gpg`, không cài thêm). Hai lần tải độc lập từ ffmpeg.org (spike P00 và P02) cho cùng sha256. Việc cần làm: một lần `gpg --verify` trên máy có `gpg` trước phát hành. |
-| URL bản sao nguồn do BETO phát hành | chờ chủ sản phẩm (plan.md Q4 static HTTPS bucket) |
+| Bản sao nguồn | Không có: BETO không phát hành (dùng cá nhân, chủ sản phẩm 2026-12-06); nguồn là tarball upstream ở dòng trên, khớp sha256 |
 
 ## Dòng configure (nguồn duy nhất: `scripts/ffmpeg/configure-flags.txt`)
 

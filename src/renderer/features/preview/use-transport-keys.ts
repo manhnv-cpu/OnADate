@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
 import { timelineDurationUs } from '@shared/project/timeline-index';
+import { isModalOpen } from '../../lib/modal-open-guard';
 import { playbackStore } from '../../state/playback-store';
 import { projectStore } from '../../state/project-store';
 import { isEditableTarget } from '../timeline/timeline-keymap';
 import { resolveTransportKey, stepFrameUs } from './transport-model';
 
-/** Space plays/pauses, Left/Right step one frame (and pause). Typing in a field, a focused button or a focused slider keep their own keys. */
+/** Space plays/pauses, Left/Right step one frame (and pause). Nothing happens while a modal dialog is open. Typing in a field, a focused button or a focused slider keep their own keys. */
 export function useTransportKeys(): void {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
+      if (isModalOpen()) return;
       const project = projectStore.getState().project;
       const target = e.target instanceof HTMLElement ? e.target : null;
       const action = resolveTransportKey(e, {

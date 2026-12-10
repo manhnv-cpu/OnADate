@@ -1,11 +1,13 @@
-.export-overlay { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); }
-.export-dialog { display: grid; gap: 12px; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: #1f2026; border: 1px solid #3a3d47; border-radius: 8px; }
+.export-overlay { position: fixed; inset: 0; z-index: 56; display: grid; place-items: center; background: var(--scrim); }
+.export-dialog { display: grid; gap: 12px; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); }
 .export-dialog h2 { margin: 0; font-size: 15px; }
-.export-dialog fieldset { display: grid; gap: 6px; margin: 0; padding: 8px 10px; border: 1px solid #2c2e35; border-radius: 6px; }
+.export-dialog fieldset { display: grid; gap: 6px; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); }
 .export-choice { display: flex; align-items: center; gap: 8px; }
 .export-progress { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .export-progress progress { flex: 1; min-width: 120px; }
-.export-result { margin: 0; font-size: 12px; color: #a9acb8; }
-.export-error { color: #ff8a80; }
-.export-overwrite { display: grid; gap: 8px; padding: 6px 8px; border: 1px solid #6b5a2a; border-radius: 6px; background: #2a251a; color: #ffd98a; font-size: 12px; }
+.export-result { margin: 0; font-size: 12px; color: var(--tx2); }
+.export-error { color: var(--danger); }
+/* export finished: --ok on --ok-bg (the testid export-done is unchanged) */
+.export-done { padding: 6px 8px; border-radius: var(--r-md); background: var(--ok-bg); color: var(--ok); }
+.export-overwrite { display: grid; gap: 8px; padding: 6px 8px; border: 1px solid var(--warn-line); border-radius: var(--r-md); background: var(--warn-bg); color: var(--warn); font-size: 12px; }
 .export-actions { display: flex; justify-content: flex-end; gap: 8px; }

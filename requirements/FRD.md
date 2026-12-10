@@ -42,10 +42,12 @@ Nguồn: `requirements/BRD.md`, `PROJECT_STATUS.md` (Q0-Q9), báo cáo [BS]/[RS]
 | ID | Yêu cầu | Ưu tiên |
 |---|---|---|
 | FR-014 | Thêm text overlay: nội dung, font (đóng gói), cỡ, màu, nền, căn lề, vị trí, khoảng thời gian. | M |
-| FR-015 | Import SRT (UTF-8) vào track phụ đề; dòng lỗi được báo kèm số dòng, phần còn lại vẫn nhập. | M |
+| FR-015 | Import SRT (UTF-8) vào track phụ đề; dòng lỗi được báo kèm số dòng, phần còn lại vẫn nhập. Giới hạn: file tối đa 10 MiB và 20000 cue hợp lệ; danh sách dòng lỗi báo tối đa 200 dòng, phần dư bị bỏ im lặng. | M |
 | FR-016 | Sửa nội dung/thời gian cue, thêm/xoá cue, chỉnh style chung của track phụ đề. | M |
 | FR-017 | Export track phụ đề ra file SRT. | S |
-| FR-018 | Burn-in phụ đề vào video khi export (mặc định bật, BR-009), dùng chung bộ raster chữ với preview (ADR-005). | M |
+| FR-018 | Burn-in phụ đề vào video khi export (mặc định bật, tắt được cho từng lần export, BR-009), dùng chung bộ raster chữ với preview (ADR-005). | M |
+
+> Ghi chú (chủ sản phẩm duyệt 2026-11-27, ADR-005 Amendment; đã có trong code từ P10): phụ đề đặt cố định ở x 0,5, y 0,9, căn giữa (schema v1 không có vị trí riêng cho cue; MVP không có vị trí theo cue hay theo track). Encoding SRT nhận được theo OQ-012: UTF-8 có/không BOM và UTF-16 LE/BE có BOM (FR-015 ghi UTF-8 là mức tối thiểu); encoding khác báo `SRT_ENCODING_UNSUPPORTED`. Ảnh chữ và phụ đề được vẽ ở kích thước preset khi export: 1080p = 1920×1080, 720p = 1280×720, dọc = 1080×1920. Phụ đề rất dày cộng nhiều clip trong một đoạn export có thể bị từ chối `too-many-inputs` (trần 64 input video mỗi đoạn); chấp nhận ở MVP, đo lại ở P14.
 
 ### Audio
 | ID | Yêu cầu | Ưu tiên |
@@ -69,9 +71,9 @@ Nguồn: `requirements/BRD.md`, `PROJECT_STATUS.md` (Q0-Q9), báo cáo [BS]/[RS]
 ## Non-functional requirements (NFR-NNN)
 | ID | Yêu cầu | AC |
 |---|---|---|
-| NFR-001 | Preview ≥ 30 fps, rơi khung ≤ 5% (2 track 1080p30 proxy + 3 chữ + 2 audio, M1 8 GB) [BS §5] | AC-015 |
+| NFR-001 | Preview ≥ 30 fps, rơi khung ≤ 5% (2 track 1080p30 proxy + 3 chữ + 2 audio, M2 16 GB) [BS §5] | AC-015 |
 | NFR-002 | Seek p95 ≤ 200 ms | AC-016 |
-| NFR-003 | Export project 5 phút 1080p30 ≤ 2,5 phút trên M1 8 GB (mục tiêu, chốt sau spike: OQ-002) | AC-030 |
+| NFR-003 | Export project 5 phút 1080p30 ≤ 2,5 phút trên M2 16 GB (mục tiêu, chốt sau spike: OQ-002) | AC-030 |
 | NFR-004 | WYSIWYG: SSIM preview vs export ≥ 0,95 trên 20 khung mẫu | AC-017, AC-021, AC-026, AC-027 |
 | NFR-005 | Lệch tiếng/hình ≤ 1 khung sau 60 phút, kể cả nguồn VFR (R-004) | AC-036, AC-037 |
 | NFR-006 | Cắt chính xác ±0 khung | AC-012, AC-013 |
