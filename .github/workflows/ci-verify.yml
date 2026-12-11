@@ -49,7 +49,9 @@ jobs:
       - run: npm ci
       - run: npm run test:scripts
 
-  # AC-039 and the other e2e specs need real Electron but NO FFmpeg, so this job is enabled now.
+  # Real Electron e2e without the `@media` tests (`npm run test:e2e:ci` = `--grep-invert @media`). The `@media` tests need
+  # vendor/ffmpeg and the generated fixtures (both git-ignored); VideoToolbox on macos-15 is unverified (see the integration job).
+  # They run locally in `npm run e2e:locked` before a release. scripts/build-tools/e2e-media-tag-guard.test.mjs (test:scripts) fails an untagged one.
   e2e:
     needs: verify
     runs-on: macos-15
@@ -61,7 +63,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:e2e
+      - run: npm run test:e2e:ci
 
   # FFmpeg integration on macOS arm64.
   # DISABLED (`if: false`): waiting for P00 step 18 - VideoToolbox on macos-15 is unverified, and the owner has not allowed
