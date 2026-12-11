@@ -17,7 +17,7 @@ test.afterEach(async () => {
 
 const usageBytes = async (): Promise<number> => ((await callMainHook(launched.app, 'cacheUsage')) as { bytes: number }).bytes;
 
-test('test_cache_lowering_the_limit_in_settings_evicts_derived_files_without_a_restart', async () => {
+test('test_cache_lowering_the_limit_in_settings_evicts_derived_files_without_a_restart', { tag: '@media' }, async () => {
   // Arrange: a finished set of derived files (all jobs settled, so no key is busy)
   const page = launched.page;
   await importFixtures(launched, ['coded-1080p30-h264-10s.mp4']);

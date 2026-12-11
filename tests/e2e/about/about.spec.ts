@@ -21,7 +21,7 @@ const openAbout = async () => {
   return dialog;
 };
 
-test('test_about_dialog_shows_version_ffmpeg_lgpl_source_and_configure_line', async () => {
+test('test_about_dialog_shows_version_ffmpeg_lgpl_source_and_configure_line', { tag: '@media' }, async () => {
   // Arrange + Act
   const dialog = await openAbout();
   // Assert

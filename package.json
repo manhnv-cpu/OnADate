@@ -20,6 +20,7 @@
     "test:integration:run": "vitest run --project integration",
     "test:e2e": "node scripts/build-tools/run-awake.mjs -- npm run test:e2e:run --",
     "test:e2e:run": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=e2e",
+    "test:e2e:ci": "node scripts/build-tools/run-awake.mjs -- npm run test:e2e:run -- --grep-invert \"@media|@local-only\"",
     "test:golden": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=golden",
     "test:perf": "node scripts/build-tools/run-awake.mjs -- npm run test:perf:run --",
     "test:perf:run": "BETO_TEST_HOOKS=1 electron-vite build && playwright test --project=perf",

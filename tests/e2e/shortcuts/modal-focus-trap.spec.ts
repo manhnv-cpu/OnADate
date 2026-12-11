@@ -67,7 +67,7 @@ test('test_modalFocus_tab_and_shift_tab_stay_inside_export_dialog', async () => 
   await expectFocusTrapped(page, dialog);
 });
 
-test('test_modalFocus_tab_and_shift_tab_stay_inside_relink_dialog', async () => {
+test('test_modalFocus_tab_and_shift_tab_stay_inside_relink_dialog', { tag: '@media' }, async () => {
   // Arrange: a saved project whose media file moved, reopened through the toolbar
   const { page } = launched;
   const moved = await saveProjectAndMoveMedia(launched, ['coded-1080p30-h264-10s.mp4']);

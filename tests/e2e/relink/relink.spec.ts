@@ -14,7 +14,7 @@ let launched: LaunchedApp;
 test.beforeEach(async () => void (launched = await launchApp()));
 test.afterEach(async () => disposeApp(launched)); // the project is dirty after a relink: closing would wait for the close guard
 
-test('test_relinkDialog_pick_folder_relinks_5_assets', async () => {
+test('test_relinkDialog_pick_folder_relinks_5_assets', { tag: '@media' }, async () => {
   // Arrange: AC-005. A saved project with 5 assets whose files then moved (and were renamed) under one folder
   const { page } = launched;
   const moved = await saveProjectAndMoveMedia(launched, FIVE);
@@ -39,7 +39,7 @@ test('test_relinkDialog_pick_folder_relinks_5_assets', async () => {
   await expect(relinkDialog(page)).toHaveCount(0);
 });
 
-test('test_relinkDialog_pick_file_that_matches_relinks_without_a_warning', async () => {
+test('test_relinkDialog_pick_file_that_matches_relinks_without_a_warning', { tag: '@media' }, async () => {
   // Arrange: one asset, its moved file is the right one
   const { page } = launched;
   const name = FIVE[1] ?? '';
@@ -55,7 +55,7 @@ test('test_relinkDialog_pick_file_that_matches_relinks_without_a_warning', async
   expect((await getProject(page))?.assets[0]).toMatchObject({ id: moved.ids[0], originalPath: moved.movedTo.get(name) });
 });
 
-test('test_relinkDialog_mismatch_requires_second_confirmation', async () => {
+test('test_relinkDialog_mismatch_requires_second_confirmation', { tag: '@media' }, async () => {
   // Arrange: AC-006. One asset (the 30 fps clip); the user picks a different video (the 60 fps clip) for it
   const { page } = launched;
   const name = FIVE[1] ?? '';
@@ -87,7 +87,7 @@ test('test_relinkDialog_mismatch_requires_second_confirmation', async () => {
   expect((await getProject(page))?.assets[0]).toEqual(before);
 });
 
-test('test_relinkDialog_mismatch_can_be_cancelled_and_later_closes_the_dialog', async () => {
+test('test_relinkDialog_mismatch_can_be_cancelled_and_later_closes_the_dialog', { tag: '@media' }, async () => {
   // Arrange
   const { page } = launched;
   const name = FIVE[1] ?? '';

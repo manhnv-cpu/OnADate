@@ -20,7 +20,7 @@ test.afterEach(async () => {
   await dispose(launched);
 });
 
-test('test_preview_recycled_video_element_shows_the_new_clip_not_the_previous_one', async () => {
+test('test_preview_recycled_video_element_shows_the_new_clip_not_the_previous_one', { tag: '@media' }, async () => {
   // Arrange: six 1.5 s clips on one track (cap = 2 elements), each playing a different part of the source, last part first
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);
@@ -40,7 +40,7 @@ test('test_preview_recycled_video_element_shows_the_new_clip_not_the_previous_on
   expect((await previewDebug(page)).poolElements).toBeLessThanOrEqual(2);
 });
 
-test('test_preview_context_lost_and_restored_draws_the_frame_again', async () => {
+test('test_preview_context_lost_and_restored_draws_the_frame_again', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);

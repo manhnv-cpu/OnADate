@@ -75,7 +75,7 @@ test('test_settings_crossfade_marker_aria_label_is_english_after_switching_to_en
   await expect(marker).toHaveAttribute('aria-label', 'Crossfade 0.5 s with the previous clip, click to edit');
 });
 
-test('test_settings_clear_cache_shows_freed_bytes', async () => {
+test('test_settings_clear_cache_shows_freed_bytes', { tag: '@media' }, async () => {
   // Arrange: a finished proxy, thumbnails and waveform in the cache (all jobs settled, so nothing is busy)
   const { page } = launched;
   await loadBlankProject(launched, 'xoá cache');

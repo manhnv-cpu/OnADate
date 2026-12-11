@@ -23,7 +23,8 @@ test('test_permissions_main_window_session_denies_every_permission_check', async
   expect(Object.values(states)).toContain('denied');
 });
 
-test('test_permissions_main_window_session_denies_every_permission_request', async () => {
+// @local-only: GitHub macos-15 runner has no camera/mic, so getUserMedia gives NotFoundError, not NotAllowedError; T-108
+test('test_permissions_main_window_session_denies_every_permission_request', { tag: '@local-only' }, async () => {
   // Arrange + Act: ask for permissions the way a hostile page would. These go through setPermissionRequestHandler, not the
   // check handler; without that handler Electron grants them (no device is needed for the grant to show: getUserMedia would
   // fail with NotFoundError instead of NotAllowedError, and Notification.requestPermission would answer 'granted').

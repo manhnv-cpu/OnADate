@@ -43,7 +43,7 @@ async function expectThumbnailsAndWaveform(page: Page): Promise<void> {
 /** ffmpeg runs of the main process that are NOT the paused-frame decode of phase 09a (that one spawns its own ffmpeg, owner 2026-11-26). */
 const derivedSpawns = async (l: LaunchedApp): Promise<number> => Number(await callMainHook(l.app, 'spawnCount')) - Number(await callMainHook(l.app, 'stillFrameCount'));
 
-test('test_timeline_imported_clip_shows_thumbnails_and_waveform_then_reopen_spawns_no_ffmpeg', async () => {
+test('test_timeline_imported_clip_shows_thumbnails_and_waveform_then_reopen_spawns_no_ffmpeg', { tag: '@media' }, async () => {
   // Arrange: a new project from the start screen (default tracks), the clip imported through the media bin
   const work = join(realpathSync(launched.userDataDir), 'work');
   mkdirSync(work);

@@ -29,7 +29,7 @@ test.afterEach(async () => {
   if (outDir) rmSync(outDir, { recursive: true, force: true });
 });
 
-test('test_flow_import_drop_on_timeline_export_1080p_playable_mp4', async () => {
+test('test_flow_import_drop_on_timeline_export_1080p_playable_mp4', { tag: '@media' }, async () => {
   // Arrange: new 16:9 30 fps project, the clip imported through the media bin (this grants the read the export needs)
   const { page } = launched;
   await expect(startDialog(page)).toBeVisible();

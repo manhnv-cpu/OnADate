@@ -16,7 +16,7 @@ test.afterEach(async () => {
   await closeApp(launched);
 });
 
-test('test_mediaProtocol_window_in_default_session_cannot_fetch_beto_media', async () => {
+test('test_mediaProtocol_window_in_default_session_cannot_fetch_beto_media', { tag: '@media' }, async () => {
   // Arrange: a real proxy in the cache, readable by the main window
   await importFixtures(launched, ['coded-1080p30-h264-10s.mp4']);
   const proxyPath = await waitForProxy(launched.page);

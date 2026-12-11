@@ -34,7 +34,7 @@ async function openClips(clipCount: number, clipUs: number): Promise<void> {
   await expect(page.getByTestId('preview-play')).toBeEnabled();
 }
 
-test('test_preview_play_button_advances_playhead_through_web_audio_and_pause_stops_it', async () => {
+test('test_preview_play_button_advances_playhead_through_web_audio_and_pause_stops_it', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   await openClips(1, 10_000_000);
@@ -55,7 +55,7 @@ test('test_preview_play_button_advances_playhead_through_web_audio_and_pause_sto
   await expect(page.getByTestId('preview-play')).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('test_preview_space_key_toggles_play', async () => {
+test('test_preview_space_key_toggles_play', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   await openClips(1, 10_000_000);
@@ -67,7 +67,7 @@ test('test_preview_space_key_toggles_play', async () => {
   await expect.poll(async () => (await playback(page)).isPlaying).toBe(false);
 });
 
-test('test_preview_arrow_keys_step_one_frame_and_pause', async () => {
+test('test_preview_arrow_keys_step_one_frame_and_pause', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   await openClips(1, 10_000_000);
@@ -81,7 +81,7 @@ test('test_preview_arrow_keys_step_one_frame_and_pause', async () => {
   await expect(page.getByTestId('preview-timecode')).toContainText('00:01:00 /');
 });
 
-test('test_preview_play_to_the_end_stops_on_the_last_frame', async () => {
+test('test_preview_play_to_the_end_stops_on_the_last_frame', { tag: '@media' }, async () => {
   // Arrange: 2 s of timeline
   const page = launched.page;
   await openClips(1, 2_000_000);
@@ -92,7 +92,7 @@ test('test_preview_play_to_the_end_stops_on_the_last_frame', async () => {
   expect((await playback(page)).playheadUs).toBe(2_000_000);
 });
 
-test('test_preview_pool_stays_within_two_elements_per_video_track_while_crossing_cuts', async () => {
+test('test_preview_pool_stays_within_two_elements_per_video_track_while_crossing_cuts', { tag: '@media' }, async () => {
   // Arrange: six 1 s clips back to back on one video track => at most 2 elements (clip + preroll)
   const page = launched.page;
   await openClips(6, 1_000_000);
@@ -118,7 +118,7 @@ test('test_preview_pool_stays_within_two_elements_per_video_track_while_crossing
   expect((await previewDebug(page)).playFailures).toBe(0);
 });
 
-test('test_preview_ruler_scrub_follows_the_pointer_off_the_ruler_and_ends_on_a_move_without_buttons', async () => {
+test('test_preview_ruler_scrub_follows_the_pointer_off_the_ruler_and_ends_on_a_move_without_buttons', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   await openClips(1, 10_000_000);

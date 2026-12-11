@@ -81,7 +81,8 @@ function record(name: string, size: Awaited<ReturnType<typeof measure>>): void {
   process.stdout.write(`LAYOUT ${name} ${JSON.stringify(rest)}\n`);
 }
 
-test('test_toolbar_at_window_width_1280_has_no_overflow', async () => {
+// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
+test('test_toolbar_at_window_width_1280_has_no_overflow', { tag: '@local-only' }, async () => {
   // Arrange: a project open (every button shown) in a window whose content is 1280 px wide
   await openAtWidth(1280);
   // Act
@@ -96,7 +97,8 @@ test('test_toolbar_at_window_width_1280_has_no_overflow', async () => {
 
 for (const width of [1100, 1280, 1440] as const) {
   for (const locale of ['vi', 'en'] as const) {
-    test(`test_toolbar_at_window_${width}_in_${locale}_is_one_row_le_48px`, async () => {
+    // @local-only: GitHub macos-15 runner screen is too short for the window height (setContentSize gives ~672 px); T-108
+    test(`test_toolbar_at_window_${width}_in_${locale}_is_one_row_le_48px`, { tag: '@local-only' }, async () => {
       // Arrange: a project open (every button enabled), the window at `width` (1100 is the minimum, create-main-window.ts), the app in `locale`
       if (locale === 'en') await restartInEnglish();
       const { page } = launched;
@@ -126,7 +128,8 @@ for (const width of [1100, 1280, 1440] as const) {
   }
 }
 
-test('test_toolbar_has_exactly_one_primary_button_export', async () => {
+// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
+test('test_toolbar_has_exactly_one_primary_button_export', { tag: '@local-only' }, async () => {
   // Arrange
   const { page } = launched;
   await openAtWidth(1280);
@@ -139,7 +142,8 @@ test('test_toolbar_has_exactly_one_primary_button_export', async () => {
   expect((button?.x ?? 0) + (button?.width ?? 0)).toBeGreaterThan((bar?.x ?? 0) + (bar?.width ?? 0) - 40);
 });
 
-test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_and_shortcut_titles', async () => {
+// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
+test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_and_shortcut_titles', { tag: '@local-only' }, async () => {
   // Arrange: below 1280 px the project and SRT groups are icon only
   const { page } = launched;
   await openAtWidth(1100, 700);
@@ -155,7 +159,8 @@ test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_an
   await expect(bar.getByRole('button', { name: 'Nhập SRT', exact: true })).toBeVisible();
 });
 
-test('test_timeline_bar_holds_split_delete_and_add_track_buttons', async () => {
+// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
+test('test_timeline_bar_holds_split_delete_and_add_track_buttons', { tag: '@local-only' }, async () => {
   // Arrange
   const { page } = launched;
   await openAtWidth(1280);
@@ -170,7 +175,8 @@ test('test_timeline_bar_holds_split_delete_and_add_track_buttons', async () => {
   }
 });
 
-test('test_timeline_bar_snap_and_ripple_are_toggle_buttons_and_zoom_shows_px_per_second', async () => {
+// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
+test('test_timeline_bar_snap_and_ripple_are_toggle_buttons_and_zoom_shows_px_per_second', { tag: '@local-only' }, async () => {
   // Arrange: snap on, ripple off, zoom at its default
   const { page } = launched;
   await openAtWidth(1280);

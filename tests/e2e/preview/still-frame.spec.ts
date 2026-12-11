@@ -33,7 +33,7 @@ async function load4kClip(): Promise<void> {
   await loadComposition(launched.page, { assets: [asset], tracks: [v1], clips: [makeClip({ trackId: v1.id, assetId: asset.id, timelineStartUs: 0, sourceInUs: FROM_S * 1_000_000, sourceOutUs: (FROM_S + 8) * 1_000_000, audioEnabled: false })] });
 }
 
-test('test_preview_capture_1080p_of_4k_clip_shows_target_frame_code_from_still', async () => {
+test('test_preview_capture_1080p_of_4k_clip_shows_target_frame_code_from_still', { tag: '@media' }, async () => {
   // Arrange
   test.setTimeout(240_000);
   await load4kClip();
@@ -47,7 +47,7 @@ test('test_preview_capture_1080p_of_4k_clip_shows_target_frame_code_from_still',
   expect((await previewDebug(launched.page)).glErrors).toBe(0);
 });
 
-test('test_preview_pause_on_4k_clip_fetches_a_still_after_the_debounce_and_play_fetches_none', async () => {
+test('test_preview_pause_on_4k_clip_fetches_a_still_after_the_debounce_and_play_fetches_none', { tag: '@media' }, async () => {
   // Arrange
   test.setTimeout(240_000);
   const page = launched.page;

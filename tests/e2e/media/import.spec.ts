@@ -36,7 +36,7 @@ const derivedFor = (page: Page) =>
     return window.api.invoke('media:getDerived', { assetId: asset.id, fingerprintKey: key });
   });
 
-test('test_mediaBin_import_shows_asset_le_2s_with_progress', async () => {
+test('test_mediaBin_import_shows_asset_le_2s_with_progress', { tag: '@media' }, async () => {
   // Arrange: the 4K HEVC VFR clip, whose proxy takes several seconds
   const page = launched.page;
   // Act
@@ -65,7 +65,7 @@ test('test_mediaBin_import_shows_asset_le_2s_with_progress', async () => {
   expect(await callMainHook(launched.app, 'cacheUsage')).toMatchObject({ bytes: expect.any(Number) });
 });
 
-test('test_mediaBin_import_corrupt_file_shows_error_app_responsive', async () => {
+test('test_mediaBin_import_corrupt_file_shows_error_app_responsive', { tag: '@media' }, async () => {
   // Arrange: a damaged file and a good one in the same import
   const page = launched.page;
   // Act
@@ -82,7 +82,7 @@ test('test_mediaBin_import_corrupt_file_shows_error_app_responsive', async () =>
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('test_mediaBin_cancel_button_stops_the_job_and_shows_no_error', async () => {
+test('test_mediaBin_cancel_button_stops_the_job_and_shows_no_error', { tag: '@media' }, async () => {
   // Arrange
   const page = launched.page;
   await importClick([fixture('coded-2160p30-hevc-vfr-60s.mp4')]);
@@ -98,7 +98,7 @@ test('test_mediaBin_cancel_button_stops_the_job_and_shows_no_error', async () =>
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('test_mediaProtocol_derived_file_plays_in_video_crossorigin_and_foreign_paths_are_404', async () => {
+test('test_mediaProtocol_derived_file_plays_in_video_crossorigin_and_foreign_paths_are_404', { tag: '@media' }, async () => {
   // Arrange: import the 10 s clip and wait for the proxy
   const page = launched.page;
   await importClick([fixture('coded-1080p30-h264-10s.mp4')]);
