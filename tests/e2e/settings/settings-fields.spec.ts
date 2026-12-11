@@ -79,8 +79,7 @@ test('test_settings_escape_closes_and_focus_returns_to_the_toolbar_button', asyn
   await expect(toolbarButton(page, 'Cài đặt')).toBeFocused();
 });
 
-// @local-only: fails on the GitHub macos-15 runner (focusable count 1, expected > 4; suspected short screen, unconfirmed); T-108
-test('test_modalFocus_tab_and_shift_tab_stay_inside_settings_dialog', { tag: '@local-only' }, async () => {
+test('test_modalFocus_tab_and_shift_tab_stay_inside_settings_dialog', async () => {
   // Arrange
   const { page } = launched;
   const dialog = await openSettings(page);

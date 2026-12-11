@@ -100,20 +100,20 @@ for (const key of ['Enter', 'Space']) {
   });
 }
 
-// @local-only: fails on the GitHub macos-15 runner (100 px drag did not move the clip; suspected short screen, unconfirmed); T-108
-test('test_timeline_marker_focused_cmd_z_still_undoes_the_last_edit', { tag: '@local-only' }, async () => {
-  // Arrange: a clip C far from the crossfade, dragged 2 s right (one undoable edit), then the X marker takes the focus
+test('test_timeline_marker_focused_cmd_z_still_undoes_the_last_edit', async () => {
+  // Arrange: a clip C away from the crossfade (3.5-7.5 s), dragged 2 s right (one undoable edit), then the X marker takes the focus.
+  // C starts at 12 s (centre ~x=782 px) so the drag starts inside the 1100 px minimum window; at 20 s it was off screen on a small display.
   const page = launched.page;
-  const c = makeClip({ trackId: scene.v1.id, assetId: scene.asset.id, timelineStartUs: 20 * US });
+  const c = makeClip({ trackId: scene.v1.id, assetId: scene.asset.id, timelineStartUs: 12 * US });
   const { marker } = await openCrossfade(US / 2, [c]);
   await dragBy(page, itemLocator(page, c.id), 100);
-  await expect.poll(async () => (await currentProject(page)).clips.find((x) => x.id === c.id)?.timelineStartUs).not.toBe(20 * US);
+  await expect.poll(async () => (await currentProject(page)).clips.find((x) => x.id === c.id)?.timelineStartUs).not.toBe(12 * US);
   await marker.focus();
   await expect(marker).toBeFocused();
   // Act
   await page.keyboard.press('Meta+z');
   // Assert: the global shortcut reached the window although the marker button has the focus
-  await expect.poll(async () => (await currentProject(page)).clips.find((x) => x.id === c.id)?.timelineStartUs).toBe(20 * US);
+  await expect.poll(async () => (await currentProject(page)).clips.find((x) => x.id === c.id)?.timelineStartUs).toBe(12 * US);
 });
 
 test('test_timeline_marker_focused_key_s_still_splits_the_selected_clip', async () => {

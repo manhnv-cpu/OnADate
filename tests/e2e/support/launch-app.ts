@@ -14,7 +14,8 @@ export interface LaunchedApp {
   cacheDir: string;
 }
 
-export async function launchApp(o: { env?: Record<string, string> } = {}): Promise<LaunchedApp> {
+/** `args` are Electron/Chromium switches placed before the app path (e.g. a fake capture device); none are added by default. */
+export async function launchApp(o: { env?: Record<string, string>; args?: string[] } = {}): Promise<LaunchedApp> {
   const userDataDir = mkdtempSync(join(tmpdir(), 'beto-e2e-ud-'));
   const cacheDir = mkdtempSync(join(tmpdir(), 'beto-e2e-cache-'));
   // A host shell may export ELECTRON_RUN_AS_NODE=1; the Electron binary would then behave as plain Node and fail to launch (P00 spike).
@@ -22,7 +23,7 @@ export async function launchApp(o: { env?: Record<string, string> } = {}): Promi
   delete base.ELECTRON_RUN_AS_NODE;
   const env = { ...base, BETO_USER_DATA_DIR: userDataDir, BETO_CACHE_DIR: cacheDir, ...o.env } as Record<string, string>;
   try {
-    const app = await electron.launch({ args: [REPO_ROOT], cwd: REPO_ROOT, env });
+    const app = await electron.launch({ args: [...(o.args ?? []), REPO_ROOT], cwd: REPO_ROOT, env });
     const page = await app.firstWindow();
     await page.waitForLoadState('domcontentloaded');
     return { app, page, userDataDir, cacheDir };

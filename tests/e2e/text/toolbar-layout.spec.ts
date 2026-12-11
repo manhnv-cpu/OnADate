@@ -57,10 +57,20 @@ function measure(page: Page) {
   });
 }
 
+/** Width exact (all assertions are width rules); height as the screen allows (a runner caps it near 672), never below the window's own minimum. */
 async function resize(width: number, height: number): Promise<void> {
   const { app, page } = launched;
-  await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]?.setContentSize(w ?? 0, h ?? 0), [width, height]);
-  await expect.poll(() => page.evaluate(() => [window.innerWidth, window.innerHeight])).toEqual([width, height]);
+  // on screen first: a show() after setContentSize lets the OS constrain the window again (the 1440 vi case once measured 1100 wide)
+  await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible() ?? false)).toBe(true);
+  const floor = await app.evaluate(({ BrowserWindow }, [w, h]) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    win?.setContentSize(w ?? 0, h ?? 0);
+    return (win?.getMinimumSize()[1] ?? 0) - (win?.getSize()[1] ?? 0) + (win?.getContentSize()[1] ?? 0); // minimum content height
+  }, [width, height]);
+  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width);
+  const reached = await page.evaluate(() => window.innerHeight);
+  expect(reached).toBeLessThanOrEqual(height);
+  expect(reached).toBeGreaterThanOrEqual(Math.min(height, floor));
 }
 async function openAtWidth(width: number, height = 800): Promise<void> {
   await openTextProject(launched.page, textProject().project);
@@ -81,13 +91,13 @@ function record(name: string, size: Awaited<ReturnType<typeof measure>>): void {
   process.stdout.write(`LAYOUT ${name} ${JSON.stringify(rest)}\n`);
 }
 
-// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
-test('test_toolbar_at_window_width_1280_has_no_overflow', { tag: '@local-only' }, async () => {
+test('test_toolbar_at_window_width_1280_has_no_overflow', async () => {
   // Arrange: a project open (every button shown) in a window whose content is 1280 px wide
   await openAtWidth(1280);
   // Act
   const size = await measure(launched.page);
   record('toolbar-vi-1280', size);
+  expect(size.windowWidth).toBe(1280);
   // Assert: nothing sticks out to the right (a hidden button would be unreachable), the page is no wider than the window, one-line labels
   expect(size.clientWidth).toBeGreaterThan(0);
   expect(size.scrollWidth).toBeLessThanOrEqual(size.clientWidth);
@@ -97,10 +107,10 @@ test('test_toolbar_at_window_width_1280_has_no_overflow', { tag: '@local-only' }
 
 for (const width of [1100, 1280, 1440] as const) {
   for (const locale of ['vi', 'en'] as const) {
-    // @local-only: GitHub macos-15 runner screen is too short for the window height (setContentSize gives ~672 px); T-108
-    test(`test_toolbar_at_window_${width}_in_${locale}_is_one_row_le_48px`, { tag: '@local-only' }, async () => {
+    test(`test_toolbar_at_window_${width}_in_${locale}_is_one_row_le_48px`, async () => {
       // Arrange: a project open (every button enabled), the window at `width` (1100 is the minimum, create-main-window.ts), the app in `locale`
       if (locale === 'en') await restartInEnglish();
+      else await openTextProject(launched.page, textProject().project);
       const { page } = launched;
       await resize(width, 700);
       const bar = page.getByRole('toolbar');
@@ -117,7 +127,8 @@ for (const width of [1100, 1280, 1440] as const) {
       // Act
       const size = await measure(page);
       record(`toolbar-${locale}-${width}x700`, size);
-      // Assert: one row, at most 48 px, no sideways scroll, every visible label on one line
+      // Assert: measured at the requested width, one row, at most 48 px, no sideways scroll, every visible label on one line
+      expect(size.windowWidth).toBe(width);
       expect(size.rows).toBe(1);
       expect(size.toolbarHeight).toBeLessThanOrEqual(48);
       expect(size.scrollWidth).toBeLessThanOrEqual(size.clientWidth);
@@ -128,8 +139,7 @@ for (const width of [1100, 1280, 1440] as const) {
   }
 }
 
-// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
-test('test_toolbar_has_exactly_one_primary_button_export', { tag: '@local-only' }, async () => {
+test('test_toolbar_has_exactly_one_primary_button_export', async () => {
   // Arrange
   const { page } = launched;
   await openAtWidth(1280);
@@ -142,8 +152,7 @@ test('test_toolbar_has_exactly_one_primary_button_export', { tag: '@local-only' 
   expect((button?.x ?? 0) + (button?.width ?? 0)).toBeGreaterThan((bar?.x ?? 0) + (bar?.width ?? 0) - 40);
 });
 
-// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
-test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_and_shortcut_titles', { tag: '@local-only' }, async () => {
+test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_and_shortcut_titles', async () => {
   // Arrange: below 1280 px the project and SRT groups are icon only
   const { page } = launched;
   await openAtWidth(1100, 700);
@@ -159,8 +168,7 @@ test('test_toolbar_narrow_window_hides_project_and_srt_labels_but_keeps_names_an
   await expect(bar.getByRole('button', { name: 'Nhập SRT', exact: true })).toBeVisible();
 });
 
-// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
-test('test_timeline_bar_holds_split_delete_and_add_track_buttons', { tag: '@local-only' }, async () => {
+test('test_timeline_bar_holds_split_delete_and_add_track_buttons', async () => {
   // Arrange
   const { page } = launched;
   await openAtWidth(1280);
@@ -175,8 +183,7 @@ test('test_timeline_bar_holds_split_delete_and_add_track_buttons', { tag: '@loca
   }
 });
 
-// @local-only: GitHub macos-15 runner screen is too short, setContentSize(w, 800) gives ~672 px height; T-108
-test('test_timeline_bar_snap_and_ripple_are_toggle_buttons_and_zoom_shows_px_per_second', { tag: '@local-only' }, async () => {
+test('test_timeline_bar_snap_and_ripple_are_toggle_buttons_and_zoom_shows_px_per_second', async () => {
   // Arrange: snap on, ripple off, zoom at its default
   const { page } = launched;
   await openAtWidth(1280);
