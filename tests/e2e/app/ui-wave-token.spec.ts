@@ -14,7 +14,7 @@ let launched: LaunchedApp;
 test.beforeEach(async () => void (launched = await launchApp()));
 test.afterEach(async () => disposeApp(launched));
 
-test('test_clipWaveform_audio_clip_is_drawn_with_the_wave_token_colour', async () => {
+test('test_clipWaveform_audio_clip_is_drawn_with_the_wave_token_colour', { tag: '@media' }, async () => {
   // Arrange: a new project, one audio clip on A1
   mkdirSync(join(realpathSync(launched.userDataDir), 'work'));
   const { page } = launched;

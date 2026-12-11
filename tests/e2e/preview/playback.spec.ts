@@ -18,7 +18,7 @@ test.afterEach(async () => {
   await dispose(launched);
 });
 
-test('test_preview_seek_shows_frame_code_of_target_frame', async () => {
+test('test_preview_seek_shows_frame_code_of_target_frame', { tag: '@media' }, async () => {
   // Arrange: one clip of the whole 10 s fixture on V1
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);
@@ -32,7 +32,7 @@ test('test_preview_seek_shows_frame_code_of_target_frame', async () => {
   expect((await previewDebug(page)).glErrors).toBe(0);
 });
 
-test('test_preview_upper_track_covers_lower', async () => {
+test('test_preview_upper_track_covers_lower', { tag: '@media' }, async () => {
   // Arrange: V2 (upper) plays the same fixture from 2 s, V1 (lower) from 0: at timeline 1 s they show frames 90 and 30
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);
@@ -50,7 +50,7 @@ test('test_preview_upper_track_covers_lower', async () => {
   expect(await decodeCapturedCode(png, 1920, 1080)).toBe(90);
 });
 
-test('test_preview_hidden_track_not_drawn', async () => {
+test('test_preview_hidden_track_not_drawn', { tag: '@media' }, async () => {
   // Arrange: same two tracks, the upper one hidden
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);
@@ -68,7 +68,7 @@ test('test_preview_hidden_track_not_drawn', async () => {
   expect(await decodeCapturedCode(png, 1920, 1080)).toBe(30);
 });
 
-test('test_preview_webgl_upload_from_beto_media_succeeds', async () => {
+test('test_preview_webgl_upload_from_beto_media_succeeds', { tag: '@media' }, async () => {
   // Arrange: texImage2D of a <video> served by beto-media:// must not be tainted (crossorigin + ACAO, P00 spike / P04 protocol)
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);
@@ -85,7 +85,7 @@ test('test_preview_webgl_upload_from_beto_media_succeeds', async () => {
   expect(debug.contextLost).toBe(false);
 });
 
-test('test_preview_cut_between_touching_clips_shows_the_first_frame_of_the_next_clip', async () => {
+test('test_preview_cut_between_touching_clips_shows_the_first_frame_of_the_next_clip', { tag: '@media' }, async () => {
   // Arrange: A plays source 0-2 s, B follows at 2 s and plays source 5-7 s (frames 150-209)
   const page = launched.page;
   const asset = (await importWithProxies(launched, [CODED])).get(CODED);

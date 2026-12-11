@@ -19,7 +19,7 @@ test.afterEach(async () => {
   await closeApp(launched);
 });
 
-test('test_export_progress_ge_1_per_s_cancel_at_50pct_stops_le_2s_no_part_no_segment_files', async () => {
+test('test_export_progress_ge_1_per_s_cancel_at_50pct_stops_le_2s_no_part_no_segment_files', { tag: '@media' }, async () => {
   // Arrange
   const { page } = launched;
   const dir = outputFolder();
@@ -43,7 +43,7 @@ test('test_export_progress_ge_1_per_s_cancel_at_50pct_stops_le_2s_no_part_no_seg
   expect((await getProject(page)).lastExport).toBeNull();
 });
 
-test('test_export_ffmpeg_sigkill_shows_FFMPEG_CRASHED_ui_responsive_project_unchanged_can_reexport', async () => {
+test('test_export_ffmpeg_sigkill_shows_FFMPEG_CRASHED_ui_responsive_project_unchanged_can_reexport', { tag: '@media' }, async () => {
   // Arrange
   const { page } = launched;
   const dir = outputFolder();
@@ -68,7 +68,7 @@ test('test_export_ffmpeg_sigkill_shows_FFMPEG_CRASHED_ui_responsive_project_unch
   expect(entriesOf(dir)).toEqual(['again.mp4']);
 });
 
-test('test_export_ffmpeg_failure_payload_has_reason_no_stderr_no_paths', async () => {
+test('test_export_ffmpeg_failure_payload_has_reason_no_stderr_no_paths', { tag: '@media' }, async () => {
   // Arrange
   const { page } = launched;
   const dir = outputFolder();
@@ -95,7 +95,7 @@ test('test_export_ffmpeg_failure_payload_has_reason_no_stderr_no_paths', async (
   expect(existsSync(join(dir, 'payload.mp4'))).toBe(false);
 });
 
-test('test_export_quit_during_export_continue_keeps_app_and_job', async () => {
+test('test_export_quit_during_export_continue_keeps_app_and_job', { tag: '@media' }, async () => {
   // Arrange: the native question is answered "Tiếp tục xuất" (button 0) and counted
   const { page, app } = launched;
   const dir = outputFolder();

@@ -59,7 +59,7 @@ test.afterEach(async () => {
   rmSync(shimDir, { recursive: true, force: true });
 });
 
-test('test_stillFrame_real_quit_kills_a_still_decode_that_is_running', async () => {
+test('test_stillFrame_real_quit_kills_a_still_decode_that_is_running', { tag: '@media' }, async () => {
   // Arrange: a clip of an imported file, and a capture whose still decode the shim never finishes
   const page = launched.page;
   await importFixtures(launched, ['coded-1080p30-h264-10s.mp4']);

@@ -23,7 +23,7 @@ test.afterEach(async () => {
 
 const activeTestId = (page: Page): Promise<string | null> => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? null);
 
-test('test_modalFocus_export_running_tab_wraps_between_the_enabled_buttons_not_the_disabled_fieldsets', async () => {
+test('test_modalFocus_export_running_tab_wraps_between_the_enabled_buttons_not_the_disabled_fieldsets', { tag: '@media' }, async () => {
   // Arrange: a running export: presets, qualities and the subtitle box are disabled; Cancel, Export (aria-disabled) and Close are the stops
   const { page } = launched;
   await startExport(launched, join(outputFolder(), 'focus-running.mp4'));
@@ -47,7 +47,7 @@ test('test_modalFocus_export_running_tab_wraps_between_the_enabled_buttons_not_t
   await expect(page.getByTestId('export-cancelled')).toBeVisible({ timeout: 5000 });
 });
 
-test('test_modalFocus_overwrite_prompt_tab_cycles_only_its_two_buttons_and_no_closes_it', async () => {
+test('test_modalFocus_overwrite_prompt_tab_cycles_only_its_two_buttons_and_no_closes_it', { tag: '@media' }, async () => {
   // Arrange: the chosen file exists, so main answers "exists" and the prompt shows inside the export dialog
   const { page } = launched;
   const file = join(outputFolder(), 'exists.mp4');

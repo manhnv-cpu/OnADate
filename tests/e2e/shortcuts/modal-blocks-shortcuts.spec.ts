@@ -109,13 +109,13 @@ async function openRelink(page: Page): Promise<void> {
 
 /** Each modal brings its own set-up: `prepare` loads a project (no modal in the way) and returns the id of clip A; `open` then raises the modal. */
 const modals = [
-  { name: 'about', open: openAbout, prepare: prepareScene },
-  { name: 'export', open: openExport, prepare: prepareScene },
-  { name: 'relink', open: openRelink, prepare: reopenWithMissingMedia },
+  { name: 'about', open: openAbout, prepare: prepareScene, media: false },
+  { name: 'export', open: openExport, prepare: prepareScene, media: false },
+  { name: 'relink', open: openRelink, prepare: reopenWithMissingMedia, media: true },
 ];
 
 for (const modal of modals) {
-  test(`test_shortcuts_${modal.name}_dialog_open_keys_change_nothing_and_work_again_after_escape`, async () => {
+  test(`test_shortcuts_${modal.name}_dialog_open_keys_change_nothing_and_work_again_after_escape`, { tag: modal.media ? '@media' : [] }, async () => {
     // Arrange: a project with edits, a selected clip and the playhead inside it; the modal is open
     const { page } = launched;
     const clipAId = await modal.prepare();

@@ -54,7 +54,7 @@ const isAlive = (pid: number): boolean => {
   }
 };
 
-test('test_jobs_real_quit_leaves_no_ffmpeg_child_process_alive', async () => {
+test('test_jobs_real_quit_leaves_no_ffmpeg_child_process_alive', { tag: '@media' }, async () => {
   // Arrange: a proxy job is running (the shim never finishes it); the project is clean so the close guard lets the quit through
   const page = launched.page;
   await importFixtures(launched, ['coded-2160p30-hevc-vfr-60s.mp4']);

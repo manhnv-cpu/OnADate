@@ -142,7 +142,7 @@ const borderOf = (clip: Locator): Promise<{ border: string; shadow: string; outl
     return { border: s.borderTopColor, shadow: s.boxShadow, outlineStyle: s.outlineStyle };
   });
 
-test('test_timeline_audio_clip_selected_shows_select_border_and_unselected_keeps_audio_edge', async () => {
+test('test_timeline_audio_clip_selected_shows_select_border_and_unselected_keeps_audio_edge', { tag: '@media' }, async () => {
   // Arrange
   const { page } = launched;
   const clip = await addAudioClipWithWaveform();
@@ -157,7 +157,7 @@ test('test_timeline_audio_clip_selected_shows_select_border_and_unselected_keeps
   expect(selected.shadow).toContain('rgb(242, 181, 68)');
 });
 
-test('test_timeline_audio_and_video_clip_data_invalid_shows_danger_border_not_outline', async () => {
+test('test_timeline_audio_and_video_clip_data_invalid_shows_danger_border_not_outline', { tag: '@media' }, async () => {
   // Arrange: drag-session.ts toggles this attribute on the dragged element while the drop target is not free
   const { page } = launched;
   const audio = await addAudioClipWithWaveform();

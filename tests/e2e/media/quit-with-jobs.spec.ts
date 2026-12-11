@@ -14,7 +14,7 @@ test.afterEach(async () => {
   await closeApp(launched);
 });
 
-test('test_jobs_quit_cancelled_by_the_unsaved_guard_keeps_the_running_job_alive', async () => {
+test('test_jobs_quit_cancelled_by_the_unsaved_guard_keeps_the_running_job_alive', { tag: '@media' }, async () => {
   // Arrange: the import makes the project dirty and starts the 4K proxy job
   const page = launched.page;
   await importFixtures(launched, ['coded-2160p30-hevc-vfr-60s.mp4']);

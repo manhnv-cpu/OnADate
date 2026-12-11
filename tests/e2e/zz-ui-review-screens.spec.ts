@@ -64,7 +64,7 @@ test('t087_start_empty_about', async () => {
   await both(page, '07-about');
 });
 
-test('t087_clips_export_settings_toast_focus', async () => {
+test('t087_clips_export_settings_toast_focus', { tag: '@media' }, async () => {
   test.setTimeout(240_000);
   const { page } = launched;
   const [video, audio] = await importFixtureAssets(launched, ['coded-1080p30-h264-10s.mp4', 'audio-only-30s.m4a'], 120_000);

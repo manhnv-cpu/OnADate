@@ -20,7 +20,7 @@ test.afterEach(async () => {
   await closeApp(launched);
 });
 
-test('test_export_with_text_and_subtitle_cue_sends_pngs_main_accepts_and_writes_the_file', async () => {
+test('test_export_with_text_and_subtitle_cue_sends_pngs_main_accepts_and_writes_the_file', { tag: '@media' }, async () => {
   // Arrange: one 10 s clip, a text at 1-3 s and a cue at 4-6 s, burn-in on (the dialog default)
   const { page } = launched;
   const asset = (await importFixtureAssets(launched, [FIXTURE]))[0];
