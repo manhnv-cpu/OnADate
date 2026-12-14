@@ -10,6 +10,11 @@ BETO Studio (`../beto-studio`) is a separate agent team that **uses** BETO to ed
 ## When to run
 When the owner says "check video team requests" / "kiểm tra yêu cầu đội video", and at the start of every plan refresh (before the `planner` is briefed for a new phase).
 
+## Setup (once per machine)
+Run `scripts/video-team/bootstrap.sh`. It merges into `.claude/settings.local.json` (per machine, git-ignored, existing content kept): access to `../beto-exchange` (read/write) and `../beto-studio` (read only, writes denied), and a SessionStart hook (`.claude/hooks/exchange-inbox.mjs beto`) that lists `NEW` / `REOPENED` requests when a session opens.
+
+When the hook reports 📬 items, tell the owner in your first reply and ask whether to run this workflow now. Do not start without the owner's go.
+
 ## Location and git
 `beto-exchange` is a folder next to this repo on the same machine (`../beto-exchange`); read and write it directly. It is its own git repo for history: after step 6 or 8, commit there with the message `beto: FR-xxx <action>` (owner approves commits and pushes, §7).
 
