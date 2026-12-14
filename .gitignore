@@ -17,3 +17,6 @@ tests/fixtures/media/generated/
 # macOS / logs
 .DS_Store
 *.log
+
+# Claude Code: per-machine settings (scripts/video-team/bootstrap.sh)
+.claude/settings.local.json
