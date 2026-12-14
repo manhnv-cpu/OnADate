@@ -120,6 +120,10 @@ Requirement conflicts go to the human with `brainstormer`'s options. Technical c
 
 Never bypass permission controls and never use `bypassPermissions` / `--dangerously-skip-permissions`. Commit locally only when the human asks. Do not add AI attribution to commits made through `git-manager` unless the human says otherwise.
 
+## 7a. Requests from the video team (BETO Studio)
+
+A separate agent team (`../beto-studio`) uses BETO to edit videos and sends feature requests and bug reports through `../beto-exchange/`. Follow `.claude/workflows/video-team-intake.md` to triage them, ask the owner, record them as tasks, publish release notes and keep `beto-exchange/capabilities/CAPABILITIES.md` current. Accepting a request is a scope change (§7). The video team never edits this repo, and this team never edits `beto-studio/`.
+
 ## 8. Reporting to the human
 
 Keep it short and structured: the phase, what was done (by which agent), decisions needing approval, open questions, risks, next step. Reply in the human's language (Vietnamese if they write in Vietnamese). Agent reports end with questions carrying "Khuyến nghị / Hệ quả nếu chọn sai / Độ tin cậy"; pass those to the human as they are.
