@@ -10,8 +10,8 @@ BETO Studio (`../beto-studio`) is a separate agent team that **uses** BETO to ed
 ## When to run
 When the owner says "check video team requests" / "kiểm tra yêu cầu đội video", and at the start of every plan refresh (before the `planner` is briefed for a new phase).
 
-## Sync
-`beto-exchange` is its own git repo, cloned next to this one (`../beto-exchange`). The video team may work on another machine. Run `git -C ../beto-exchange pull --rebase` before step 1. After step 6 or 8, commit there with the message `beto: FR-xxx <action>` and push **only after the owner approves** (§7).
+## Location and git
+`beto-exchange` is a folder next to this repo on the same machine (`../beto-exchange`); read and write it directly. It is its own git repo for history: after step 6 or 8, commit there with the message `beto: FR-xxx <action>` (owner approves commits and pushes, §7).
 
 ## Steps (PM main session)
 1. **Collect:** list FR/BR files with status `NEW` or `REOPENED`. Read `BOARD.md` for priority scores.
