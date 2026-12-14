@@ -62,6 +62,11 @@ export async function dragBy(page: Page, item: Locator, dxPx: number, dyPx = 0):
   const box = await stableBox(item);
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
+  // A mouse press outside the viewport hits nothing, and the drag would pass silently: fail loudly instead.
+  const view = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  if (x < 0 || y < 0 || x >= view.width || y >= view.height) {
+    throw new Error(`dragBy: start point (${Math.round(x)}, ${Math.round(y)}) is outside the ${view.width}x${view.height} window; scroll the item into view or place it nearer`);
+  }
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + dxPx / 2, y + dyPx / 2, { steps: 6 });

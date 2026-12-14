@@ -51,8 +51,9 @@ jobs:
 
   # Real Electron e2e without the `@media` and `@local-only` tests (`npm run test:e2e:ci` = `--grep-invert "@media|@local-only"`).
   # `@media` needs vendor/ffmpeg and the generated fixtures (both git-ignored); VideoToolbox on macos-15 is unverified (see the integration job).
-  # `@local-only` fails only on this runner's environment: screen too short for the test windows, no camera/mic (T-107; T-108 makes them CI-robust).
-  # Both run locally in `npm run e2e:locked` before a release. scripts/build-tools/e2e-media-tag-guard.test.mjs (test:scripts) fails an untagged @media one.
+  # `@local-only` is reserved for a test that fails only on this runner's environment; T-108 made the 14 that had it CI-robust, so no test carries it now
+  # (the exclusion stays as a no-op, in package.json). `@media` tests run locally in `npm run e2e:locked` before a release.
+  # scripts/build-tools/e2e-media-tag-guard.test.mjs (test:scripts) fails an untagged @media one.
   e2e:
     needs: verify
     runs-on: macos-15

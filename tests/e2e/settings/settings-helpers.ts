@@ -12,5 +12,8 @@ export async function openSettings(page: Page): Promise<Locator> {
   await toolbarButton(page, 'Cài đặt').click();
   const dialog = settingsDialog(page);
   await expect(dialog).toBeVisible();
+  // While settings:get is pending the dialog holds only its title, a loading line and the Close button; the fields come after (SettingsDialog.tsx).
+  // Wait for the first field, so a caller that counts or reads controls never sees the half-loaded dialog.
+  await expect(dialog.getByLabel('Ngôn ngữ')).toBeVisible();
   return dialog;
 }
