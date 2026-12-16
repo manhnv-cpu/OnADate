@@ -1,7 +1,8 @@
 // Project file migrations (database/MIGRATION_PLAN.md). Runs in memory only: the file on disk is written by a user save,
 // after the original has been copied to `<name>.v<N>.bak.json` (project-file-service.ts).
-// MIGRATIONS[n] turns a version-n document into version n+1. Version 1 is the first schema, so the chain is empty today;
-// the runner and its registry parameter exist so the mechanism is tested before the first real migration lands.
+// MIGRATIONS[n] turns a version-n document into version n+1. 1 -> 2 (T-110) is an identity step: v2 only adds aspects and
+// export preset ids, so every v1 document is already a valid v2 document once the runner sets schemaVersion.
+// The registry parameter of the runner lets tests inject longer chains.
 import { fail, ok } from '../app-error';
 import type { Result } from '../ipc-contract';
 import { CURRENT_SCHEMA_VERSION } from '../project/project-types';
@@ -9,7 +10,7 @@ import { CURRENT_SCHEMA_VERSION } from '../project/project-types';
 export type MigrationStep = (doc: Record<string, unknown>) => Record<string, unknown>;
 export type MigrationRegistry = Record<number, MigrationStep>;
 
-export const MIGRATIONS: MigrationRegistry = {};
+export const MIGRATIONS: MigrationRegistry = { 1: (doc) => doc };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 

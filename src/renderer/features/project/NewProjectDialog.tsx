@@ -1,7 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
+import { PROJECT_ASPECT_LIST } from '@shared/project/project-aspects';
+import type { ProjectAspect } from '@shared/project/project-aspects';
 import { useT } from '../../i18n/i18n';
 import { useModalFocus } from '../../lib/use-modal-focus';
+import { aspectLabelKey } from './aspect-label-keys';
 import { DEFAULT_PROJECT_NAME } from './create-new-project';
 import { cancelNewProject, createProject } from './project-actions';
 import { useProjectUi } from './project-ui-store';
@@ -10,7 +13,7 @@ export function NewProjectDialog() {
   const t = useT();
   const open = useProjectUi((s) => s.newDialogOpen);
   const [name, setName] = useState('');
-  const [aspect, setAspect] = useState<'16:9' | '9:16'>('16:9');
+  const [aspect, setAspect] = useState<ProjectAspect>('16:9');
   const [fps, setFps] = useState<30 | 60>(30);
   const titleId = useId();
   const ref = useModalFocus<HTMLFormElement>(); // before the `if (!open) return null` below: the hook follows the form in and out of the DOM
@@ -40,12 +43,11 @@ export function NewProjectDialog() {
         </label>
         <fieldset>
           <legend>{t('project.new.aspect')}</legend>
-          <label>
-            <input type="radio" name="aspect" value="16:9" checked={aspect === '16:9'} onChange={() => setAspect('16:9')} /> {t('project.new.aspect.landscape')}
-          </label>
-          <label>
-            <input type="radio" name="aspect" value="9:16" checked={aspect === '9:16'} onChange={() => setAspect('9:16')} /> {t('project.new.aspect.portrait')}
-          </label>
+          {PROJECT_ASPECT_LIST.map((a) => (
+            <label key={a}>
+              <input type="radio" name="aspect" value={a} checked={aspect === a} onChange={() => setAspect(a)} /> {t(aspectLabelKey(a))}
+            </label>
+          ))}
         </fieldset>
         <fieldset>
           <legend>{t('project.new.fps')}</legend>

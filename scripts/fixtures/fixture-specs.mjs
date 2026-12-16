@@ -14,6 +14,7 @@ export function listFixtureSpecs({ long = false } = {}) {
   const specs = [
     coded('coded-1080p30-h264-10s.mp4', { width: 1920, height: 1080, fps: 30, seconds: 10, codec: 'h264_videotoolbox', bitrate: '6M', audio: 'sine 1 kHz -20 dBFS' }),
     coded('coded-1080p60-h264-10s.mp4', { width: 1920, height: 1080, fps: 60, seconds: 10, codec: 'h264_videotoolbox', bitrate: '10M' }),
+    coded('coded-960x720p30-h264-5s.mp4', { width: 960, height: 720, fps: 30, seconds: 5, codec: 'h264_videotoolbox', bitrate: '4M' }), // 4:3 source (T-110 golden)
     coded('coded-2160p30-hevc-vfr-60s.mp4', { width: 3840, height: 2160, fps: 30, seconds: 60, codec: 'hevc_videotoolbox', bitrate: '12M', vfr: true, scaledFrom: '1920x1080' }),
     beep('beepflash-1080p30-30s.mp4', { seconds: 30 }),
     beep('beepflash-1080p30-vfr-5min.mp4', { seconds: 300, vfr: true }),

@@ -1,20 +1,21 @@
 // Project file model, 1:1 with database/DATABASE_DESIGN.md (ADR-003). Time = integer microseconds (`*Us`).
 // Keep project-schema-defs.ts in step with every change here (test_projectSchema_* guard the pairing).
 import type { Fps } from '../time';
+import type { ProjectAspect } from './project-aspects';
 
-export const CURRENT_SCHEMA_VERSION = 1 as const;
+export const CURRENT_SCHEMA_VERSION = 2 as const; // v2 (T-110): aspects 4:3, 1:1, 4:5 + their export presets; identity migration from v1
 export const MAX_TIMELINE_US = 60 * 60 * 1_000_000; // BR-005: 60 minutes
 
 export type Uuid = string;
 export type IsoDateTime = string;
-export type ExportPresetId = '1080p' | '720p' | 'vertical1080';
+export type ExportPresetId = '1080p' | '720p' | 'vertical1080' | '1080p-4x3' | '720p-4x3' | '1080p-1x1' | '1080p-4x5';
 export type ExportQuality = 0 | 1 | 2;
 export type TrackKind = 'video' | 'audio' | 'text' | 'subtitle';
 
 export interface ProjectSettings {
-  aspect: '16:9' | '9:16';
-  width: 1920 | 1080;
-  height: 1080 | 1920;
+  aspect: ProjectAspect;
+  width: number; // = PROJECT_ASPECTS[aspect].width (the schema pins the pair)
+  height: number;
   fps: Fps;
   sampleRate: 48000;
 }

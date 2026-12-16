@@ -1,7 +1,8 @@
 // Export presets (FR-026, OQ-013). Pure data: the compiler and the dialog both read it, nothing here touches the filesystem.
+import type { ProjectAspect } from './project/project-aspects';
 import type { ExportPresetId } from './project/project-types';
 
-export type ExportAspect = '16:9' | '9:16';
+export type ExportAspect = ProjectAspect;
 export interface ExportPreset {
   id: ExportPresetId;
   width: number;
@@ -14,6 +15,10 @@ export const EXPORT_PRESETS: Record<ExportPresetId, ExportPreset> = {
   '1080p': { id: '1080p', width: 1920, height: 1080, aspect: '16:9' },
   '720p': { id: '720p', width: 1280, height: 720, aspect: '16:9' },
   vertical1080: { id: 'vertical1080', width: 1080, height: 1920, aspect: '9:16' },
+  '1080p-4x3': { id: '1080p-4x3', width: 1440, height: 1080, aspect: '4:3' },
+  '720p-4x3': { id: '720p-4x3', width: 960, height: 720, aspect: '4:3' },
+  '1080p-1x1': { id: '1080p-1x1', width: 1080, height: 1080, aspect: '1:1' },
+  '1080p-4x5': { id: '1080p-4x5', width: 1080, height: 1350, aspect: '4:5' },
 };
 
 const encoder = (qscale: number): string[] => ['-c:v', 'h264_videotoolbox', '-q:v', String(qscale)];
@@ -26,6 +31,10 @@ export const QUALITY_MAP: Record<ExportPresetId, [string[], string[], string[]]>
   '1080p': [encoder(45), encoder(60), encoder(70)],
   '720p': [encoder(45), encoder(60), encoder(70)],
   vertical1080: [encoder(45), encoder(60), encoder(70)],
+  '1080p-4x3': [encoder(45), encoder(60), encoder(70)],
+  '720p-4x3': [encoder(45), encoder(60), encoder(70)],
+  '1080p-1x1': [encoder(45), encoder(60), encoder(70)],
+  '1080p-4x5': [encoder(45), encoder(60), encoder(70)],
 };
 
 export function presetMatchesAspect(id: ExportPresetId, aspect: ExportAspect): boolean {

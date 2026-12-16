@@ -1,4 +1,4 @@
-// IPC contract v4 (FROZEN). Source of truth: docs/API_CONTRACT.md.
+// IPC contract v5 (FROZEN). Source of truth: docs/API_CONTRACT.md.
 // Changing anything here after the freeze = bump IPC_CONTRACT_VERSION + a Changelog row in the doc.
 // Runtime-free on purpose (no ajv import): the sandboxed preload bundles this file.
 import type { AppError, ErrorCode } from './ipc-error-codes';
@@ -7,7 +7,7 @@ import type { Fps } from './time';
 
 export { ERROR_CODES } from './ipc-error-codes';
 export type { AppError, ErrorCode };
-export const IPC_CONTRACT_VERSION = 4;
+export const IPC_CONTRACT_VERSION = 5; // v5 (T-110): export presets 1080p-4x3, 720p-4x3, 1080p-1x1, 1080p-4x5
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
 export type JobId = string; // uuid
@@ -23,7 +23,7 @@ type OpenedProject = { project: ProjectV1; missingAssetIds: string[] };
 
 export interface ExportRequest {
   project: ProjectV1;
-  presetId: ExportPresetId; // must match the project aspect (vertical1080 = 9:16)
+  presetId: ExportPresetId; // must match the project aspect (vertical1080 = 9:16, *-4x3 = 4:3, *-1x1 = 1:1, *-4x5 = 4:5)
   quality: ExportQuality;
   burnSubtitles: boolean;
   outputPath: string; // written as .part.mp4 then renamed

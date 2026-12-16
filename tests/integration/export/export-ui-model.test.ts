@@ -14,6 +14,14 @@ describe('export dialog model', () => {
     expect(presetsForAspect('9:16')).toEqual(['vertical1080']);
   });
 
+  it('test_exportUi_presets_for_4x3_1x1_4x5_only_those_of_the_project_aspect', () => {
+    // Arrange + Act + Assert: 1080 first (the default choice), no 720p for 1:1 and 4:5
+    expect(presetsForAspect('4:3')).toEqual(['1080p-4x3', '720p-4x3']);
+    expect(presetsForAspect('1:1')).toEqual(['1080p-1x1']);
+    expect(presetsForAspect('4:5')).toEqual(['1080p-4x5']);
+    expect(initialSettings(makeProject({ settings: { aspect: '4:3', width: 1440, height: 1080, fps: 30, sampleRate: 48000 } }))).toEqual({ presetId: '1080p-4x3', quality: 1, burnSubtitles: true });
+  });
+
   it('test_exportUi_initial_settings_reuse_last_export_when_it_fits_else_first_allowed_preset', () => {
     // Arrange
     const fits = makeProject({ lastExport: { presetId: '720p', quality: 2, burnSubtitles: false } });
