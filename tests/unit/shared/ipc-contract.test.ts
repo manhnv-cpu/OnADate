@@ -77,19 +77,19 @@ describe('ipcContract', () => {
     expect(sorted([...RETRYABLE_CODES])).toEqual(sorted(expectedRetryable));
   });
 
-  it('test_ipcContract_version_4_still_lists_media_stillFrame', () => {
+  it('test_ipcContract_version_5_still_lists_media_stillFrame', () => {
     // Arrange + Act
     const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
     const row = section('### Media', '### Subtitle').split('\n').find((l) => l.startsWith('| `media:stillFrame`')) ?? '';
     // Assert: code, doc header and the channel table agree
-    expect(IPC_CONTRACT_VERSION).toBe(4);
+    expect(IPC_CONTRACT_VERSION).toBe(5);
     expect(docVersion).toBe(String(IPC_CONTRACT_VERSION));
     expect(IPC_CHANNEL_NAMES).toContain('media:stillFrame');
     expect(row).toContain('rgba');
     expect(row).toContain('MEDIA_NOT_FOUND');
   });
 
-  it('test_ipcContract_version_is_4_and_openSubtitle_req_empty', () => {
+  it('test_ipcContract_version_is_5_and_openSubtitle_req_empty', () => {
     // Arrange
     const docVersion = /`IPC_CONTRACT_VERSION = (\d+)`/.exec(DOC)?.[1];
     const row = section('### App, dialog, settings', '### Project').split('\n').find((l) => l.startsWith('| `dialog:openSubtitle`')) ?? '';
@@ -98,8 +98,8 @@ describe('ipcContract', () => {
     const empty = validateRequest('dialog:openSubtitle', req);
     const extra = validateRequest('dialog:openSubtitle', { path: '/etc/passwd' });
     // Assert: version, doc and whitelist agree; the request carries nothing a renderer could aim at a path
-    expect(IPC_CONTRACT_VERSION).toBe(4);
-    expect(docVersion).toBe('4');
+    expect(IPC_CONTRACT_VERSION).toBe(5);
+    expect(docVersion).toBe('5');
     expect(IPC_CHANNEL_NAMES).toContain('dialog:openSubtitle');
     expect(row).toContain('.srt');
     expect(empty).toEqual({ ok: true });

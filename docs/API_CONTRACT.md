@@ -9,7 +9,7 @@ Kiểu dữ liệu project (`ProjectV1`, `MediaAsset`, `SubtitleCue`, ...) đị
 ## Conventions (base URL, versioning, auth, error model)
 - **Transport:** request/response = `ipcRenderer.invoke` ↔ `ipcMain.handle`; event main → renderer = `webContents.send`. Renderer chỉ thấy `window.api` do preload expose qua `contextBridge`; không expose `ipcRenderer` thô.
 - **Tên channel:** `<domain>:<action>` (kebab/camel thấp), ví dụ `project:open`. Event: `<domain>:<event>`.
-- **Versioning:** `IPC_CONTRACT_VERSION = 4`. Preload và main build cùng nhau nên không cần thương lượng phiên bản; hằng số dùng cho test và log.
+- **Versioning:** `IPC_CONTRACT_VERSION = 5`. Preload và main build cùng nhau nên không cần thương lượng phiên bản; hằng số dùng cho test và log.
 - **Auth:** không có. Kiểm soát = whitelist channel + validate payload bằng schema ở main + kiểm path (path phải từ hộp thoại hệ thống, project đang mở, hoặc thư mục app data/cache).
 - **Thời gian:** số nguyên µs (`*Us`). **Tỉ lệ:** `0..1`. **Path:** tuyệt đối, POSIX.
 - **Kết quả:** mọi `invoke` trả `Result<T>`; không throw qua IPC.
@@ -79,7 +79,7 @@ type JobKind = 'probe' | 'proxy' | 'thumbnails' | 'waveform' | 'export';
 ```ts
 interface ExportRequest {
   project: ProjectV1;
-  presetId: '1080p' | '720p' | 'vertical1080';
+  presetId: '1080p' | '720p' | 'vertical1080' | '1080p-4x3' | '720p-4x3' | '1080p-1x1' | '1080p-4x5';
   quality: 0 | 1 | 2;                      // Thấp/Vừa/Cao, ánh xạ ở OQ-013
   burnSubtitles: boolean;                  // mặc định true (BR-009)
   outputPath: string;                      // main ghi file .part ẩn cạnh đích rồi link/rename vào đích (xem ghi chú 2026-11-25)
@@ -87,8 +87,8 @@ interface ExportRequest {
   rasters: { refId: string; png: Uint8Array; width: number; height: number }[]; // refId = TextOverlay.id | SubtitleCue.id
 }
 ```
-- `presetId` phải khớp tỉ lệ project: `vertical1080` chỉ cho 9:16; `1080p`/`720p` cho 16:9 (vi phạm → `VALIDATION_ERROR`).
-- Kích thước preset (`src/shared/export-presets.ts:14-16`): `1080p` = 1920x1080, `720p` = 1280x720, `vertical1080` = 1080x1920.
+- `presetId` phải khớp tỉ lệ project: `vertical1080` chỉ cho 9:16; `1080p`/`720p` cho 16:9; `1080p-4x3`/`720p-4x3` cho 4:3; `1080p-1x1` cho 1:1; `1080p-4x5` cho 4:5 (vi phạm → `VALIDATION_ERROR`, `details.reason` = `preset-aspect`). Không có 720p cho 1:1 và 4:5.
+- Kích thước preset (`src/shared/export-presets.ts:14-16`): `1080p` = 1920x1080, `720p` = 1280x720, `vertical1080` = 1080x1920, `1080p-4x3` = 1440x1080, `720p-4x3` = 960x720, `1080p-1x1` = 1080x1080, `1080p-4x5` = 1080x1350 (v5, T-110).
 - `burnSubtitles` quyết định danh sách `rasters` phải gửi: `false` ⇒ cue không cần ảnh và một ảnh cue gửi kèm bị từ chối `raster-unknown-ref`; text overlay luôn cần ảnh (`requiredRasterIds`, `src/shared/text-overlay/overlay-spans.ts:79-82`). Hộp thoại export có ô bật/tắt đốt phụ đề, mặc định bật (`src/renderer/features/export/ExportDialog.tsx:46`, `export-model.ts:20`).
 - `rasters` tối đa 20000 phần tử (schema, `src/shared/ipc-schemas.ts:86-89`); vượt ⇒ `VALIDATION_ERROR` không có `reason`.
 
@@ -167,7 +167,7 @@ Thoát app: main huỷ mọi job ở sự kiện `will-quit` (không phải `bef
 > - Audio của export (T-065, 2026-12-09; `IPC_CONTRACT_VERSION` vẫn 4 vì `details.reason` là chuỗi tự do, không có enum trong contract). `VALIDATION_ERROR` `reason: 'audio-gap-too-long'` từ `compileExport` (`src/shared/export-compiler/audio-chain.ts:35`) khi khoảng trống đầu của một clip audio vượt `MAX_AUDIO_GAP_SAMPLES` = 172 800 000 mẫu ở 48 kHz (60 phút, `export-limits.ts`): trả từ `export:start`, trước khi chạy tiến trình nào. `FFMPEG_EXIT_NONZERO` của job `export`, qua `job:failed`, từ `guardAudioPass` (`src/main/export/export-audio-guard.ts:55`, gọi ở `export-service.ts:123` sau bước cuối và trước khi công bố file, nên không có file output): `reason: 'audio-offset'` khi ffprobe đọc được file audio nhưng `start_time` hoặc `duration` lệch kế hoạch quá 1 khung của project + 21 334 µs; `reason: 'audio-probe-failed'` khi không chạy được ffprobe hoặc nó không in `start_time` và `duration` dạng số (fail-closed). Log có số và `jobId`, payload cho renderer chỉ có chữ cố định và `reason`, không có số hay path.
 > - `cache:clear`: chỉ xoá proxies, thumbs, waveforms (`src/main/cache/cache-manager.ts:47,161`), không bao giờ xoá `export-tmp` (chỉ quét lúc khởi động bằng `src/main/export/export-tmp-sweep.ts`, gọi ở `src/main/index.ts`). Trả `JOB_RUNNING` khi runner còn bất kỳ job nào hoặc export đang bận, kể cả khi export đang khởi động mà job chưa vào runner (`cache-manager.ts:172`, `src/main/export/export-activity.ts:13-14`, nối ở `src/main/media/media-ipc.ts:6,21`). `freedBytes` không gồm file tạm export.
 
-> Ghi chú hành vi (2026-12-02, P10 hợp nhất, contract v4; `IPC_CONTRACT_VERSION` ở `src/shared/ipc-contract.ts:10` = 4; quyết định đã duyệt: ADR-005 và Amendment 2026-11-27). Các bảng ở trên đã gồm `dialog:openSubtitle` và `subtitle:*`; mục này ghi lý do lỗi và đơn vị:
+> Ghi chú hành vi (2026-12-02, P10 hợp nhất, contract v4; `IPC_CONTRACT_VERSION` ở `src/shared/ipc-contract.ts:10` lúc đó = 4, nay 5; quyết định đã duyệt: ADR-005 và Amendment 2026-11-27). Các bảng ở trên đã gồm `dialog:openSubtitle` và `subtitle:*`; mục này ghi lý do lỗi và đơn vị:
 > - `dialog:openSubtitle` (kênh mới ở v4): request `{}`, response `{ path: string | null }`. Hộp thoại lọc `.srt`; main chỉ cấp quyền đọc cho file thường đầu tiên được chọn mà đích chuẩn hoá có đuôi `.srt`, không bao giờ cấp quyền ghi (`src/main/dialog/dialog-ipc.ts:65-71`).
 > - `subtitle:importSrt`, thứ tự kiểm (`src/main/subtitle/subtitle-service.ts`): path chưa có quyền đọc ⇒ `IO_PERMISSION_DENIED` `not-granted` (:56); đuôi khác `.srt` ⇒ `extension-mismatch` (:57); mở file bằng `O_NOFOLLOW` + `O_NONBLOCK` rồi `fstat`: không phải file thường ⇒ `not-a-file` (:35); lỗi hệ thống khác ⇒ mã errno trong `details.reason` (`src/main/project/io-errors.ts:15-19`). File > 10 MiB (`MAX_SRT_BYTES` = `10 * 1024 * 1024`, :17) ⇒ `VALIDATION_ERROR` `srt-too-large`, kiểm theo kích thước `fstat` (:36) và lại theo số byte đọc được (:44), trước khi giải mã. Sau khi parse, hơn 20000 cue hợp lệ (`MAX_SRT_CUES`, :19) ⇒ `VALIDATION_ERROR` `srt-too-many-cues` (:66); cue lỗi không tính vào trần, và trần bằng trần của `subtitle:exportSrt` (`src/shared/ipc-schemas.ts:78`). Mọi `details` có chữ cố định: không chứa path, byte của file hay nội dung cue.
 > - `subtitle:importSrt`, `details.warnings: { line, reason }[]`: `line` là số dòng (từ 1) của khối bị bỏ qua (dòng đầu khối nếu khối không có `-->`, ngược lại dòng thời gian); `reason` là `bad-timestamp`, `end-not-after-start` hoặc `empty-text` (`src/shared/srt/srt.ts:11,46-59`). Cùng danh sách này nằm ở `data.warnings` khi nhập được ít nhất 1 cue và ở `error.details.warnings` của `SRT_PARSE_ERROR` khi 0 cue hợp lệ (`subtitle-service.ts:65`). Tối đa 200 phần tử (`MAX_SRT_WARNINGS`, `srt.ts:18,72`): phần dư bị bỏ im lặng, không có cờ cắt cụt và không có tổng, nên đủ 200 phần tử chỉ cho biết "có thể còn nhiều hơn" (renderer hiện "ít nhất", `src/renderer/features/subtitles/subtitle-messages.ts:71`). IPC không trả tổng số khối bị bỏ.
@@ -186,3 +186,4 @@ Thoát app: main huỷ mọi job ở sự kiện `will-quit` (không phải `bef
 | 2026-11-27 | 4 | Thêm `dialog:openSubtitle`; `export:start` trả các lý do `raster-*` cho `rasters`; `subtitle:importSrt` thêm `srt-too-large` và chốt `SRT_ENCODING_UNSUPPORTED` cho encoding ngoài UTF-8/UTF-16 có BOM. Xem ghi chú hành vi 2026-12-02. |
 | 2026-12-02 | 4 (không đổi) | Hợp nhất P10 vào bảng, chỉ sửa tài liệu, không đổi code hay chữ ký: thêm lý do `srt-too-many-cues`, `not-granted` / `extension-mismatch` / `not-a-file` cho `subtitle:*`, `details.warnings` (tối đa 200) của `subtitle:importSrt`, nghĩa rộng của `raster-not-png`, đơn vị `outlinePx`. |
 | 2026-12-09 | 4 (không đổi) | Chỉ sửa tài liệu theo code T-065 và T-068: thêm lý do export `audio-gap-too-long`, `audio-offset`, `audio-probe-failed` (chuỗi tự do); ghi hành vi cố định của `update:check`/`update:install` (không feed) và `app:getInfo`. Không đổi chữ ký. |
+| 2026-12-15 | 5 | T-110: `export:start` nhận thêm `presetId` `1080p-4x3`, `720p-4x3`, `1080p-1x1`, `1080p-4x5` (tỉ lệ project 4:3, 1:1, 4:5; project file `schemaVersion` 2, migration 1→2 là identity). Chữ ký không đổi; enum của `presetId` đồng bộ với `EXPORT_PRESETS`. BETO 0.1.1 gặp file v2 trả `PROJECT_SCHEMA_UNSUPPORTED`. |

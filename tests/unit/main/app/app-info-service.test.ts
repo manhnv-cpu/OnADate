@@ -1,6 +1,7 @@
 // app:getInfo logic with a fake path resolver and a fake process runner: nothing is spawned here (the real ffmpeg is in tests/integration/app).
 import { describe, expect, it, vi } from 'vitest';
 import { fail, ok } from '@shared/app-error';
+import { IPC_CONTRACT_VERSION } from '@shared/ipc-contract';
 import type { Result } from '@shared/ipc-contract';
 import { createAppInfoService, parseFfmpegVersion } from '../../../../src/main/app/app-info-service';
 import type { AppInfoDeps } from '../../../../src/main/app/app-info-service';
@@ -25,7 +26,7 @@ describe('appInfoService', () => {
     // Act
     const r = await service.getInfo();
     // Assert
-    expect(r.ok && r.data).toMatchObject({ appVersion: '0.1.0', ipcContractVersion: 4, ffmpegVersion: '9.0.2', licensesDir: '/app/licenses' });
+    expect(r.ok && r.data).toMatchObject({ appVersion: '0.1.0', ipcContractVersion: IPC_CONTRACT_VERSION, ffmpegVersion: '9.0.2', licensesDir: '/app/licenses' });
     expect(r.ok && r.data.ffmpegBuildconf).toContain('--enable-videotoolbox');
   });
 

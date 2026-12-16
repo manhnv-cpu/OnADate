@@ -61,7 +61,7 @@ describe('projectSchema', () => {
   });
 
   it('test_projectSchema_newer_schemaVersion_rejected', () => {
-    expect(validateProjectV1({ ...makeProject(), schemaVersion: 2 }).ok).toBe(false);
+    expect(validateProjectV1({ ...makeProject(), schemaVersion: CURRENT_SCHEMA_VERSION + 1 }).ok).toBe(false);
   });
 
   it('test_projectSchema_aspect_dimension_mismatch_rejected', () => {

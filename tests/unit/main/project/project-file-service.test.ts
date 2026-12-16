@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openProjectFile, saveProjectFile } from '../../../../src/main/project/project-file-service';
 import type { ProjectV1 } from '../../../../src/shared/project/project-types';
 import { makeAsset, makeClip, makeCue, makeProject, makeTextOverlay, makeTrack, makeTransition } from '../../../support/project-builder';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 
 let dir: string;
 beforeEach(() => void (dir = realpathSync(mkdtempSync(join(tmpdir(), 'beto-pfs-')))));
@@ -60,7 +61,7 @@ describe('projectService', () => {
   it('test_projectService_open_newer_schema_returns_PROJECT_SCHEMA_UNSUPPORTED_file_bytes_unchanged', async () => {
     // Arrange (AC-003)
     const file = join(dir, 'new.beto.json');
-    writeFileSync(file, JSON.stringify({ ...makeProject(), schemaVersion: 2, futureField: { a: 1 } }));
+    writeFileSync(file, JSON.stringify({ ...makeProject(), schemaVersion: CURRENT_SCHEMA_VERSION + 1, futureField: { a: 1 } }));
     const before = sha(file);
     // Act
     const opened = await openProjectFile(file, { grant: noGrant });
@@ -71,9 +72,9 @@ describe('projectService', () => {
   });
 
   it('test_projectService_save_over_a_newer_schema_file_is_refused_bytes_unchanged', async () => {
-    // Arrange: the target holds a version-2 project; saving v1 data there would silently downgrade it
+    // Arrange: the target holds a newer-version project; saving current data there would silently downgrade it
     const file = join(dir, 'new.beto.json');
-    writeFileSync(file, JSON.stringify({ ...makeProject(), schemaVersion: 2 }));
+    writeFileSync(file, JSON.stringify({ ...makeProject(), schemaVersion: CURRENT_SCHEMA_VERSION + 1 }));
     const before = sha(file);
     // Act
     const saved = await saveProjectFile(file, makeProject());
@@ -132,11 +133,11 @@ describe('projectService', () => {
   });
 
   it('test_projectService_first_save_after_migration_writes_bak', async () => {
-    // Arrange: a version-0 file and a chain 0 -> 1
+    // Arrange: a version-0 file and a chain 0 -> 1 -> current
     const file = join(dir, 'old.beto.json');
     const v0 = JSON.stringify({ ...makeProject({ name: 'Cũ' }), schemaVersion: 0 });
     writeFileSync(file, v0);
-    const registry = { 0: (d: Record<string, unknown>) => d };
+    const registry = { 0: (d: Record<string, unknown>) => d, 1: (d: Record<string, unknown>) => d };
     // Act
     const opened = await openProjectFile(file, { grant: noGrant, registry });
     expect(opened.ok && opened.data.migratedFrom).toBe(0);
@@ -144,10 +145,10 @@ describe('projectService', () => {
     if (!opened.ok) return;
     const first = await saveProjectFile(file, { ...opened.data.project, name: 'Mới' });
     const second = await saveProjectFile(file, { ...opened.data.project, name: 'Mới 2' });
-    // Assert: backup holds the original bytes, taken once; the live file is now v1
+    // Assert: backup holds the original bytes, taken once; the live file is now the current version
     expect(first.ok && second.ok).toBe(true);
     expect(readFileSync(join(dir, 'old.v0.bak.json'), 'utf8')).toBe(v0);
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ schemaVersion: 1, name: 'Mới 2' });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION, name: 'Mới 2' });
     expect(readdirSync(dir).sort()).toEqual(['old.beto.json', 'old.v0.bak.json']);
   });
 

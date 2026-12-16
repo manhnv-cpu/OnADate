@@ -5,7 +5,8 @@ import { EXPORT_PRESETS, presetMatchesAspect } from '@shared/export-presets';
 import type { ExportPresetId, LastExport, ProjectV1 } from '@shared/project/project-types';
 import { rasterRefusalKey } from '../text/raster-refusal';
 
-export const ALL_PRESETS: readonly ExportPresetId[] = ['1080p', '720p', 'vertical1080'];
+/** Every preset, in table order (1080 first for each aspect, so it is the default choice). */
+export const ALL_PRESETS = Object.keys(EXPORT_PRESETS) as readonly ExportPresetId[];
 
 /** Only the presets whose aspect equals the project's: a 9:16 preset on a 16:9 project is refused by main too (FR-026). */
 export function presetsForAspect(aspect: ProjectV1['settings']['aspect']): ExportPresetId[] {

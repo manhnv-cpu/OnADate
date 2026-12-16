@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { launchApp, stubDialog } from '../support/launch-app';
 import type { LaunchedApp } from '../support/launch-app';
+import type { ProjectAspect } from '../../../src/shared/project/project-aspects';
 import type { ProjectV1 } from '../../../src/shared/project/project-types';
 
 /** Starts the app again on the SAME userData/cache folders (launchApp makes its own throwaway ones; they are removed here). */
@@ -26,11 +27,12 @@ export const startDialog = (page: Page) => page.getByRole('dialog', { name: 'Mà
 export const toolbarButton = (page: Page, name: string) => page.getByRole('toolbar').getByRole('button', { name, exact: true });
 
 /** Start screen -> "Tạo mới" -> fill the dialog -> "Tạo". */
-export async function createViaUi(page: Page, o: { name: string; aspect: '16:9' | '9:16'; fps: 30 | 60 }): Promise<void> {
+const ASPECT_LABELS: Record<ProjectAspect, string> = { '16:9': '16:9 (ngang)', '9:16': '9:16 (dọc)', '4:3': '4:3 (ngang)', '1:1': '1:1 (vuông)', '4:5': '4:5 (dọc)' };
+export async function createViaUi(page: Page, o: { name: string; aspect: ProjectAspect; fps: 30 | 60 }): Promise<void> {
   await startDialog(page).getByRole('button', { name: 'Tạo mới', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Dự án mới' });
   await dialog.getByLabel('Tên dự án').fill(o.name);
-  await dialog.getByLabel(o.aspect === '9:16' ? '9:16 (dọc)' : '16:9 (ngang)').check();
+  await dialog.getByLabel(ASPECT_LABELS[o.aspect], { exact: true }).check();
   await dialog.getByLabel(String(o.fps), { exact: true }).check();
   await dialog.getByRole('button', { name: 'Tạo', exact: true }).click();
 }

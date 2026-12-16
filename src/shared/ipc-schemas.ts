@@ -1,6 +1,7 @@
 // Request schemas for every IPC channel: main validates each payload before running a handler (API_CONTRACT "Conventions").
 // Responses are produced by trusted main code and are not re-validated.
 import type { ValidateFunction } from 'ajv/dist/2020.js';
+import { EXPORT_PRESETS } from './export-presets';
 import type { ChannelName } from './ipc-contract';
 import { PROJECT_SCHEMA_ID, formatAjvErrors, projectAjv, projectDefRef } from './project/project-schema';
 
@@ -78,7 +79,7 @@ export const ipcRequestSchemas: Record<ChannelName, Schema> = {
   'subtitle:exportSrt': obj({ path: absPath, cues: array(projectDefRef('SubtitleCue'), { maxItems: 20000 }) }),
   'export:start': obj({
     project,
-    presetId: { enum: ['1080p', '720p', 'vertical1080'] },
+    presetId: { enum: Object.keys(EXPORT_PRESETS) },
     quality: { enum: [0, 1, 2] },
     burnSubtitles: { type: 'boolean' },
     outputPath: absPath,

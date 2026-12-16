@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { makeAsset, makeProject } from '../../../support/project-builder';
 import { paths, setup, useTempDirs, writeProject } from './command-fixtures';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 
 useTempDirs();
 
@@ -28,7 +29,7 @@ describe('projectCommands open', () => {
   it('test_projectCommands_open_invalid_project_gets_no_write_grant_and_no_recent_entry', async () => {
     // Arrange: a newer-schema file picked in the dialog (read grant only)
     const { guard, recent, commands } = setup();
-    const file = writeProject('new.beto.json', { ...makeProject(), schemaVersion: 2 } as never);
+    const file = writeProject('new.beto.json', { ...makeProject(), schemaVersion: CURRENT_SCHEMA_VERSION + 1 } as never);
     guard.allowRead(file);
     // Act
     const opened = await commands.open({ path: file });

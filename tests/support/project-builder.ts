@@ -1,4 +1,5 @@
 // Deterministic builders for project data in tests. Ids are sequential uuid-shaped strings (unique per process).
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 import type {
   Clip,
   MediaAsset,
@@ -29,7 +30,7 @@ export const DEFAULT_STYLE: TextStyle = {
 
 export function makeProject(o: Partial<ProjectV1> = {}): ProjectV1 {
   return {
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     id: nextId(),
     name: 'Test project',
     createdAt: '2026-11-13T00:00:00.000Z',

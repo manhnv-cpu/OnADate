@@ -6,6 +6,7 @@ import { listFixtureSpecs, vfrPts, VFR_JITTER_TICKS, VFR_TICKS_PER_FRAME } from 
 const DEFAULT_NAMES = [
   'coded-1080p30-h264-10s.mp4',
   'coded-1080p60-h264-10s.mp4',
+  'coded-960x720p30-h264-5s.mp4',
   'coded-2160p30-hevc-vfr-60s.mp4',
   'beepflash-1080p30-30s.mp4',
   'beepflash-1080p30-vfr-5min.mp4',
@@ -60,4 +61,12 @@ test('test_fixtureSpecs_vfr_has_unequal_frame_gaps', () => {
   for (let n = 1; n < 60; n += 1) gaps.add(vfrPts(n) - vfrPts(n - 1));
   // Assert: a constant gap would be CFR, not VFR.
   assert.ok(gaps.size > 3, `gaps: ${[...gaps]}`);
+});
+
+test('test_fixtureSpecs_4x3_fixture_is_960x720_30fps_5s_coded_video_without_audio', () => {
+  // Arrange + Act
+  const spec = listFixtureSpecs().find((s) => s.name === 'coded-960x720p30-h264-5s.mp4');
+  // Assert: a 4:3 source for the T-110 golden (the other fixtures are 16:9), same builder as coded-1080p30-h264-10s
+  assert.equal(spec?.kind, 'coded-video');
+  assert.deepEqual({ width: spec?.params.width, height: spec?.params.height, fps: spec?.params.fps, seconds: spec?.params.seconds, audio: spec?.params.audio, vfr: spec?.params.vfr }, { width: 960, height: 720, fps: 30, seconds: 5, audio: false, vfr: false });
 });

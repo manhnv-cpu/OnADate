@@ -6,6 +6,7 @@ import { discardAutosave, listRecovery, readAutosave, writeAutosave } from '../.
 import { createProjectCommands } from '../../../../src/main/project/project-commands';
 import { createPathGuard } from '../../../../src/main/security/path-guard';
 import { makeProject } from '../../../support/project-builder';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 
 let dir: string;
 let autosaveDir: string;
@@ -62,11 +63,11 @@ describe('autosave', () => {
     const record = JSON.parse(readFileSync(file, 'utf8')) as { project: Record<string, unknown> };
     record.project.schemaVersion = 0;
     writeFileSync(file, JSON.stringify(record));
-    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, name: `${String(d.name)} (migrated)` }) };
+    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, name: `${String(d.name)} (migrated)` }), 1: (d: Record<string, unknown>) => d };
     // Act
     const recovered = await readAutosave(autosaveDir, project.id, { grant: (c) => c, registry });
     // Assert
-    expect(recovered.ok && recovered.data.project).toMatchObject({ schemaVersion: 1, name: 'Cũ (migrated)' });
+    expect(recovered.ok && recovered.data.project).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION, name: 'Cũ (migrated)' });
     expect(recovered.ok && recovered.data.migratedFrom).toBe(0);
   });
 

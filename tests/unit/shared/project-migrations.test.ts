@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MIGRATIONS, migrateToCurrent } from '../../../src/shared/project-migrations';
+import { CURRENT_SCHEMA_VERSION } from '../../../src/shared/project/project-types';
 import { validateProjectV1 } from '../../../src/shared/project/project-schema';
 import { makeAsset, makeClip, makeProject, makeTrack } from '../../support/project-builder';
 
@@ -12,9 +13,24 @@ describe('migrations', () => {
     // Act
     const result = migrateToCurrent(doc);
     // Assert
-    expect(result).toEqual({ ok: true, data: { doc, from: 1 } });
+    expect(result).toEqual({ ok: true, data: { doc, from: CURRENT_SCHEMA_VERSION } });
     if (result.ok) expect(validateProjectV1(result.data.doc).ok).toBe(true);
-    expect(Object.keys(MIGRATIONS)).toEqual([]); // v1 is the first version: the chain is empty today
+  });
+
+  it('test_migrations_v1_project_migrates_to_v2_unchanged_except_version', () => {
+    // Arrange: a v1 document as written by BETO 0.1.1 (16:9, old preset in lastExport, content in every list)
+    const track = makeTrack('video');
+    const asset = makeAsset();
+    const v2 = JSON.parse(JSON.stringify(makeProject({ assets: [asset], tracks: [track], clips: [makeClip({ trackId: track.id, assetId: asset.id })], lastExport: { presetId: '720p', quality: 2, burnSubtitles: false } }))) as Record<string, unknown>;
+    const v1 = { ...v2, schemaVersion: 1 };
+    // Act
+    const result = migrateToCurrent(v1);
+    // Assert: identity migration, only the version moves; the input is not mutated
+    expect(result).toEqual({ ok: true, data: { doc: v2, from: 1 } });
+    if (result.ok) expect(validateProjectV1(result.data.doc).ok).toBe(true);
+    expect(v1.schemaVersion).toBe(1);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1']); // 1 -> 2 is the first (identity) step
+    expect(MIGRATIONS[1]?.({ a: 1 })).toEqual({ a: 1 });
   });
 
   it('test_migrations_injected_chain_v0_to_v1_applies_in_order', () => {
@@ -34,16 +50,16 @@ describe('migrations', () => {
 
   it('test_migrations_chain_ends_at_the_current_version_with_schemaVersion_set', () => {
     // Arrange: the step forgets to bump schemaVersion; the runner must do it
-    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, migrated: true }) };
+    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, migrated: true }), 1: (d: Record<string, unknown>) => d };
     // Act
     const result = migrateToCurrent({ schemaVersion: 0 }, registry);
     // Assert
-    expect(result).toEqual({ ok: true, data: { doc: { schemaVersion: 1, migrated: true }, from: 0 } });
+    expect(result).toEqual({ ok: true, data: { doc: { schemaVersion: CURRENT_SCHEMA_VERSION, migrated: true }, from: 0 } });
   });
 
   it('test_migrations_newer_version_returns_PROJECT_SCHEMA_UNSUPPORTED', () => {
-    const result = migrateToCurrent({ schemaVersion: 2 });
-    expect(result).toMatchObject({ ok: false, error: { code: 'PROJECT_SCHEMA_UNSUPPORTED', retryable: false, details: { fileVersion: 2, appVersion: 1 } } });
+    const result = migrateToCurrent({ schemaVersion: CURRENT_SCHEMA_VERSION + 1 });
+    expect(result).toMatchObject({ ok: false, error: { code: 'PROJECT_SCHEMA_UNSUPPORTED', retryable: false, details: { fileVersion: CURRENT_SCHEMA_VERSION + 1, appVersion: CURRENT_SCHEMA_VERSION } } });
   });
 
   it('test_migrations_step_throws_returns_PROJECT_MIGRATION_FAILED', () => {

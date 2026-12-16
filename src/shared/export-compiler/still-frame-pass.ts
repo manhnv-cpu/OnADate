@@ -10,7 +10,7 @@ import type { ExportInput } from './export-compiler-types';
 import { clipOnFrameGrid } from './frame-grid';
 import { createGraphBuilder } from './graph-builder';
 
-/** One 1080p frame's worth of pixels: a project is 1920x1080 or 1080x1920, so a still never needs more. */
+/** One 1080p frame's worth of pixels: every project size (1920x1080, 1080x1920, 1440x1080, 1080x1080, 1080x1350) is at most this many pixels, so a still never needs more. */
 export const STILL_MAX_PIXELS = 1920 * 1080;
 
 /**

@@ -1,12 +1,14 @@
-// A blank project (phase 03): 2 video, 2 audio, 1 text and 1 subtitle track, no media. Schema v1, ids from crypto.randomUUID.
+// A blank project (phase 03): 2 video, 2 audio, 1 text and 1 subtitle track, no media. Current schema, ids from crypto.randomUUID.
 import type { Fps } from '@shared/time';
+import { PROJECT_ASPECTS } from '@shared/project/project-aspects';
+import type { ProjectAspect } from '@shared/project/project-aspects';
 import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 import type { ProjectV1, Track, TrackKind } from '@shared/project/project-types';
 import { DEFAULT_SUBTITLE_STYLE } from '../../text-rasterizer/default-styles';
 
 export interface NewProjectOptions {
   name: string;
-  aspect: '16:9' | '9:16';
+  aspect: ProjectAspect;
   fps: Fps;
 }
 
@@ -21,7 +23,7 @@ const TRACK_LAYOUT: { kind: TrackKind; name: string }[] = [
 export const DEFAULT_PROJECT_NAME = 'Untitled';
 
 export function createNewProject(o: NewProjectOptions): ProjectV1 {
-  const vertical = o.aspect === '9:16';
+  const { width, height } = PROJECT_ASPECTS[o.aspect];
   const tracks: Track[] = TRACK_LAYOUT.map((t, order) => ({
     id: crypto.randomUUID(),
     kind: t.kind,
@@ -40,7 +42,7 @@ export function createNewProject(o: NewProjectOptions): ProjectV1 {
     name: o.name.trim() || DEFAULT_PROJECT_NAME,
     createdAt: now,
     updatedAt: now,
-    settings: { aspect: o.aspect, width: vertical ? 1080 : 1920, height: vertical ? 1920 : 1080, fps: o.fps, sampleRate: 48000 },
+    settings: { aspect: o.aspect, width, height, fps: o.fps, sampleRate: 48000 },
     assets: [],
     tracks,
     clips: [],

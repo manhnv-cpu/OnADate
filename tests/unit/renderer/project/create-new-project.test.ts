@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createNewProject } from '../../../../src/renderer/features/project/create-new-project';
 import { checkProjectConstraints } from '../../../../src/shared/project/project-constraints';
 import { validateProjectV1 } from '../../../../src/shared/project/project-schema';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 
 describe('createNewProject', () => {
-  it('test_createNewProject_9x16_30fps_has_1080x1920_and_schemaVersion1', () => {
+  it('test_createNewProject_9x16_30fps_has_1080x1920_and_current_schemaVersion', () => {
     // Act
     const p = createNewProject({ name: 'Vlog', aspect: '9:16', fps: 30 });
     // Assert (AC-001)
-    expect(p.schemaVersion).toBe(1);
+    expect(p.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(p.settings).toEqual({ aspect: '9:16', width: 1080, height: 1920, fps: 30, sampleRate: 48000 });
     expect(p.name).toBe('Vlog');
   });

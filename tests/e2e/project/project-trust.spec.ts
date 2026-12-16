@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { CURRENT_SCHEMA_VERSION } from '../../../src/shared/project/project-types';
 import { makeProject } from '../../support/project-builder';
 import { callMainHook, launchApp, stubDialog } from '../support/launch-app';
 import type { LaunchedApp } from '../support/launch-app';
@@ -67,7 +68,7 @@ test('test_project_open_plain_json_is_refused_even_after_a_dialog_pick', async (
 
 test('test_project_open_newer_schema_is_refused_and_gets_no_write_grant', async () => {
   const file = join(work, 'future.beto.json');
-  const bytes = JSON.stringify({ ...makeProject(), schemaVersion: 2 });
+  const bytes = JSON.stringify({ ...makeProject(), schemaVersion: CURRENT_SCHEMA_VERSION + 1 });
   writeFileSync(file, bytes);
   await stubDialog(launched.app, 'showOpenDialog', { canceled: false, filePaths: [file] });
   await launched.page.evaluate(() => window.api.invoke('dialog:openProject', {}));

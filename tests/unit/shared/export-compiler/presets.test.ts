@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXPORT_PRESETS, QUALITY_MAP, presetMatchesAspect } from '@shared/export-presets';
+import { PROJECT_ASPECTS } from '@shared/project/project-aspects';
 
 describe('export presets', () => {
   it('test_presets_vertical1080_on_16x9_not_allowed', () => {
@@ -10,17 +11,32 @@ describe('export presets', () => {
     expect(presetMatchesAspect('720p', '16:9')).toBe(true);
   });
 
-  it('test_presets_sizes_are_even_and_match_their_aspect', () => {
+  it('test_presets_sizes_are_even_and_ratio_matches_their_aspect', () => {
     // Arrange + Act
     const presets = Object.values(EXPORT_PRESETS);
-    // Assert
+    // Assert: every preset has the exact ratio of its aspect (replaces the old `width > height` rule)
     for (const p of presets) {
       expect(p.width % 2).toBe(0);
       expect(p.height % 2).toBe(0);
-      expect(p.width > p.height).toBe(p.aspect === '16:9');
+      const [rw, rh] = p.aspect.split(':').map(Number);
+      expect(p.width * (rh ?? 0)).toBe(p.height * (rw ?? 0));
     }
     expect(EXPORT_PRESETS['720p']).toMatchObject({ width: 1280, height: 720 });
     expect(EXPORT_PRESETS.vertical1080).toMatchObject({ width: 1080, height: 1920 });
+    // the 1080 preset of each aspect is the project size of that aspect
+    expect(EXPORT_PRESETS['1080p']).toMatchObject(PROJECT_ASPECTS['16:9']);
+    expect(EXPORT_PRESETS['1080p-4x3']).toMatchObject(PROJECT_ASPECTS['4:3']);
+    expect(EXPORT_PRESETS['1080p-1x1']).toMatchObject(PROJECT_ASPECTS['1:1']);
+    expect(EXPORT_PRESETS['1080p-4x5']).toMatchObject(PROJECT_ASPECTS['4:5']);
+  });
+
+  it('test_presets_4x3_ids_sizes', () => {
+    // Arrange + Act + Assert
+    expect(EXPORT_PRESETS['720p-4x3']).toEqual({ id: '720p-4x3', width: 960, height: 720, aspect: '4:3' });
+    expect(EXPORT_PRESETS['1080p-4x3']).toEqual({ id: '1080p-4x3', width: 1440, height: 1080, aspect: '4:3' });
+    expect(presetMatchesAspect('720p-4x3', '4:3')).toBe(true);
+    expect(presetMatchesAspect('720p-4x3', '16:9')).toBe(false);
+    expect(Object.keys(QUALITY_MAP).sort()).toEqual(Object.keys(EXPORT_PRESETS).sort());
   });
 
   it('test_qualityMap_high_args_differ_from_low', () => {

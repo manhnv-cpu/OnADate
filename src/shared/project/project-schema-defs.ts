@@ -1,5 +1,9 @@
 // JSON Schema (draft 2020-12) of the project file, mirrors project-types.ts / DATABASE_DESIGN.md.
 // Every time field is `integer` (microseconds): a float such as 1.5 is rejected by design (ADR-003).
+import { EXPORT_PRESETS } from '../export-presets';
+import { PROJECT_ASPECTS } from './project-aspects';
+import { CURRENT_SCHEMA_VERSION } from './project-types';
+
 type Schema = Record<string, unknown>;
 
 const uuid: Schema = { type: 'string', format: 'uuid' };
@@ -25,11 +29,11 @@ const arrayOf = (name: string): Schema => ({ type: 'array', items: ref(name) });
 
 export const PROJECT_SCHEMA_ID = 'https://beto.vn/schemas/project-v1.json';
 
+// One branch per aspect, built from the PROJECT_ASPECTS table: the pair aspect + size is pinned (a 4:3 project of 1920x1080 is invalid).
 const settings: Schema = {
-  oneOf: [
-    object({ aspect: enumOf('16:9'), width: enumOf(1920), height: enumOf(1080), fps: enumOf(30, 60), sampleRate: enumOf(48000) }),
-    object({ aspect: enumOf('9:16'), width: enumOf(1080), height: enumOf(1920), fps: enumOf(30, 60), sampleRate: enumOf(48000) }),
-  ],
+  oneOf: Object.entries(PROJECT_ASPECTS).map(([aspect, size]) =>
+    object({ aspect: enumOf(aspect), width: enumOf(size.width), height: enumOf(size.height), fps: enumOf(30, 60), sampleRate: enumOf(48000) }),
+  ),
 };
 
 const textStyle = object({
@@ -125,14 +129,14 @@ export const projectDefs: Record<string, Schema> = {
     }),
   }),
   SubtitleCue: object({ id: uuid, trackId: uuid, startUs: timeUs, endUs: timeUs, text: str }),
-  LastExport: object({ presetId: enumOf('1080p', '720p', 'vertical1080'), quality: enumOf(0, 1, 2), burnSubtitles: bool }),
+  LastExport: object({ presetId: enumOf(...Object.keys(EXPORT_PRESETS)), quality: enumOf(0, 1, 2), burnSubtitles: bool }),
 };
 
 export const projectSchema: Schema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: PROJECT_SCHEMA_ID,
   ...object({
-    schemaVersion: { const: 1 },
+    schemaVersion: { const: CURRENT_SCHEMA_VERSION },
     id: uuid,
     name: str,
     createdAt: { type: 'string', format: 'date-time' },
