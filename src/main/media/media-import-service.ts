@@ -24,9 +24,16 @@ const notFound = (): AppError => {
   return r.error;
 };
 
-async function importOne(path: string, projectPath: string | undefined): Promise<Result<MediaAsset>> {
+export interface ImportFileOptions {
+  /** True for a file inside the app's derived caches (never a user's source). Default: no path is derived, for callers with no cache (beto-cli). */
+  isDerivedPath?: (canonical: string) => boolean;
+}
+
+/** One file: grant check, probe, fingerprint. The app's `media:import` and beto-cli `import` both go through here, so an asset is identical except its id. */
+export async function importMediaFile(path: string, projectPath: string | undefined, options: ImportFileOptions = {}): Promise<Result<MediaAsset>> {
+  const isDerivedPath = options.isDerivedPath ?? ((): boolean => false);
   const canonical = resolveAllowed(path, 'read');
-  if (canonical === null || getCacheManager().isDerivedPath(canonical)) return { ok: false, error: notFound() }; // a cache file is never a user's source
+  if (canonical === null || isDerivedPath(canonical)) return { ok: false, error: notFound() }; // a cache file is never a user's source
   const info = await stat(canonical).catch(() => null);
   if (!info?.isFile()) return { ok: false, error: notFound() };
   const probed = await probeFile(canonical);
@@ -43,6 +50,8 @@ async function importOne(path: string, projectPath: string | undefined): Promise
 }
 
 export async function importMedia(req: Req): Promise<Result<Res>> {
+  const importOne = (path: string, projectPath: string | undefined): Promise<Result<MediaAsset>> =>
+    importMediaFile(path, projectPath, { isDerivedPath: (p) => getCacheManager().isDerivedPath(p) });
   const results: Result<MediaAsset>[] = new Array(req.paths.length);
   let next = 0;
   const worker = async (): Promise<void> => {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'electron-vite';
 import react from '@vitejs/plugin-react';
@@ -8,6 +9,8 @@ import type { Plugin } from 'vite';
 const testHooks = process.env.BETO_TEST_HOOKS === '1';
 const define = { __TEST_HOOKS__: JSON.stringify(testHooks) };
 const alias = { '@shared': resolve('src/shared') };
+// beto-cli (src/main/cli) cannot ask Electron for BETO's version when started as `electron out/main/cli.js`, so package.json's is baked in.
+const { version } = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as { version: string };
 
 // Dev server needs inline scripts (react-refresh preamble) and a websocket; production keeps the strict CSP from index.html.
 const relaxCspForDevServer: Plugin = {
@@ -21,9 +24,9 @@ const relaxCspForDevServer: Plugin = {
 
 export default defineConfig({
   main: {
-    define,
+    define: { ...define, __BETO_VERSION__: JSON.stringify(version) },
     resolve: { alias },
-    build: { rollupOptions: { input: { index: resolve('src/main/index.ts') } } },
+    build: { rollupOptions: { input: { index: resolve('src/main/index.ts'), cli: resolve('src/main/cli/cli-main.ts') } } },
   },
   preload: {
     define,
