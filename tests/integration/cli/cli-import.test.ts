@@ -1,9 +1,10 @@
 // beto-cli `import` (FR-001 AC 1) against real ffprobe and the generated fixtures: the asset the CLI adds is the asset the app's
 // media:import makes (same probe, same fingerprint, same relative path), only the id differs. `runCliImport` takes the path-guard grants as
 // parameters so no Electron is needed. Needs `npm run ffmpeg:build` + `npm run fixtures:gen`.
-import { mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 import type { MediaAsset, ProjectV1 } from '@shared/project/project-types';
 import { validateProjectDocument } from '../../../src/main/cli/cli-validate';
 import { runCliImport } from '../../../src/main/cli/cli-import';
@@ -175,5 +176,71 @@ describe('cliImport', () => {
     // Assert
     expect([withAspect.exit, without.exit]).toEqual([2, 2]);
     expect([withAspect.err?.code, without.err?.code]).toEqual(['USAGE', 'USAGE']);
+  });
+
+  it('test_cliImport_v1_project_is_migrated_saved_in_place_with_a_v1_bak_and_the_report_names_it', async () => {
+    // Arrange: a REAL v1 file (BETO 0.1.1 output) copied next to nothing else; the committed fixture itself is never written
+    const project = projectPath();
+    const fixtureFile = resolve(__dirname, '../../fixtures/projects/v1-16x9-basic.beto.json');
+    copyFileSync(fixtureFile, project);
+    const original = readFileSync(project);
+    const parsed = JSON.parse(original.toString('utf8')) as { schemaVersion: number; assets: unknown[] };
+    const from = parsed.schemaVersion;
+    const before = parsed.assets.length;
+    const bak = join(project, '..', `clip.v${from}.bak.json`);
+    // Act
+    const r = await runCliImport(command({ files: [fixture(GOOD)], project }), deps);
+    const afterFirst = readProject(project);
+    // Assert: migrated + saved in place, the original bytes are in the backup, and the JSON output tells the agent both
+    expect(r.exit).toBe(0);
+    expect(r.out).toEqual({ added: [expect.any(String) as string], failed: [], migratedFrom: from, backup: bak });
+    expect(existsSync(bak)).toBe(true);
+    expect(readFileSync(bak).equals(original)).toBe(true);
+    expect(validateProjectDocument(afterFirst)).toMatchObject({ ok: true, errors: [] });
+    expect(afterFirst.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(afterFirst.assets).toHaveLength(before + 1); // the fixture's own assets are kept, the import is appended
+  });
+
+  it('test_cliImport_second_different_v1_file_at_the_same_path_reports_backupKept_earlier_and_no_backup', async () => {
+    // Arrange: first v1 document imported (its original goes to the backup), then a DIFFERENT v1 document is put at the same path (a restored copy)
+    const project = projectPath();
+    const first = readFileSync(resolve(__dirname, '../../fixtures/projects/v1-16x9-basic.beto.json'));
+    writeFileSync(project, first);
+    const bak = join(project, '..', 'clip.v1.bak.json');
+    await runCliImport(command({ files: [fixture(GOOD)], project }), deps);
+    const second = Buffer.from(JSON.stringify({ ...(JSON.parse(first.toString('utf8')) as object), name: 'Another v1 document' }, null, 2));
+    writeFileSync(project, second);
+    // Act
+    const r = await runCliImport(command({ files: [fixture('sine-1khz-10s.wav')], project }), deps);
+    // Assert: saveProjectFile keeps the FIRST backup, so the report must not name it as the second file's protection
+    expect(r.exit).toBe(0);
+    expect(r.out).toEqual({ added: [expect.any(String) as string], failed: [], migratedFrom: 1, backupKept: 'earlier' });
+    expect(readFileSync(bak).equals(first)).toBe(true);
+    expect(readFileSync(bak).equals(second)).toBe(false);
+    expect(readProject(project).name).toBe('Another v1 document'); // the second file was migrated and saved in place: its original bytes are gone
+  });
+
+  it('test_cliImport_current_file_after_a_v1_import_reports_no_migration_fields', async () => {
+    // Arrange
+    const project = projectPath();
+    copyFileSync(resolve(__dirname, '../../fixtures/projects/v1-16x9-basic.beto.json'), project);
+    await runCliImport(command({ files: [fixture(GOOD)], project }), deps);
+    // Act: the live file is current now, no backup is attempted
+    const r = await runCliImport(command({ files: [fixture('sine-1khz-10s.wav')], project }), deps);
+    // Assert
+    expect(r.out).toEqual({ added: [expect.any(String) as string], failed: [] });
+  });
+
+  it('test_cliImport_v1_project_when_every_file_fails_stays_byte_for_byte_and_writes_no_backup', async () => {
+    // Arrange
+    const project = projectPath();
+    copyFileSync(resolve(__dirname, '../../fixtures/projects/v1-16x9-basic.beto.json'), project);
+    const original = readFileSync(project);
+    // Act
+    const r = await runCliImport(command({ files: [join(h.dir, 'media', 'ghost.mp4')], project }), deps);
+    // Assert
+    expect(r.exit).toBe(1);
+    expect(readFileSync(project).equals(original)).toBe(true);
+    expect(existsSync(join(project, '..', 'clip.v1.bak.json'))).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 // The FR-001 golden recipe as a project builder (test support). Phase 01 validates it, phase 02 renders it and compares with the app's export.
 // Layout (30 fps, 9:16): clip 1 0-3 s, clip 2 2.5-5.5 s (0.5 s crossfade with clip 1, colour adjusted), clip 3 5.5-8.5 s; one text overlay, three SRT cues.
+import { PROJECT_ASPECTS } from '@shared/project/project-aspects';
 import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 import type { MediaAsset, ProjectV1 } from '@shared/project/project-types';
 import { parseSrt } from '@shared/srt/srt';
@@ -34,7 +35,7 @@ export function buildCliGoldenRecipe(assets: { clip: MediaAsset }): ProjectV1 {
   return makeProject({
     schemaVersion: CURRENT_SCHEMA_VERSION,
     name: 'CLI golden recipe',
-    settings: { aspect: '9:16', width: 1080, height: 1920, fps: 30, sampleRate: 48000 },
+    settings: { aspect: '9:16', ...PROJECT_ASPECTS['9:16'], fps: 30, sampleRate: 48000 },
     assets: [assets.clip],
     tracks: [video, text, subtitle],
     clips: [first, second, third],

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXPORT_PRESETS } from '@shared/export-presets';
 import { MAX_AUDIO_INPUTS, MAX_VIDEO_INPUTS_PER_SEGMENT } from '@shared/export-compiler/export-limits';
+import { PROJECT_ASPECT_LIST } from '@shared/project/project-aspects';
 import { projectDefs } from '@shared/project/project-schema-defs';
 import { CURRENT_SCHEMA_VERSION, MAX_TIMELINE_US } from '@shared/project/project-types';
 import { FONT_CATALOG } from '@shared/text-overlay/font-catalog';
@@ -62,6 +63,8 @@ describe('cliCapabilities', () => {
     const expected = [...new Set(Array.isArray(branches) ? branches.flatMap((b) => enumAt(b, 'aspect')) : [])];
     // Assert
     expect(caps.aspects).toEqual(expected);
+    // Assert: and they are the app's one aspect table (PM ruling Q3: all of them, not a subset)
+    expect(caps.aspects).toEqual(PROJECT_ASPECT_LIST);
     expect(caps.aspects.length).toBeGreaterThan(0);
   });
 

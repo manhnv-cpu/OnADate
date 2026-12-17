@@ -1,18 +1,19 @@
 // beto-cli `import <file...> --project <p.beto.json> [--aspect a] [--fps 30|60]` (FR-001 AC 1). Every file goes through the app's own
 // importMediaFile (same grant check, probe, fingerprint), so the asset equals what media:import makes, except its id. The project is saved with
 // saveProjectFile (schema + constraints + atomic write). Missing project + --aspect = a new project (name = the project file's stem).
-// Reads only the named media files and the project; writes only the project (plus the `.v<N>.bak.json` the app also writes on an old-schema save).
+// Reads only the named media files and the project; writes only the project (plus the `.v<N>.bak.json` the app also writes on an old-schema save; the report names it).
+import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { PROJECT_ASPECT_LIST } from '@shared/project/project-aspects';
+import type { ProjectAspect } from '@shared/project/project-aspects';
 import type { MediaAsset, ProjectV1 } from '@shared/project/project-types';
 import { createNewProject } from '../../renderer/features/project/create-new-project';
-import type { NewProjectOptions } from '../../renderer/features/project/create-new-project';
 import { PROJECT_EXTENSIONS, hasExtension, MEDIA_EXTENSIONS } from '../dialog/allowed-extensions';
 import { vetMediaPaths } from '../dialog/vet-media-paths';
 import { importMediaFile } from '../media/media-import-service';
-import { saveProjectFile } from '../project/project-file-service';
+import { backupPath, saveProjectFile } from '../project/project-file-service';
 import { allowRead, allowWrite, canonicalPath } from '../security/path-guard';
 import type { CliCommand } from './cli-args';
-import { settingsAspects } from './cli-capabilities';
 import { CLI_EXIT, usageResult } from './cli-output';
 import type { CliResult } from './cli-output';
 import { readProjectForCli } from './cli-validate';
@@ -25,27 +26,43 @@ export interface ImportDeps {
 export interface ImportReport {
   added: string[];
   failed: { path: string; code: string; reason: string }[];
+  /** Only when the project file was an older schema: the version it had. */
+  migratedFrom?: number;
+  /** The `<stem>.v<N>.bak.json`, named only when it exists and holds THIS file's original bytes. */
+  backup?: string;
+  /** `earlier`: a backup from an earlier import already sits there with other bytes; saveProjectFile keeps the first one, so this file's original is not backed up. */
+  backupKept?: 'earlier';
 }
 
 const defaultDeps: ImportDeps = { allowRead, allowWrite };
 const fail = (path: string, code: string, reason: string): ImportReport['failed'][number] => ({ path, code, reason });
 const stemOf = (projectPath: string): string => basename(projectPath).replace(/\.beto\.json$/i, '');
 
-/**
- * Aspects come from the schema (capabilities), never a copied list; the runtime check is what makes the cast below honest. There is no typed
- * path without copying the list (NewProjectOptions belongs to Track B's merge); cli-import-aspects.test.ts goes red if createNewProject
- * and the schema ever disagree on an aspect.
- */
-export function parseAspect(value: string): NewProjectOptions['aspect'] | null {
-  return settingsAspects().includes(value) ? (value as NewProjectOptions['aspect']) : null;
+/** The app's one aspect table (PROJECT_ASPECT_LIST): all of its aspects, typed, no cast. cli-import-aspects.test.ts checks each against createNewProject. */
+export function parseAspect(value: string): ProjectAspect | null {
+  return PROJECT_ASPECT_LIST.find((a) => a === value) ?? null;
 }
 
-async function loadOrCreate(cmd: ImportCommand): Promise<{ project: ProjectV1; created: boolean } | CliResult> {
+/** What to tell the agent about the backup of an old-schema file. `live` = the bytes the project file had before the save (unreadable: no claim). */
+function backupFields(bak: string, live: Buffer | null): Pick<ImportReport, 'backup' | 'backupKept'> {
+  if (live === null || !existsSync(bak)) return {};
+  return readFileSync(bak).equals(live) ? { backup: bak } : { backupKept: 'earlier' };
+}
+
+function readOrNull(path: string): Buffer | null {
+  try {
+    return readFileSync(path);
+  } catch {
+    return null;
+  }
+}
+
+async function loadOrCreate(cmd: ImportCommand): Promise<{ project: ProjectV1; created: boolean; migratedFrom?: number } | CliResult> {
   const read = await readProjectForCli(cmd.project);
   if (read.ok && read.project) {
     if (cmd.aspect !== undefined) return usageResult('--aspect only applies when the project file does not exist yet');
     if (cmd.fps !== undefined) return usageResult('--fps only applies when the project file does not exist yet');
-    return { project: read.project, created: false };
+    return { project: read.project, created: false, ...(read.migratedFrom === undefined ? {} : { migratedFrom: read.migratedFrom }) };
   }
   const notFound = read.errors[0]?.code === 'PROJECT_FILE_NOT_FOUND';
   if (!notFound) {
@@ -82,7 +99,12 @@ export async function runCliImport(cmd: ImportCommand, deps: ImportDeps = defaul
   report.added = assets.map((a) => a.id);
   const exit = report.failed.length > 0 ? CLI_EXIT.FAILED : CLI_EXIT.OK;
   if (assets.length === 0) return { exit: CLI_EXIT.FAILED, out: report }; // nothing to save: an existing project stays byte for byte, a new one is not created
+  const live = loaded.migratedFrom === undefined ? null : readOrNull(target); // the original bytes, before the save replaces them
   const saved = await saveProjectFile(target, { ...loaded.project, assets: [...loaded.project.assets, ...assets], updatedAt: new Date().toISOString() });
+  if (loaded.migratedFrom !== undefined) {
+    // saveProjectFile writes the backup before the atomic write and keeps an existing first backup, so report it after the save, whether or not the save worked
+    Object.assign(report, { migratedFrom: loaded.migratedFrom }, backupFields(backupPath(target, loaded.migratedFrom), live));
+  }
   if (!saved.ok) return { exit: CLI_EXIT.FAILED, out: report, err: { code: saved.error.code, message: saved.error.message } };
   return { exit, out: report };
 }

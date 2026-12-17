@@ -4,6 +4,7 @@
 // A test asserts both agree on ok / not ok. No message carries file content (the JSON parser message quotes it, so it is dropped).
 import { projectAjv, PROJECT_SCHEMA_ID } from '@shared/project/project-schema';
 import { checkProjectConstraints } from '@shared/project/project-constraints';
+import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
 import type { ProjectV1 } from '@shared/project/project-types';
 import { migrateToCurrent } from '@shared/project-migrations';
 import { canonicalPath } from '../security/path-guard';
@@ -24,6 +25,8 @@ export interface CliValidation {
   ok: boolean;
   errors: CliError[];
   project?: ProjectV1;
+  /** Schema version the file had before the in-memory migration; absent when the file is already current. */
+  migratedFrom?: number;
   /** The file could not be read at all (missing, no permission, too large to open): the command reports a usage error, not a verdict. */
   unreadable?: true;
 }
@@ -78,7 +81,7 @@ export function validateProjectDocument(doc: unknown): CliValidation {
   if (violations.length > 0) {
     return { ok: false, errors: violations.map((v) => ({ code: v.code, entityId: v.entityId, path: constraintFieldPath(v, project), message: v.message })) };
   }
-  return { ok: true, errors: [], project };
+  return migrated.data.from === CURRENT_SCHEMA_VERSION ? { ok: true, errors: [], project } : { ok: true, errors: [], project, migratedFrom: migrated.data.from };
 }
 
 export function validateProjectBytes(bytes: Buffer): CliValidation {
@@ -102,12 +105,13 @@ export async function readProjectForCli(path: string): Promise<CliValidation> {
   return validateProjectBytes(bytes);
 }
 
-/** Exit 0 = valid; 1 = the file was read and has errors (stdout lists them); 2 = the file could not be read at all (stderr error line only). */
+/** Exit 0 = valid (`migratedFrom` in the output when the file is an older schema, which `import` will back up and rewrite); 1 = the file was read and has errors (stdout lists them); 2 = the file could not be read at all (stderr error line only). */
 export async function runCliValidate(cmd: Extract<CliCommand, { name: 'validate' }>): Promise<CliResult> {
   const r = await readProjectForCli(cmd.project);
   if (r.unreadable) {
     const first = r.errors[0];
     return { exit: CLI_EXIT.USAGE, err: { code: first?.code ?? 'PROJECT_FILE_NOT_FOUND', message: first?.message ?? 'The project file cannot be read' } };
   }
-  return { exit: r.ok ? CLI_EXIT.OK : CLI_EXIT.FAILED, out: { ok: r.ok, errors: r.errors } };
+  const out = r.migratedFrom === undefined ? { ok: r.ok, errors: r.errors } : { ok: r.ok, errors: r.errors, migratedFrom: r.migratedFrom };
+  return { exit: r.ok ? CLI_EXIT.OK : CLI_EXIT.FAILED, out };
 }

@@ -3,6 +3,7 @@
 import { EXPORT_PRESETS } from '@shared/export-presets';
 import type { ExportPreset } from '@shared/export-presets';
 import { MAX_AUDIO_INPUTS, MAX_VIDEO_INPUTS_PER_SEGMENT } from '@shared/export-compiler/export-limits';
+import { PROJECT_ASPECT_LIST } from '@shared/project/project-aspects';
 import { projectDefs } from '@shared/project/project-schema-defs';
 import { CURRENT_SCHEMA_VERSION, MAX_TIMELINE_US } from '@shared/project/project-types';
 import type { ExportQuality } from '@shared/project/project-types';
@@ -39,13 +40,6 @@ function enumOfField(node: unknown, field: string): string[] {
   return Array.isArray(values) ? values.map(String) : [];
 }
 
-/** `ProjectSettings` is a `oneOf` with one branch per aspect (size is tied to the aspect). */
-export function settingsAspects(): string[] {
-  const branches = projectDefs.ProjectSettings?.oneOf;
-  const all = Array.isArray(branches) ? branches.flatMap((b) => enumOfField(b, 'aspect')) : [];
-  return [...new Set(all)];
-}
-
 export function buildCapabilities(facts: { appVersion: string; ffmpegVersion: string }): CliCapabilities {
   return {
     appVersion: facts.appVersion,
@@ -53,7 +47,7 @@ export function buildCapabilities(facts: { appVersion: string; ffmpegVersion: st
     ffmpegVersion: facts.ffmpegVersion,
     presets: Object.values(EXPORT_PRESETS).map((p) => ({ id: p.id, width: p.width, height: p.height, aspect: p.aspect })),
     qualities: [0, 1, 2],
-    aspects: settingsAspects(),
+    aspects: [...PROJECT_ASPECT_LIST],
     assetKinds: enumOfField(projectDefs.MediaAsset, 'kind'),
     trackKinds: enumOfField(projectDefs.Track, 'kind'),
     transitionKinds: enumOfField(projectDefs.Transition, 'kind'),

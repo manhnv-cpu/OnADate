@@ -157,3 +157,100 @@ none
 
 ### Questions for the user
 none
+
+---
+
+## Re-review 3 (merge adjustment round, `git diff HEAD` + 4 untracked files; HEAD bafa7b7 on T-110)
+
+### Verdict
+- Critical issues: 0
+- Risk: medium (R2 below: the import report can name a backup that does not hold the file's original bytes)
+- Secret scan: clean (read by hand; no scanner run on this delta)
+- Typecheck: pass (rc 0, run by me)
+- Lint: pass (rc 0, run by me)
+- Build: pass (`with-out-lock -- npm run build` rc 0, run by me; out/ was stale from 15 Dec)
+- Tests: 74/74 run by me: CLI unit 40/40 (9 files), `node --test scripts/cli/beto-cli.test.mjs` 4/4, `with-out-lock -- npm run test:integration -- tests/integration/cli` 15/15 (2 files), `ipc-contract` + `ipc-export-preset-ids` 15/15. Not run: full unit suite, e2e, golden.
+- Handoffs: security-auditor at phase 02 step 10 (unchanged)
+- Plan tasks: 9/9 done, missing: none
+
+### 1. v1 validate/import behaviour
+- `validate`: `migratedFrom` is `migrated.data.from` and absent when the file is current (`cli-validate.ts:84`); a v1-fixture test and a current-doc test pin both sides. Truthful. A v1 file that fails the schema or constraints gets `errors` only, no `migratedFrom` (paths refer to the migrated shape): acceptable, Low.
+- `import`: `migratedFrom` comes from the file that was read, `backup` only if `existsSync` after the save (`cli-import.ts:87-90`). When every file fails the function returns before `saveProjectFile` (`:84`), so the v1 file stays byte for byte and no backup is written (test + mutant D, below). No data loss on that path.
+- **R2 (Medium, S1/S2): `backup` can name a backup that does not hold this file's original bytes.** `saveProjectFile` writes the backup with `exclusive: true` and ignores `EEXIST` (`project-file-service.ts`, "the first backup already holds the original; keep it"). If a second, different v1 document arrives at the same path (restored copy, older tool) and is imported, the live bytes are overwritten, the old first backup is kept, and the report still says `migratedFrom: 1, backup: <path>` because `existsSync` is true (`cli-import.ts:89-90`). I proved it in a throwaway copy outside the repo: second import report `{"migratedFrom":1,"backup":".../clip.v1.bak.json"}`, `readFileSync(backup).equals(firstOriginal) === true`, `equals(secondOriginal) === false`. The doc comment on `ImportReport.backup` ("holds the original bytes", `cli-import.ts:29`) and the API_CONTRACT text promise more than the code gives. The app has the same save rule, but the CLI's report is the thing an agent trusts. Fix: before saving, if the backup already exists, compare its bytes with the live file; when they differ, omit `backup` (or name it with a `backupKept: "earlier"` field / a unique suffix) so the report never claims protection it does not give. Add the test (two different v1 files, same path).
+- The test line "a second import reports no migration and keeps the first backup" (`cli-import.test.ts`, first v1 test) is true but does not exercise the `EEXIST` path: after the first import the live file is current, so no backup is attempted. It is not evidence for R2's case.
+- Low: if `saveProjectFile` writes the backup and then fails the atomic write, the error path returns a report without `migratedFrom`/`backup` (`cli-import.ts:85`) although a backup file now exists.
+
+### 2. Do the new report-field assertions fail? Yes (mutants, throwaway copy outside the repo)
+Copy made with `rsync` (no `.git`, `out`, `plans`; `node_modules` symlinked), run under `with-out-lock`, one mutation of `src/main/cli/cli-import.ts` per run, `tests/integration/cli/cli-import.test.ts` (13 tests):
+| Mutant | Result |
+|---|---|
+| A: drop `report.migratedFrom = ...` | rc 1, v1 test red (`deeply equal`) |
+| B: drop the `backup` line | rc 1, v1 test red |
+| C: `report.backup = bak + 'x'` | rc 1, v1 test red |
+| D: remove the `assets.length === 0` early return | rc 1, 2 failed (`every_file_fails` and `unsupported_extension...`) |
+| E: `report.backup = bak` without the `existsSync` check | rc 0, survives: no test covers "backup absent". Low (only reachable when the backup write fails; PM ruling kept the check). |
+Copy and symlink removed; `git diff HEAD --stat` unchanged (10 files, +113 -29). `$TMPDIR` has 0 `beto-cli-*`.
+
+### 3. No-literal-schemaVersion scan
+`cli-no-literal-schema-version.test.ts:10` `/schemaVersion['"]?\s*[:=]\s*\d/`. I ran the regex on samples: matches `schemaVersion: 2`, `{"schemaVersion":2}`, `schemaVersion = 3`, `const schemaVersion=1`, a newline before the digit; does not match `schemaVersion: CURRENT_SCHEMA_VERSION`, `... + 1`, `{ schemaVersion }`. It cannot pass vacuously: `files.length > 10` is asserted (the four directories hold about 28 `.ts`/`.mjs` files), `ROOT` resolves to the repo root, and a hit makes `hits` non-empty. Limits (Low): the directory read is not recursive (no subfolder exists today), and I did not run a test-level mutant (that needs a literal planted in a real source dir); the regex check above stands in for it. The integration tests hardcode `clip.v1.bak.json` (`cli-import.test.ts` every-file-fails test): fine, the fixture is v1 by definition.
+
+### 4. docs/API_CONTRACT.md
+New "beto-cli" section matches the code: exit codes 0/1/2/130, `capabilities` fields, `validate` stdout `{ok, errors[, migratedFrom]}` and the code list, `import` rules (`--aspect`/`--fps` only for a new project, `{added, failed}`, `migratedFrom`+`backup` on an old schema), aspects = `PROJECT_ASPECT_LIST`. The section uses bullets, and the one table row added (changelog, `5 (không đổi)`) did not break `ipc-contract.test.ts` / `ipc-export-preset-ids.test.ts` (15/15). Low: the text says `backup` is "the path of the backup" without "only when the file exists" (and see R2); the `render` bullet describes the `preset-aspect` check that no code calls yet (it is marked "chưa có (phase 02)").
+
+### 5. `checkPresetForProject` (`cli-preset-check.ts`)
+Correct: it uses the shared `presetMatchesAspect` (`EXPORT_PRESETS[id].aspect === aspect`), returns the same reason word as `export-service.ts:81` and `compile-export.ts:23`, and `Object.hasOwn` rejects prototype keys such as `constructor`. The unit test covers all 7 presets x 5 aspects (accept on own aspect, `preset-aspect` + `/settings/aspect` otherwise) and an unknown id. Low: the test restates the rule (`aspect === preset.aspect`), so it pins the spec but cannot detect a wrong shared rule; add (a) every aspect has at least one preset, true today (5 aspects, 7 presets) and (b) a `'constructor'` id case. No caller until phase 02; PM ruling accepted.
+
+### Other changed code
+`parseAspect` is typed and cast-free (`PROJECT_ASPECT_LIST.find(a => a === value) ?? null`); capabilities, aspects and golden-recipe sizes read the shared tables; the launcher test note when `BETO_CLI_TEST_LAUNCHER` is set closes the C3 residual (not exercised, code read only). No Track B file edited by this round (the touched files are CLI, its tests, and `docs/API_CONTRACT.md`, a doc the plan assigns to the phase).
+
+### Recommended actions
+1. Fix R2 (compare an existing backup with the live bytes before naming it; add the two-different-v1-files test) before the PR.
+2. Optional Lows: save-failure report, E mutant, preset-check extra cases, doc wording.
+
+### Questions for the user
+1. R2: khi đã có sẵn `<stem>.v1.bak.json` khác nội dung, `import` nên làm gì? Khuyến nghị: không ghi `backup` trong report và thêm trường cảnh báo (ví dụ `backupKept: "earlier"`), đồng thời giữ nguyên hành vi của `saveProjectFile` (khớp app). Hệ quả nếu chọn sai: agent tin rằng bản gốc của file v1 thứ hai đã được sao lưu trong khi nó đã bị ghi đè không còn đường khôi phục. Độ tin cậy: cao (đã tái hiện bằng test trong bản sao ngoài repo).
+
+---
+
+## Re-review 4 (fix round 3: R2 and Lows a-d)
+
+### Verdict
+- Critical issues: 0
+- Risk: low
+- Secret scan: clean (read by hand)
+- Typecheck: pass (rc 0, run by me)
+- Lint: pass (rc 0, run by me)
+- Build: pass (`with-out-lock -- npm run build` rc 0, run by me)
+- Tests: 66/66 run by me: CLI unit 45/45 (10 files), `node --test scripts/cli/beto-cli.test.mjs` 4/4, `with-out-lock -- npm run test:integration -- tests/integration/cli` 17/17. Not run: full unit suite, e2e, golden.
+- Handoffs: security-auditor at phase 02 step 10 (unchanged)
+- Plan tasks: 9/9 done, missing: none
+
+### R2: closed for real
+- `cli-import.ts` reads the live bytes before the save (`readOrNull(target)`, only for an old-schema file) and after the save reports through `backupFields`: bytes equal -> `backup`; backup file with other bytes -> `backupKept: "earlier"` and no `backup`; no file or live bytes unreadable -> no claim. `saveProjectFile` is untouched (PM ruling).
+- Reproduction re-run by me in a throwaway copy outside the repo (same scenario as in Re-review 3: v1 fixture imported, a different v1 document put at the same path, imported again): report is now `{"added":[...],"failed":[],"migratedFrom":1,"backupKept":"earlier"}`, no `backup` field; the backup file still equals the FIRST document and not the second. The report no longer claims protection it does not give.
+- Error path: `migratedFrom`/`backup`/`backupKept` are now assigned before the `!saved.ok` return (`cli-import.ts`, after `saveProjectFile`), so a failed save after a written backup still tells the agent where the original is.
+
+### New tests can fail (mutants in the throwaway copy, run under `with-out-lock`; integration `cli-import.test.ts` + unit `cli-import-backup-report.test.ts`)
+| Mutant | integration | unit |
+|---|---|---|
+| M1: ignore the bytes equality, always name `backup` | red | green |
+| M2: never `backupKept` (`{}` when bytes differ) | red | green |
+| M3: read `live` after the save (not before) | red | red |
+| M4: error path without the migration fields | green | red |
+| M5: drop the `existsSync` check | green | red |
+| M6: claim when the live bytes are unreadable (`live === null` guard removed) | green | green (survives) |
+Each of M1-M5 is killed by at least one new test; M5 (my earlier surviving mutant E) is now killed. M6 survives: `readOrNull` returning null after `readProjectForCli` has just read the same file is a race-only branch, Low, accept. Copy and symlink removed; the repo code diff is unchanged, `$TMPDIR` has 0 `beto-cli-*`.
+
+### Lows a-d and regressions
+- (a) save fails after the backup is written: covered by unit test 1 (red under M4).
+- (b) API_CONTRACT: `backup` only when the file exists and holds this file's original bytes; `backupKept: "earlier"` documented; the error path keeps the fields. `ipc-contract` tests still pass (15/15 in Re-review 3; doc text only changed in the import bullet).
+- (c) absent-backup branch: unit test 2, red under M5.
+- (d) preset-check: every aspect has at least one preset; `constructor`, `__proto__`, `toString`, `hasOwnProperty` give `PRESET_UNKNOWN` (`Object.hasOwn` guard holds).
+- The trivially-true "second import keeps first backup" assertion is replaced by `test_cliImport_current_file_after_a_v1_import_reports_no_migration_fields` plus the two-different-v1-files test, so the `EEXIST` path is now exercised.
+- Earlier items unchanged and re-run green: validate `migratedFrom`, all-fail import leaves the v1 file byte for byte with no backup, parseAspect typed, launcher test, no-literal-schemaVersion scan, capabilities non-empty lists.
+
+### New findings
+None above Low. Low: the unit test mocks `saveProjectFile` and `importMediaFile`, so it proves the report logic, not the real error path; the real "backup written, rename fails" combination stays unexercised end to end (acceptable, the logic is the only thing the CLI owns). The integration test hardcodes `clip.v1.bak.json` (fixture is v1 by definition).
+
+### Questions for the user
+none (the PM ruling on keeping `saveProjectFile` unchanged and moving unique-suffix backups to the backlog is accepted; the `backupKept` warning is the agreed mitigation).

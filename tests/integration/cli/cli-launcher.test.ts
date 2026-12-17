@@ -25,6 +25,7 @@ const freePort = (): Promise<number> =>
   });
 beforeAll(async () => {
   if (!existsSync(join(REPO, 'out/main/cli.js'))) throw new Error('out/main/cli.js is missing: run `npm run build` (under the out/ lock) before this test');
+  if (process.env.BETO_CLI_TEST_LAUNCHER) process.stderr.write(`[cli-launcher.test] NOTE: BETO_CLI_TEST_LAUNCHER is set, the launcher under test is ${LAUNCHER}, not scripts/cli/beto-cli.mjs\n`);
   tmp = mkdtempSync(join(tmpdir(), 'beto-cli-launcher-it-'));
   debugPort = await freePort();
 });
