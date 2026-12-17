@@ -1,6 +1,8 @@
 // The fonts BETO draws text with (ADR-005, owner decision 2026-11-27): three OFL-1.1 families, Regular + Bold, bundled in
 // src/renderer/assets/fonts (sources and sha256: licenses/fonts/SOURCES.md). Only these files are ever loaded: no system font is
 // read by path, so a project looks the same on every machine that has them (emoji and symbols outside the fonts still fall back).
+import { FONT_CATALOG } from '@shared/text-overlay/font-catalog';
+import type { FontId } from '@shared/text-overlay/font-catalog';
 import beVietnamBold from '../assets/fonts/BeVietnamPro-Bold.ttf?url';
 import beVietnamRegular from '../assets/fonts/BeVietnamPro-Regular.ttf?url';
 import notoSansBold from '../assets/fonts/NotoSans-Bold.ttf?url';
@@ -9,19 +11,21 @@ import notoSerifBold from '../assets/fonts/NotoSerif-Bold.ttf?url';
 import notoSerifRegular from '../assets/fonts/NotoSerif-Regular.ttf?url';
 
 export interface BundledFont {
-  id: 'be-vietnam-pro' | 'noto-sans' | 'noto-serif';
+  id: FontId;
   family: string;
   files: { regular: string; bold: string };
   license: 'OFL-1.1';
 }
 
-export const BUNDLED_FONTS: BundledFont[] = [
-  { id: 'be-vietnam-pro', family: 'Be Vietnam Pro', files: { regular: beVietnamRegular, bold: beVietnamBold }, license: 'OFL-1.1' },
-  { id: 'noto-sans', family: 'Noto Sans', files: { regular: notoSansRegular, bold: notoSansBold }, license: 'OFL-1.1' },
-  { id: 'noto-serif', family: 'Noto Serif', files: { regular: notoSerifRegular, bold: notoSerifBold }, license: 'OFL-1.1' },
-];
+const FILES: Record<FontId, BundledFont['files']> = {
+  'be-vietnam-pro': { regular: beVietnamRegular, bold: beVietnamBold },
+  'noto-sans': { regular: notoSansRegular, bold: notoSansBold },
+  'noto-serif': { regular: notoSerifRegular, bold: notoSerifBold },
+};
 
-export const DEFAULT_FONT_ID: BundledFont['id'] = 'be-vietnam-pro';
+export const BUNDLED_FONTS: BundledFont[] = FONT_CATALOG.map((f) => ({ id: f.id, family: f.family, files: FILES[f.id], license: 'OFL-1.1' }));
+
+export const DEFAULT_FONT_ID: FontId = 'be-vietnam-pro';
 
 /** The font for a style's `fontId`; an id this build does not bundle (a project from a newer version) reads as the default. */
 export function fontFor(fontId: string): BundledFont {

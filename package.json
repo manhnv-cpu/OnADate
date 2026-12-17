@@ -28,6 +28,7 @@
     "ffmpeg:check-license": "node scripts/ffmpeg/check-ffmpeg-buildconf.mjs vendor/ffmpeg/bin/ffmpeg",
     "fixtures:gen": "node scripts/fixtures/generate-fixtures.mjs",
     "check:test-hooks": "node --no-warnings tests/support/assert-no-test-hooks.ts",
+    "cli": "node scripts/cli/beto-cli.mjs",
     "gate:release": "node scripts/build-tools/with-out-lock.mjs -- npm run gate:release:unlocked",
     "gate:release:unlocked": "node scripts/build-tools/clean-out.mjs && electron-vite build && npm run check:test-hooks",
     "e2e:locked": "node scripts/build-tools/with-out-lock.mjs -- npm run test:e2e --",
