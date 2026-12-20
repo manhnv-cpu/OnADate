@@ -16,6 +16,7 @@ import { log } from '../logging/logger';
 import { logCode } from '../jobs/error-code';
 import { JobResultError, JobRunnerClosedError } from '../jobs/job-errors';
 import type { JobRunner } from '../jobs/job-types';
+import { checkAssetFile } from '../media/image-file-check';
 import { resolveAllowed } from '../security/path-guard';
 import { guardAudioPass } from './export-audio-guard';
 import type { ProbeAudioPass } from './export-audio-guard';
@@ -61,6 +62,8 @@ export function createExportService(d: ExportServiceDeps): { start(r: ExportRequ
       } catch (err) {
         return fail('MEDIA_NOT_FOUND', 'A media file of the project is not available', { reason: (err as NodeJS.ErrnoException).code === 'EACCES' ? 'unreadable' : 'missing' });
       }
+      const checked = await checkAssetFile(asset.kind, path); // audit T-111 S-01: kind vs extension, picture header + size, before any spawn
+      if (!checked.ok) return checked;
       paths[asset.id] = path;
     }
     return ok(paths);

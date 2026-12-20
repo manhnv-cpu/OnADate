@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { JobId, JobKind } from '@shared/ipc-contract';
-import type { MediaProbe } from '@shared/project/project-types';
+import type { MediaAsset, MediaProbe } from '@shared/project/project-types';
 import type { Fps } from '@shared/time';
 import { getCacheManager, toPartPath } from '../cache/cache-manager';
 import { DiskFullError } from '../cache/free-space';
@@ -14,7 +14,6 @@ import { getJobRunner } from '../jobs/job-runner';
 import type { JobSpec } from '../jobs/job-runner';
 import { log } from '../logging/logger';
 import { proxyArgs, proxyOutputCap, proxyProfile, thumbnailArgs, waveformArgs, waveformPcmCap } from './derived-jobs';
-import type { DerivedKind } from './derived-jobs';
 import { writePeaksFromPcm } from './waveform-peaks';
 
 export type JobRef = { assetId: string; jobId: JobId; kind: JobKind };
@@ -22,7 +21,8 @@ export interface DerivedTarget {
   assetId: string;
   path: string; // canonical, allowed
   key: string;
-  kind: DerivedKind;
+  /** An image (T-111) gets no derived file: preview shows the original picture (phase 05), it has no sound and needs no sprite. */
+  kind: MediaAsset['kind'];
   probe: MediaProbe;
   fps: Fps;
 }
@@ -38,15 +38,18 @@ export const pendingJobCount = (): number => pending.size;
 export const rememberedProfile = (assetId: string): string | undefined => profiles.get(assetId);
 
 export function missing(t: Pick<DerivedTarget, 'key' | 'kind' | 'probe' | 'fps'>) {
+  if (t.kind === 'image') return { proxy: false, thumbnails: false, waveform: false };
   const have = getCacheManager().lookup(t.key, proxyProfile(t.kind, t.fps)) ?? {};
   return { proxy: !have.proxyPath, thumbnails: t.kind === 'video' && !have.thumbsSpritePath, waveform: t.probe.hasAudio && !have.waveformPath };
 }
 
 /** Queues what is missing for one asset whose file and probe the caller already verified. Returns the jobs that now cover it. Throws JobQueueFullError / DiskFullError when it must refuse. */
 export async function ensureDerivedAsset(t: DerivedTarget): Promise<JobRef[]> {
+  const kind = t.kind;
+  if (kind === 'image') return []; // no proxy, sprite or waveform for a picture (missing() agrees)
   const cache = getCacheManager();
   const runner = getJobRunner();
-  const profile = proxyProfile(t.kind, t.fps);
+  const profile = proxyProfile(kind, t.fps);
   if (profiles.size >= MAX_REMEMBERED) profiles.clear();
   profiles.set(t.assetId, profile);
   const need = missing(t);
@@ -115,7 +118,7 @@ export async function ensureDerivedAsset(t: DerivedTarget): Promise<JobRef[]> {
   if (!(await cache.hasRoomFor(needFree))) throw new DiskFullError(); // asked again when the job starts (needsFreeBytes)
   const part = toPartPath(files.proxy);
   queue('proxy', {
-    args: proxyArgs({ inputPath: t.path, outputPath: part, kind: t.kind, probe: t.probe, fps: t.fps }),
+    args: proxyArgs({ inputPath: t.path, outputPath: part, kind, probe: t.probe, fps: t.fps }),
     durationUs: t.probe.durationUs,
     partPath: part,
     outputPath: files.proxy,

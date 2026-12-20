@@ -16,6 +16,7 @@ import { logCode } from '../jobs/error-code';
 import { appError } from '../jobs/job-errors';
 import { log as mainLog } from '../logging/logger';
 import { resolveAllowed } from '../security/path-guard';
+import { checkAssetFile } from './image-file-check';
 
 export type StillFrameRequest = IpcChannels['media:stillFrame']['req'];
 export type StillFrameResponse = IpcChannels['media:stillFrame']['res'];
@@ -54,7 +55,7 @@ export function createStillFrameService(d: StillFrameServiceDeps) {
   function check(r: StillFrameRequest): Result<never> | null {
     const even = (n: number): boolean => Number.isInteger(n) && n >= 2 && n % 2 === 0;
     if (!even(r.width) || !even(r.height) || r.width * r.height > STILL_MAX_PIXELS) return refuse('size');
-    if (r.asset.kind !== 'video') return refuse('not-video');
+    if (r.asset.kind === 'audio') return refuse('not-video'); // video or image (T-111); an image's 60 min source makes any time below valid
     if (!Number.isInteger(r.sourceUs) || r.sourceUs < 0 || r.sourceUs >= r.asset.probe.durationUs) return refuse('source-time');
     return null;
   }
@@ -106,9 +107,12 @@ export function createStillFrameService(d: StillFrameServiceDeps) {
     } catch (err) {
       return notAvailable((err as NodeJS.ErrnoException).code === 'EACCES' ? 'unreadable' : 'missing');
     }
+    const checked = await checkAssetFile(r.asset.kind, path); // audit T-111 S-01: the kind comes from the renderer; picture header + size
     if (mine !== ticket) return superseded();
+    if (!checked.ok) return checked;
 
-    const pass = buildStillFramePass({ path, sourceUs: r.sourceUs, fps: r.fps, width: r.width, height: r.height });
+    const source = r.asset.kind === 'image' ? 'image' : 'video';
+    const pass = buildStillFramePass({ path, sourceUs: r.sourceUs, fps: r.fps, width: r.width, height: r.height, source });
     const verdict = validateFilterScript(pass.filterGraph);
     if (!verdict.ok) return verdict;
     let run: Run;

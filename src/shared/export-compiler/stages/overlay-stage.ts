@@ -36,7 +36,8 @@ function gap(g: GraphBuilder, r: RasterRef, frames: number, fps: Fps, f0: number
 /** The stream that covers the whole window [w.startF, w.endF) and is transparent except in [span.f0, span.f1). */
 function timedPicture(g: GraphBuilder, r: RasterRef, span: OverlaySpan, w: SegmentWindow, fps: Fps): string {
   const frames = span.f1 - span.f0;
-  const n = g.input({ path: r.path, preArgs: ['-loop', '1', '-framerate', String(fps), '-t', usToFfmpegTime(durationOf(span.f0, span.f1, fps))], kind: 'image' });
+  // `-pattern_type none`: the raster name is app-made, but every image2 input carries it (spawn policy, audit T-111 S-03)
+  const n = g.input({ path: r.path, preArgs: ['-pattern_type', 'none', '-loop', '1', '-framerate', String(fps), '-t', usToFfmpegTime(durationOf(span.f0, span.f1, fps))], kind: 'image' });
   const picture = g.chain([`${n}:v`], [`trim=end_frame=${frames}`, 'setpts=expr=PTS-STARTPTS', 'format=pix_fmts=yuva420p', 'setsar=sar=1']);
   const parts = [
     ...(span.f0 > w.startF ? [gap(g, r, span.f0 - w.startF, fps, w.startF, span.f0)] : []),

@@ -1,10 +1,12 @@
 // ffprobe `-print_format json -show_format -show_streams` -> MediaProbe. Pure. Everything in the JSON is attacker-controlled
-// (it comes from the media file), so every field is checked before use.
+// (it comes from the media file), so every field is checked before use. Pictures (T-111) go to image-probe.ts.
 import { fail, ok } from '@shared/app-error';
 import type { Result } from '@shared/ipc-contract';
-import type { MediaProbe } from '@shared/project/project-types';
+import type { MediaAsset, MediaProbe } from '@shared/project/project-types';
+import { parseImageProbe } from './image-probe';
+import type { ImageCodec } from './image-probe';
 
-export type ProbedMedia = { kind: 'video' | 'audio'; probe: MediaProbe };
+export type ProbedMedia = { kind: MediaAsset['kind']; probe: MediaProbe };
 type Rec = Record<string, unknown>;
 
 const rec = (v: unknown): Rec | undefined => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Rec) : undefined);
@@ -37,7 +39,9 @@ export const MAX_SOURCE_DURATION_SECONDS = 24 * 3600;
 const unsupported = (): Result<never> => fail('MEDIA_UNSUPPORTED', 'This file has no video or audio that BETO can use', { reason: 'invalid-data' });
 const unreadable = (): Result<never> => fail('MEDIA_PROBE_FAILED', 'This file could not be read as media', { reason: 'invalid-data' });
 
-export function parseProbeJson(json: unknown): Result<ProbedMedia> {
+/** `mode`: 'media' for audio/video (mov, mp3, aac, wav demuxers), or the codec a picture's extension promises (image2). */
+export function parseProbeJson(json: unknown, mode: 'media' | ImageCodec = 'media'): Result<ProbedMedia> {
+  if (mode !== 'media') return parseImageProbe(json, mode);
   const root = rec(json);
   if (!root) return unreadable();
   const streams = (Array.isArray(root.streams) ? root.streams : []).map(rec).filter((s): s is Rec => s !== undefined);

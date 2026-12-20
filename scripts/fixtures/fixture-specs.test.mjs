@@ -16,6 +16,15 @@ const DEFAULT_NAMES = [
   'silent-video-1080p30-5s.mp4',
   'corrupt-truncated.mp4',
   'not-media.mp4',
+  'img-landscape-4000x3000.jpg',
+  'img-portrait-exif6-4000x3000.jpg',
+  'img-portrait-3000x4000.jpg',
+  'img-square-alpha.png',
+  'img-a%03d.jpg',
+  'img-too-large-9000x6000.jpg',
+  'not-image.jpg',
+  'img-double-sof-16x16.jpg',
+  'img-jpegls-sof55-16x16.jpg',
 ];
 
 test('test_fixtureSpecs_default_lists_every_table_file_without_60min', () => {
@@ -69,4 +78,29 @@ test('test_fixtureSpecs_4x3_fixture_is_960x720_30fps_5s_coded_video_without_audi
   // Assert: a 4:3 source for the T-110 golden (the other fixtures are 16:9), same builder as coded-1080p30-h264-10s
   assert.equal(spec?.kind, 'coded-video');
   assert.deepEqual({ width: spec?.params.width, height: spec?.params.height, fps: spec?.params.fps, seconds: spec?.params.seconds, audio: spec?.params.audio, vfr: spec?.params.vfr }, { width: 960, height: 720, fps: 30, seconds: 5, audio: false, vfr: false });
+});
+
+test('test_fixtureSpecs_image_fixtures_have_expected_orientation', () => {
+  // Arrange
+  const byName = new Map(listFixtureSpecs().map((s) => [s.name, s]));
+  const image = (name) => byName.get(name)?.params;
+  // Act + Assert: T-111 (FR-005). Stored size is width x height; only the EXIF-6 file is turned when shown (displayed 3000x4000, marker top-left)
+  assert.deepEqual(image('img-portrait-exif6-4000x3000.jpg'), { width: 4000, height: 3000, codec: 'mjpeg', orientation: 6, displayed: { width: 3000, height: 4000 }, content: 'grey, red marker in the displayed top-left' });
+  for (const name of ['img-landscape-4000x3000.jpg', 'img-portrait-3000x4000.jpg', 'img-square-alpha.png', 'img-a%03d.jpg', 'img-too-large-9000x6000.jpg']) {
+    assert.equal(byName.get(name)?.kind, 'image', name);
+    assert.equal(image(name)?.orientation, 1, name);
+    assert.deepEqual(image(name)?.displayed, { width: image(name)?.width, height: image(name)?.height }, name);
+  }
+  assert.equal(image('img-square-alpha.png')?.codec, 'png');
+  assert.ok(image('img-too-large-9000x6000.jpg').width * image('img-too-large-9000x6000.jpg').height > 50_000_000, 'over the 50 MP cap');
+  assert.equal(byName.get('not-image.jpg')?.kind, 'not-image');
+});
+
+test('test_fixtureSpecs_undecodable_jpegs_carry_a_second_sof_after_a_16x16_sof0', () => {
+  // Arrange
+  const byName = new Map(listFixtureSpecs().map((s) => [s.name, s]));
+  // Act + Assert: audit T-111 S-02. The header check sees the first SOF0 (16x16); the decoder then fails, so ffprobe shows no frame
+  assert.deepEqual(byName.get('img-double-sof-16x16.jpg')?.params.secondSof, { marker: 0xc0, width: 16000, height: 16000 });
+  assert.deepEqual(byName.get('img-jpegls-sof55-16x16.jpg')?.params.secondSof, { marker: 0xf7, width: 16, height: 16 });
+  for (const name of ['img-double-sof-16x16.jpg', 'img-jpegls-sof55-16x16.jpg']) assert.deepEqual([byName.get(name)?.kind, byName.get(name)?.params.width, byName.get(name)?.params.height], ['image', 16, 16], name);
 });

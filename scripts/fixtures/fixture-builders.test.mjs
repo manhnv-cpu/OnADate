@@ -9,9 +9,12 @@ const byName = (name) => listFixtureSpecs({ long: true }).find((s) => s.name ===
 const argsFor = (name) => buildFixtureArgs(byName(name), `/out/${name}`);
 const codecsOf = (args) => args.flatMap((a, i) => (a === '-c:v' || a === '-c:a' ? [args[i + 1]] : []));
 
+// Still pictures (T-111) are drawn by image-fixtures.mjs, not by buildFixtureArgs (image-fixtures.test.mjs covers them).
+const NOT_ENCODED_HERE = ['corrupt', 'not-media', 'image', 'not-image'];
+
 test('test_fixtureBuilders_every_encoded_fixture_uses_only_lgpl_codecs', () => {
   // Arrange + Act
-  const specs = listFixtureSpecs({ long: true }).filter((s) => !['corrupt', 'not-media'].includes(s.kind));
+  const specs = listFixtureSpecs({ long: true }).filter((s) => !NOT_ENCODED_HERE.includes(s.kind));
   // Assert
   for (const spec of specs) {
     const codecs = codecsOf(buildFixtureArgs(spec, `/out/${spec.name}`));
@@ -22,7 +25,7 @@ test('test_fixtureBuilders_every_encoded_fixture_uses_only_lgpl_codecs', () => {
 
 test('test_fixtureBuilders_every_encoded_fixture_is_bitexact_without_metadata', () => {
   // Arrange + Act
-  const specs = listFixtureSpecs({ long: true }).filter((s) => !['corrupt', 'not-media'].includes(s.kind));
+  const specs = listFixtureSpecs({ long: true }).filter((s) => !NOT_ENCODED_HERE.includes(s.kind));
   // Assert: no creation_time / encoder tag, so the same params give the same bytes.
   for (const spec of specs) {
     const joined = buildFixtureArgs(spec, `/out/${spec.name}`).join(' ');

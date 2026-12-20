@@ -44,7 +44,8 @@ export function checkProjectConstraints(p: ProjectV1): ConstraintViolation[] {
     const asset = assets.get(c.assetId);
     if (!track) add('REF_MISSING', c.id, `clip ${c.id}: track is missing or not a video/audio track`);
     if (!asset) add('REF_MISSING', c.id, `clip ${c.id}: asset ${c.assetId} is missing`);
-    else if (track?.kind === 'video' && asset.kind !== 'video') add('REF_MISSING', c.id, `clip ${c.id}: audio asset on a video track`);
+    else if (track?.kind === 'video' && asset.kind === 'audio') add('REF_MISSING', c.id, `clip ${c.id}: audio asset on a video track`);
+    else if (track?.kind === 'audio' && asset.kind === 'image') add('REF_MISSING', c.id, `clip ${c.id}: image asset on an audio track`);
     const duration = clipDurationUs(c);
     if (duration === 0) add('ZERO_LENGTH', c.id, `clip ${c.id} has no duration`);
     else if (c.sourceInUs < 0 || duration < 0 || (asset !== undefined && c.sourceOutUs > asset.probe.durationUs)) {

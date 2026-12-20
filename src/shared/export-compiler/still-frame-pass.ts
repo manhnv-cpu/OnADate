@@ -6,6 +6,7 @@ import type { Clip } from '../project/project-types';
 import { frameToUs, usToFrame } from '../time';
 import type { Fps } from '../time';
 import { clipSourceChain } from './clip-source-chain';
+import type { ClipSource } from './clip-source-chain';
 import type { ExportInput } from './export-compiler-types';
 import { clipOnFrameGrid } from './frame-grid';
 import { createGraphBuilder } from './graph-builder';
@@ -32,12 +33,14 @@ export interface StillFrameInput {
   fps: Fps;
   width: number;
   height: number;
+  /** 'image' for a still picture asset (T-111): the same looped image2 input as the export. Default 'video'. */
+  source?: ClipSource;
 }
 
 export function buildStillFramePass(i: StillFrameInput): { inputs: ExportInput[]; filterGraph: string; outputArgs: string[] } {
   const g = createGraphBuilder();
-  const chain = clipSourceChain({ inUs: i.sourceUs, frames: 1, fps: i.fps, width: i.width, height: i.height, pix: 'yuv420p' });
-  const n = g.input({ path: i.path, preArgs: chain.preArgs, kind: 'media' });
+  const chain = clipSourceChain({ source: i.source, inUs: i.sourceUs, frames: 1, fps: i.fps, width: i.width, height: i.height, pix: 'yuv420p' });
+  const n = g.input({ path: i.path, preArgs: chain.preArgs, kind: i.source === 'image' ? 'image' : 'media' });
   const out = g.chain([`${n}:v`], chain.filters);
   // yuv420p in the graph (as the export's bottom layer), RGBA only on the way out: the schema allows no `format=rgba`, and swscale does the conversion.
   return { inputs: g.inputs(), filterGraph: g.toGraph(), outputArgs: ['-map', `[${out}]`, '-an', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', 'pipe:1'] };
