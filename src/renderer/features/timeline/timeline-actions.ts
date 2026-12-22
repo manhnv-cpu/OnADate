@@ -1,12 +1,13 @@
 // Edits the timeline UI triggers (keys, toolbar, drop, drag end). Each one is a single store command; a refused command
 // leaves the project untouched and sets a localised notice. Logic only: no React, no DOM.
+import { isVisualAsset, placedLengthUs } from '@shared/project/asset-kinds';
 import type { Track } from '@shared/project/project-types';
 import { frameToUs, snapToFrameUs } from '@shared/time';
 import { catalog } from '../../i18n/i18n';
 import { playbackStore } from '../../state/playback-store';
 import { projectStore } from '../../state/project-store';
 import type { EditCommand } from '../../state/project-store';
-import { addTrackCommand, deleteItemsCommand, moveItemCommand, placeClipCommand, setTrackFlagsCommand, splitClipCommand, trimItemCommand, wholeFramesUs } from './commands/timeline-commands';
+import { addTrackCommand, deleteItemsCommand, moveItemCommand, placeClipCommand, setTrackFlagsCommand, splitClipCommand, trimItemCommand } from './commands/timeline-commands';
 import type { ItemRef } from './commands/timeline-commands';
 import { collectEdgesUs, findItem } from './commands/timeline-items';
 import { snapMoveStartUs } from './snap';
@@ -95,16 +96,17 @@ export function commitTrim(ref: ItemRef, edge: 'start' | 'end', edgeUs: number):
   return run(trimItemCommand(ref, edge, edgeUs));
 }
 
-/** A bin asset dropped on a track at `rawStartUs`: video on video tracks, audio on audio tracks, start snapped. */
+/** A bin asset dropped on a track at `rawStartUs`: video and images on video tracks, audio on audio tracks, start snapped. */
 export function dropAsset(assetId: string, trackId: string, rawStartUs: number, pxPerUs: number): boolean {
   const project = projectStore.getState().project;
   const asset = project?.assets.find((a) => a.id === assetId);
   const track = project?.tracks.find((t) => t.id === trackId);
   if (!project || !asset || !track) return false;
   if (track.locked) return refuse('timeline.notice.locked');
-  if (track.kind !== asset.kind) return refuse('timeline.notice.wrongTrack');
+  const fits = track.kind === 'audio' ? asset.kind === 'audio' : track.kind === 'video' && isVisualAsset(asset); // images go on video tracks
+  if (!fits) return refuse('timeline.notice.wrongTrack');
   const ctx = snapContext(pxPerUs);
-  const durationUs = wholeFramesUs(asset.probe.durationUs, project.settings.fps); // the length that is placed, not the raw duration
+  const durationUs = placedLengthUs(asset, project.settings.fps); // the length that is placed, not the raw duration
   const startUs = ctx ? snapMoveStartUs(Math.max(0, rawStartUs), durationUs, ctx) : rawStartUs;
   return run(placeClipCommand({ assetId, trackId, startUs, asset }));
 }

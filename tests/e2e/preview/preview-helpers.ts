@@ -34,12 +34,18 @@ export interface PreviewDebug {
 }
 export const previewDebug = (page: Page): Promise<PreviewDebug> => hook<PreviewDebug>(page, 'getPreviewDebug');
 
-/** Imports the fixtures (a blank project first) and waits until every one has a proxy the preview can load. Returns the assets by file name. */
+/** Assets that get a proxy: pictures (kind 'image') have none, the preview draws them from a still, so a proxy count must skip them. */
+export const proxiedCount = (assets: readonly Pick<MediaAsset, 'kind'>[]): number => assets.filter((a) => a.kind !== 'image').length;
+
+/** Imports the fixtures (a blank project first) and waits until every video/audio one has a proxy the preview can load (pictures have none). Returns the assets by file name. */
 export async function importWithProxies(launched: LaunchedApp, names: string[]): Promise<Map<string, MediaAsset>> {
   await loadBlankProject(launched, 'preview e2e');
   await importFixtures(launched, names);
   const page = launched.page;
-  await expect.poll(async () => (await previewDebug(page)).assetsWithProxy, { timeout: 90_000, intervals: [250] }).toBe(names.length);
+  const assetsNow = async (): Promise<MediaAsset[]> => (await hook<{ project: ProjectV1 }>(page, 'getProjectState')).project.assets;
+  await expect.poll(async () => (await assetsNow()).length, { timeout: 30_000, intervals: [100] }).toBe(names.length);
+  const expected = proxiedCount(await assetsNow());
+  await expect.poll(async () => (await previewDebug(page)).assetsWithProxy, { timeout: 90_000, intervals: [250] }).toBe(expected);
   const state = await hook<{ project: ProjectV1 }>(page, 'getProjectState');
   const byName = new Map<string, MediaAsset>();
   for (const name of names) {
@@ -55,7 +61,7 @@ export async function loadComposition(page: Page, build: Partial<ProjectV1>): Pr
   const project = makeProject({ name: 'preview composition', ...build });
   await openProject(page, project);
   // the panel hands a project to a fresh engine from an effect, and the proxies arrive through the derived store: wait for both
-  await expect.poll(async () => previewDebug(page).then((d) => d.projectId === project.id && d.assetsWithProxy === project.assets.length), { timeout: 10_000, intervals: [100] }).toBe(true);
+  await expect.poll(async () => previewDebug(page).then((d) => d.projectId === project.id && d.assetsWithProxy === proxiedCount(project.assets)), { timeout: 10_000, intervals: [100] }).toBe(true);
   return project;
 }
 
@@ -77,3 +83,28 @@ export async function decodeCapturedCode(dataUrl: string, width: number, height:
 }
 
 export const capture = (page: Page, tUs: number, width = 1920, height = 1080): Promise<string> => hook<string>(page, 'capturePreviewFrame', tUs, width, height);
+
+/** Raw rgb24 bytes of a PNG after the ffmpeg video filter `vf`, read from a temp file (the minimal build has no image2pipe). */
+function rgbBytes(png: Buffer, vf: string): Buffer {
+  const dir = mkdtempSync(join(tmpdir(), 'beto-pixel-'));
+  try {
+    const file = join(dir, 'frame.png');
+    writeFileSync(file, png);
+    return execFileSync(resolve(REPO_ROOT, 'vendor/ffmpeg/bin/ffmpeg'), ['-v', 'error', '-i', file, '-vf', `${vf},format=rgb24`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20 });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The centre pixel of a PNG (a canvas screenshot or a capture) as [r, g, b]. */
+export function centrePixelRgb(png: Buffer): [number, number, number] {
+  const rgb = rgbBytes(png, 'crop=1:1:in_w/2:in_h/2');
+  return [rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0];
+}
+
+/** Is there a strongly red area anywhere in the PNG? The PNG is averaged down to 64x16 cells; a red cell (r > 150, g < 100, b < 100) needs a red area of about 2 cells. */
+export function containsRed(png: Buffer): boolean {
+  const cells = rgbBytes(png, 'scale=64:16:flags=area');
+  for (let i = 0; i + 2 < cells.length; i += 3) if ((cells[i] ?? 0) > 150 && (cells[i + 1] ?? 255) < 100 && (cells[i + 2] ?? 255) < 100) return true;
+  return false;
+}

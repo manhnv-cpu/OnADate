@@ -35,6 +35,7 @@ export function wantedLayerIds(idx: TimelineIndex, tUs: number): string[] {
 /**
  * The still frame of every video clip on screen at `tUs`, at width x height: the source time is the one the export gives that
  * timeline frame (stillSourceUs). A clip that does not show that frame (edge tolerance) gets none: the export would not draw it.
+ * An image clip is one picture for its whole length, so its source time is always 0 (the cache key includes it).
  */
 export function stillRequestsAt(project: ProjectV1, idx: TimelineIndex, tUs: number, width: number, height: number): { clipId: string; req: StillRequest }[] {
   const fps = project.settings.fps;
@@ -45,7 +46,7 @@ export function stillRequestsAt(project: ProjectV1, idx: TimelineIndex, tUs: num
       const asset = idx.assetById.get(clip.assetId);
       // the very end of the timeline rounds to the frame AFTER the last one: the last frame of the clip is the one shown there
       const sourceUs = stillSourceUs(clip, frame, fps) ?? stillSourceUs(clip, frame - 1, fps);
-      if (asset && sourceUs !== null) out.push({ clipId: clip.id, req: { asset, sourceUs, fps, width, height } });
+      if (asset && sourceUs !== null) out.push({ clipId: clip.id, req: { asset, sourceUs: asset.kind === 'image' ? 0 : sourceUs, fps, width, height } });
     }
   }
   return out;

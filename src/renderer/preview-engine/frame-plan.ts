@@ -91,6 +91,7 @@ export function wantedClips(idx: TimelineIndex, derived: DerivedUrls, tUs: numbe
   const at = tUs + EDGE_TOLERANCE_US;
   const out = new Map<string, WantedClip>();
   const add = (clip: Clip, state: WantedClip['state'], visual: boolean, audible: boolean): void => {
+    if (idx.assetById.get(clip.assetId)?.kind === 'image') return; // a picture is drawn from its still (image-stills.ts), never from a `<video>` element
     const url = mediaUrl(derived, clip.assetId);
     if (!url) return;
     const prev = out.get(clip.id);
