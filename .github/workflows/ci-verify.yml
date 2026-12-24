@@ -62,6 +62,9 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, macOS, ARM64, beto]
     timeout-minutes: 30
+    env:
+      # Own npm cache under the runner's work dir: the runner user's ~/.npm holds entries npm cannot overwrite (EACCES).
+      npm_config_cache: ${{ github.workspace }}/../.npm-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
