@@ -42,7 +42,7 @@ describe('overlayStage', () => {
     // Act
     const seg = plan(project, [r]).segments[0];
     // Assert: one looped PNG, as long as the item shows, at the project frame rate
-    expect(imageInputs(seg as never)).toEqual([{ path: r.path, preArgs: ['-loop', '1', '-framerate', '30', '-t', '2.000000'], kind: 'image' }]);
+    expect(imageInputs(seg as never)).toEqual([{ path: r.path, preArgs: ['-pattern_type', 'none', '-loop', '1', '-framerate', '30', '-t', '2.000000'], kind: 'image' }]); // audit S-03: image2 never reads a pattern
     const graph = seg?.filterGraph ?? '';
     expect(graph).toContain('trim=end_frame=60,setpts=expr=PTS-STARTPTS,format=pix_fmts=yuva420p,setsar=sar=1');
     // Assert: transparent gaps of 2 s before and 6 s after (60 and 180 frames), the size of the picture, joined with the picture

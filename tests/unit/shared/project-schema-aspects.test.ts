@@ -48,10 +48,10 @@ describe('project schema v2 aspects', () => {
     expect(validateProjectV1({ ...makeProject({ lastExport: { presetId: '1080p', quality: 1, burnSubtitles: true } }), lastExport: { presetId: '720p-1x1', quality: 1, burnSubtitles: true } }).ok).toBe(false);
   });
 
-  it('test_projectSchema_schemaVersion_is_2', () => {
-    // Arrange + Act + Assert
-    expect(makeProject().schemaVersion).toBe(2);
-    expect(validateProjectV1({ ...makeProject(), schemaVersion: 1 }).ok).toBe(false);
-    expect(validateProjectV1({ ...makeProject(), schemaVersion: 3 }).ok).toBe(false);
+  it('test_projectSchema_schemaVersion_is_3', () => {
+    // Arrange + Act + Assert: v2 (T-110) still carries every aspect; the current version is 3 since T-111 (image assets)
+    expect(makeProject().schemaVersion).toBe(3);
+    expect(validateProjectV1({ ...makeProject(), schemaVersion: 2 }).ok).toBe(false);
+    expect(validateProjectV1({ ...makeProject(), schemaVersion: 4 }).ok).toBe(false);
   });
 });

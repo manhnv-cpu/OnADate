@@ -33,7 +33,7 @@ test('test_newProject_4x3_creates_1440x1080_project', async () => {
   // Arrange + Act
   const onDisk = await newSaveRead('4:3', 'quad');
   // Assert
-  expect(onDisk.schemaVersion).toBe(2);
+  expect(onDisk.schemaVersion).toBe(3); // v3 since T-111
   expect(onDisk.settings).toEqual({ aspect: '4:3', width: 1440, height: 1080, fps: 30, sampleRate: 48000 });
 });
 

@@ -3,7 +3,7 @@
 import type { Fps } from '../time';
 import type { ProjectAspect } from './project-aspects';
 
-export const CURRENT_SCHEMA_VERSION = 2 as const; // v2 (T-110): aspects 4:3, 1:1, 4:5 + their export presets; identity migration from v1
+export const CURRENT_SCHEMA_VERSION = 3 as const; // v3 (T-111): MediaAsset kind 'image' + optional probe.mirrored; v2 (T-110): aspects 4:3, 1:1, 4:5. Both identity migrations
 export const MAX_TIMELINE_US = 60 * 60 * 1_000_000; // BR-005: 60 minutes
 
 export type Uuid = string;
@@ -34,6 +34,8 @@ export interface MediaProbe {
   fpsDen?: number;
   isVfr: boolean;
   rotation: 0 | 90 | 180 | 270;
+  /** Image only (T-111): the EXIF orientation also mirrors the picture (values 2, 4, 5, 7). Absent = not mirrored. */
+  mirrored?: boolean;
   videoCodec?: string;
   audioCodec?: string;
   hasAudio: boolean;
@@ -43,7 +45,8 @@ export interface MediaProbe {
 
 export interface MediaAsset {
   id: Uuid;
-  kind: 'video' | 'audio';
+  /** 'image' (T-111): a still picture, probe.durationUs = MAX_TIMELINE_US (src/shared/project/asset-kinds.ts). */
+  kind: 'video' | 'audio' | 'image';
   originalPath: string;
   relativePath: string | null;
   fingerprint: Fingerprint;

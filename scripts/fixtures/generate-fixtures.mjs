@@ -14,6 +14,7 @@ import { buildFixtureArgs } from './fixture-builders.mjs';
 import { REPO_ROOT, resolveBinaries, run } from './fixture-ffmpeg.mjs';
 import { currentHost, encodersUsed } from './fixture-host.mjs';
 import { decodedHash, sha256File, verifyFixture } from './fixture-verify.mjs';
+import { buildImageFixture, verifyImageFixture } from './image-fixtures.mjs';
 
 const DEFAULT_OUT = path.join(REPO_ROOT, 'tests', 'fixtures', 'media', 'generated');
 const NOT_MEDIA_TEXT = 'BETO fixture: this file has an .mp4 extension but is plain text, not media.\n';
@@ -29,10 +30,13 @@ function parseArgs(argv) {
 }
 
 // Wall-clock cap per encode: measured worst case is ~1.7 s per media second (4K), so 2 s per second with a 10 min floor.
+const isImageKind = (spec) => spec.kind === 'image' || spec.kind === 'not-image'; // T-111 stills: built and checked by image-fixtures.mjs
 const encodeTimeoutMs = (spec) => Math.max(10 * 60 * 1000, (spec.params.seconds ?? 0) * 2000);
 
 async function build(spec, file, outDir, bins) {
-  if (spec.kind === 'corrupt') {
+  if (isImageKind(spec)) {
+    await buildImageFixture(spec, file, bins);
+  } else if (spec.kind === 'corrupt') {
     // The source keeps its moov atom at the end, so cutting the tail leaves an unreadable file.
     const source = readFileSync(path.join(outDir, spec.params.source));
     writeFileSync(file, source.subarray(0, Math.floor(source.length * spec.params.keepFraction)));
@@ -48,7 +52,7 @@ async function build(spec, file, outDir, bins) {
 }
 
 async function streamHashes(spec, file, bins) {
-  if (spec.kind === 'corrupt' || spec.kind === 'not-media') return null;
+  if (spec.kind === 'corrupt' || spec.kind === 'not-media' || isImageKind(spec)) return null; // a picture's bytes are its stream
   const hashes = {};
   if (spec.kind !== 'audio') hashes.video = await decodedHash(bins.ffmpeg, file, 'v');
   if (spec.kind !== 'silent-video' && !(spec.kind === 'coded-video' && !spec.params.audio)) hashes.audio = await decodedHash(bins.ffmpeg, file, 'a');
@@ -66,7 +70,7 @@ async function main() {
     const file = path.join(opts.out, spec.name);
     const started = Date.now();
     await build(spec, file, opts.out, bins);
-    const checks = await verifyFixture(spec, file, bins);
+    const checks = isImageKind(spec) ? await verifyImageFixture(spec, file, bins) : await verifyFixture(spec, file, bins);
     files.push({
       name: spec.name, kind: spec.kind, params: spec.params, bytes: statSync(file).size,
       sha256: await sha256File(file), streamSha256: await streamHashes(spec, file, bins), verified: true, checks,
