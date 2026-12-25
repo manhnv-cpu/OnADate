@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "BETO - desktop video editor for short vlogs (macOS arm64)",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "./out/main/index.js",
   "engines": {
     "node": ">=24.0.0"
