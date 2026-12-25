@@ -56,8 +56,15 @@ jobs:
   # scripts/build-tools/e2e-media-tag-guard.test.mjs (test:scripts) fails an untagged @media one.
   e2e:
     needs: verify
-    runs-on: macos-15
+    # Self-hosted runner on the owner's Mac (label `beto`): GitHub-hosted macos-15 jobs were not being acquired.
+    # The repo is public, so never run this job for a pull request from a fork on the owner's machine
+    # (repo setting also requires approval for every external contributor's workflow run).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64, beto]
     timeout-minutes: 30
+    env:
+      # Own npm cache under the runner's work dir: the runner user's ~/.npm holds entries npm cannot overwrite (EACCES).
+      npm_config_cache: ${{ github.workspace }}/../.npm-cache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
