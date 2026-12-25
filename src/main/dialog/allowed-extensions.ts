@@ -1,6 +1,8 @@
 // Per-channel extension allow-lists. Dialog filters are UI hints only; main re-checks what comes back.
 // An extension is written without the leading dot and may have several segments ('beto.json').
-export const MEDIA_EXTENSIONS = ['mp4', 'mov', 'm4v', 'mp3', 'm4a', 'aac', 'wav'] as const;
+/** Still pictures (T-111): decoded by image2 with mjpeg/png only (src/main/media/image-probe.ts). HEIC is out: this ffmpeg build cannot decode it. */
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
+export const MEDIA_EXTENSIONS = ['mp4', 'mov', 'm4v', 'mp3', 'm4a', 'aac', 'wav', ...IMAGE_EXTENSIONS] as const;
 export const PROJECT_EXTENSIONS = ['beto.json'] as const;
 export const SUBTITLE_EXTENSIONS = ['srt'] as const;
 /**

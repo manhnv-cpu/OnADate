@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, ensureExtension, hasExtension } from '../../../src/main/dialog/allowed-extensions';
+import { IMAGE_EXTENSIONS, MEDIA_EXTENSIONS, PROJECT_EXTENSIONS, PROJECT_PANEL_FILTER_EXTENSIONS, ensureExtension, hasExtension } from '../../../src/main/dialog/allowed-extensions';
+import { IMAGE_CODEC_BY_EXTENSION } from '../../../src/main/media/image-probe';
 
 describe('allowedExtensions', () => {
+  it('test_allowedExtensions_image_extensions_are_media', () => {
+    // Arrange + Act + Assert: T-111, JPG/PNG are media; HEIC stays out (spike: this ffmpeg build cannot decode it) as do other picture formats
+    expect([...IMAGE_EXTENSIONS]).toEqual(['jpg', 'jpeg', 'png']);
+    for (const ext of IMAGE_EXTENSIONS) expect(MEDIA_EXTENSIONS).toContain(ext);
+    expect(Object.keys(IMAGE_CODEC_BY_EXTENSION)).toEqual([...IMAGE_EXTENSIONS]); // the probe has a decoder for each, and only for these
+    expect(hasExtension('/a/IMG_0001.JPG', MEDIA_EXTENSIONS)).toBe(true);
+    expect(hasExtension('/a/scan.Jpeg', MEDIA_EXTENSIONS)).toBe(true);
+    for (const name of ['/a/x.heic', '/a/x.tif', '/a/x.webp', '/a/x.gif', '/a/x.jp2']) expect(hasExtension(name, MEDIA_EXTENSIONS), name).toBe(false);
+  });
+
   it('test_allowedExtensions_hasExtension_is_case_insensitive_and_exact', () => {
     expect(hasExtension('/a/Clip.MP4', MEDIA_EXTENSIONS)).toBe(true);
     expect(hasExtension('/a/clip.mp4.exe', MEDIA_EXTENSIONS)).toBe(false);

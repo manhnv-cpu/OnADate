@@ -29,8 +29,24 @@ describe('migrations', () => {
     expect(result).toEqual({ ok: true, data: { doc: v2, from: 1 } });
     if (result.ok) expect(validateProjectV1(result.data.doc).ok).toBe(true);
     expect(v1.schemaVersion).toBe(1);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1']); // 1 -> 2 is the first (identity) step
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2']); // 1 -> 2 (T-110) and 2 -> 3 (T-111) are identity steps
     expect(MIGRATIONS[1]?.({ a: 1 })).toEqual({ a: 1 });
+  });
+
+  it('test_migrations_v2_project_migrates_to_v3_unchanged_except_version', () => {
+    // Arrange: a v2 document as written by T-110 (4:3 project, new preset in lastExport, content in every list)
+    const track = makeTrack('video');
+    const asset = makeAsset();
+    const v3 = JSON.parse(JSON.stringify(makeProject({ settings: { aspect: '4:3', width: 1440, height: 1080, fps: 30, sampleRate: 48000 }, assets: [asset], tracks: [track], clips: [makeClip({ trackId: track.id, assetId: asset.id })], lastExport: { presetId: '1080p-4x3', quality: 2, burnSubtitles: false } }))) as Record<string, unknown>;
+    const v2 = { ...v3, schemaVersion: 2 };
+    // Act
+    const result = migrateToCurrent(v2);
+    // Assert: identity migration (v3 only adds the image kind and the optional probe.mirrored); the input is not mutated
+    expect(CURRENT_SCHEMA_VERSION).toBe(3);
+    expect(result).toEqual({ ok: true, data: { doc: v3, from: 2 } });
+    if (result.ok) expect(validateProjectV1(result.data.doc).ok).toBe(true);
+    expect(v2.schemaVersion).toBe(2);
+    expect(MIGRATIONS[2]?.({ b: 2 })).toEqual({ b: 2 });
   });
 
   it('test_migrations_injected_chain_v0_to_v1_applies_in_order', () => {
@@ -50,7 +66,7 @@ describe('migrations', () => {
 
   it('test_migrations_chain_ends_at_the_current_version_with_schemaVersion_set', () => {
     // Arrange: the step forgets to bump schemaVersion; the runner must do it
-    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, migrated: true }), 1: (d: Record<string, unknown>) => d };
+    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, migrated: true }), 1: (d: Record<string, unknown>) => d, 2: (d: Record<string, unknown>) => d };
     // Act
     const result = migrateToCurrent({ schemaVersion: 0 }, registry);
     // Assert

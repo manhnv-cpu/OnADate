@@ -63,7 +63,7 @@ describe('autosave', () => {
     const record = JSON.parse(readFileSync(file, 'utf8')) as { project: Record<string, unknown> };
     record.project.schemaVersion = 0;
     writeFileSync(file, JSON.stringify(record));
-    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, name: `${String(d.name)} (migrated)` }), 1: (d: Record<string, unknown>) => d };
+    const registry = { 0: (d: Record<string, unknown>) => ({ ...d, name: `${String(d.name)} (migrated)` }), 1: (d: Record<string, unknown>) => d, 2: (d: Record<string, unknown>) => d };
     // Act
     const recovered = await readAutosave(autosaveDir, project.id, { grant: (c) => c, registry });
     // Assert

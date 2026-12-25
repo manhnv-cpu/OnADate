@@ -133,11 +133,11 @@ describe('projectService', () => {
   });
 
   it('test_projectService_first_save_after_migration_writes_bak', async () => {
-    // Arrange: a version-0 file and a chain 0 -> 1 -> current
+    // Arrange: a version-0 file and a chain 0 -> 1 -> 2 -> current
     const file = join(dir, 'old.beto.json');
     const v0 = JSON.stringify({ ...makeProject({ name: 'Cũ' }), schemaVersion: 0 });
     writeFileSync(file, v0);
-    const registry = { 0: (d: Record<string, unknown>) => d, 1: (d: Record<string, unknown>) => d };
+    const registry = { 0: (d: Record<string, unknown>) => d, 1: (d: Record<string, unknown>) => d, 2: (d: Record<string, unknown>) => d };
     // Act
     const opened = await openProjectFile(file, { grant: noGrant, registry });
     expect(opened.ok && opened.data.migratedFrom).toBe(0);

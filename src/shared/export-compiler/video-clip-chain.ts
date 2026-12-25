@@ -71,8 +71,9 @@ export function buildSegmentPass(i: ExportCompileInput, idx: TimelineIndex, grid
         return { label: g.chain([], [src, `format=pix_fmts=${pix}`, 'setsar=sar=1', `trim=end_frame=${p.f1 - p.f0}`]), durationUs, clipId: null };
       }
       const path = i.assetPaths[p.clip.assetId] ?? '';
-      const chain = clipSourceChain({ inUs: p.inUs, frames: p.f1 - p.f0, fps, width, height, pix, durationUs });
-      const n = g.input({ path, preArgs: chain.preArgs, kind: 'media' });
+      const source = idx.assetById.get(p.clip.assetId)?.kind === 'image' ? 'image' : 'video'; // a picture loops, the source time is ignored (T-111)
+      const chain = clipSourceChain({ source, inUs: p.inUs, frames: p.f1 - p.f0, fps, width, height, pix, durationUs });
+      const n = g.input({ path, preArgs: chain.preArgs, kind: source === 'image' ? 'image' : 'media' });
       const filters = [
         ...chain.filters,
         ...colorAdjustFilters(p.clip.effects),

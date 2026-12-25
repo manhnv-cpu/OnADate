@@ -76,21 +76,28 @@ export function buildInputArgs(path: string, formatWhitelist: string = FFMPEG_DE
   return ['-protocol_whitelist', FFMPEG_PROTOCOL_WHITELIST, '-format_whitelist', formatWhitelist, '-i', path];
 }
 
-/** Last line of defence at the spawn site: every `-i` carries both whitelists, and no option loads its value or graph from a file. */
+/**
+ * Last line of defence at the spawn site: every `-i` carries both whitelists, an image2 input carries `-pattern_type none` (a name
+ * holding `%d` would otherwise read OTHER files; audit T-111 S-03), and no option loads its value or graph from a file.
+ */
 export function validateFfmpegArgs(args: string[]): { ok: true } | { ok: false; reason: string } {
   let protocols: string | undefined;
   let formats: string | undefined;
+  let pattern: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] ?? '';
     if (arg.startsWith('-/')) return { ok: false, reason: `option "${arg}" loads its value from a file` };
     if (/^-(?:filter_complex_script|filter_script)(?::|$)/.test(arg)) return { ok: false, reason: `option "${arg}" reads a script file` };
     if (arg === '-protocol_whitelist') protocols = args[i + 1];
     else if (arg === '-format_whitelist') formats = args[i + 1];
+    else if (arg === '-pattern_type') pattern = args[i + 1];
     else if (arg === '-i') {
       if (protocols === undefined || !ALLOWED_PROTOCOL_WHITELISTS.has(protocols)) return { ok: false, reason: 'input without an allowed -protocol_whitelist' };
       if (formats === undefined || !ALLOWED_FORMAT_WHITELISTS.has(formats)) return { ok: false, reason: 'input without an allowed -format_whitelist' };
+      if (formats === 'image2' && pattern !== 'none') return { ok: false, reason: 'image2 input without -pattern_type none' };
       protocols = undefined;
       formats = undefined;
+      pattern = undefined;
     }
   }
   return { ok: true };

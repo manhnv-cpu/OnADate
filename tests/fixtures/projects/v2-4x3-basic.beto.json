@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 2,
+  "id": "00000000-0000-4000-8000-000000000022",
+  "name": "Vlog 4:3 cuối tuần",
+  "createdAt": "2026-11-13T00:00:00.000Z",
+  "updatedAt": "2026-11-13T00:00:00.000Z",
+  "settings": {
+    "aspect": "4:3",
+    "width": 1440,
+    "height": 1080,
+    "fps": 30,
+    "sampleRate": 48000
+  },
+  "assets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "kind": "video",
+      "originalPath": "/Users/studio/Movies/cuoi-tuan.mp4",
+      "relativePath": "media/cuoi-tuan.mp4",
+      "fingerprint": {
+        "sizeBytes": 1000000,
+        "headTailSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "durationUs": 10000000
+      },
+      "probe": {
+        "durationUs": 10000000,
+        "width": 1920,
+        "height": 1080,
+        "fpsNum": 30,
+        "fpsDen": 1,
+        "isVfr": false,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "audioCodec": "aac",
+        "hasAudio": true,
+        "sampleRate": 48000,
+        "channels": 2
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "kind": "video",
+      "order": 0,
+      "name": "V1",
+      "muted": false,
+      "locked": false,
+      "hidden": false,
+      "gainDb": 0,
+      "subtitleStyle": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "kind": "audio",
+      "order": 1,
+      "name": "A1",
+      "muted": false,
+      "locked": false,
+      "hidden": false,
+      "gainDb": 0,
+      "subtitleStyle": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "kind": "text",
+      "order": 2,
+      "name": "T1",
+      "muted": false,
+      "locked": false,
+      "hidden": false,
+      "gainDb": 0,
+      "subtitleStyle": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "kind": "subtitle",
+      "order": 3,
+      "name": "S1",
+      "muted": false,
+      "locked": false,
+      "hidden": false,
+      "gainDb": 0,
+      "subtitleStyle": {
+        "fontId": "be-vietnam-pro",
+        "sizeRel": 0.06,
+        "color": "#FFFFFFFF",
+        "background": null,
+        "align": "center",
+        "bold": false,
+        "outlinePx": 2
+      }
+    }
+  ],
+  "clips": [
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "timelineStartUs": 0,
+      "sourceInUs": 1000000,
+      "sourceOutUs": 5000000,
+      "gainDb": 0,
+      "audioEnabled": true,
+      "detachedFromClipId": null,
+      "fadeInUs": 500000,
+      "fadeOutUs": 0,
+      "effects": [],
+      "trackId": "00000000-0000-4000-8000-000000000001",
+      "assetId": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "timelineStartUs": 4000000,
+      "sourceInUs": 6000000,
+      "sourceOutUs": 9000000,
+      "gainDb": -6,
+      "audioEnabled": true,
+      "detachedFromClipId": null,
+      "fadeInUs": 0,
+      "fadeOutUs": 0,
+      "effects": [],
+      "trackId": "00000000-0000-4000-8000-000000000001",
+      "assetId": "00000000-0000-4000-8000-000000000005"
+    }
+  ],
+  "textOverlays": [
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "timelineStartUs": 500000,
+      "durationUs": 2500000,
+      "text": "Hà Nội 2026",
+      "style": {
+        "fontId": "be-vietnam-pro",
+        "sizeRel": 0.06,
+        "color": "#FFFFFFFF",
+        "background": null,
+        "align": "center",
+        "bold": false,
+        "outlinePx": 2
+      },
+      "position": {
+        "x": 0.5,
+        "y": 0.2,
+        "anchor": "center"
+      },
+      "trackId": "00000000-0000-4000-8000-000000000003"
+    }
+  ],
+  "subtitleCues": [
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "startUs": 1000000,
+      "endUs": 3000000,
+      "text": "Xin chào các bạn",
+      "trackId": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "startUs": 4000000,
+      "endUs": 6000000,
+      "text": "Cảm ơn đã xem",
+      "trackId": "00000000-0000-4000-8000-000000000004"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "kind": "crossfade",
+      "fromClipId": "00000000-0000-4000-8000-000000000006",
+      "toClipId": "00000000-0000-4000-8000-000000000007",
+      "durationUs": 500000,
+      "trackId": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "lastExport": {
+    "presetId": "1080p-4x3",
+    "quality": 2,
+    "burnSubtitles": false
+  }
+}

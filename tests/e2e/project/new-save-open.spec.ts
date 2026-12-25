@@ -15,7 +15,7 @@ test.beforeEach(async () => {
 });
 test.afterEach(async () => disposeApp(launched));
 
-test('test_newProject_9x16_30fps_saved_json_has_schemaVersion2_1080x1920_fps30', async () => {
+test('test_newProject_9x16_30fps_saved_json_has_schemaVersion3_1080x1920_fps30', async () => {
   // Arrange: the start screen is what a fresh launch shows
   const { page } = launched;
   await expect(startDialog(page)).toBeVisible();
@@ -26,7 +26,7 @@ test('test_newProject_9x16_30fps_saved_json_has_schemaVersion2_1080x1920_fps30',
   await expect(page.getByTestId('project-status')).toHaveText('Vlog dọc');
   // Assert: the JSON on disk (AC-001) and the in-app project agree
   const onDisk = JSON.parse(readFileSync(file, 'utf8')) as { schemaVersion: number; settings: { width: number; height: number; fps: number; aspect: string }; tracks: { kind: string }[] };
-  expect(onDisk.schemaVersion).toBe(2);
+  expect(onDisk.schemaVersion).toBe(3); // v3 since T-111
   expect(onDisk.settings).toMatchObject({ aspect: '9:16', width: 1080, height: 1920, fps: 30 });
   expect(onDisk.tracks.map((t) => t.kind)).toEqual(['video', 'video', 'audio', 'audio', 'text', 'subtitle']);
   const inApp = await getProject(page);
