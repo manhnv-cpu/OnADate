@@ -111,9 +111,10 @@ test('test_timeline_trim_handles_hidden_until_selected', async () => {
 });
 
 test('test_timeline_trim_handle_still_receives_pointer_events_while_transparent', async () => {
-  // Arrange: clip B is not selected, so its handle is at opacity 0
+  // Arrange: clip B is not selected and the pointer rests at the window corner (a real cursor over B would hover it), so its handle is at opacity 0
   const { page } = launched;
   const handle = itemLocator(page, scene.clipB.id).getByTestId('trim-end');
+  await page.mouse.move(0, 0);
   await expect(handle).toHaveCSS('opacity', '0');
   // Act: ask the browser which element is at the handle's centre
   const box = await handle.boundingBox();

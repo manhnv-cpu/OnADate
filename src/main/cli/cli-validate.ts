@@ -2,6 +2,7 @@
 // flattens the errors to strings. The CLI runs the same three layers itself so every problem comes back as {code, entityId, path, message}:
 //   migrate in memory -> JSON schema (all errors) -> project constraints (only when the shape is valid, like the app).
 // A test asserts both agree on ok / not ok. No message carries file content (the JSON parser message quotes it, so it is dropped).
+import { lstat } from 'node:fs/promises';
 import { projectAjv, PROJECT_SCHEMA_ID } from '@shared/project/project-schema';
 import { checkProjectConstraints } from '@shared/project/project-constraints';
 import { CURRENT_SCHEMA_VERSION } from '@shared/project/project-types';
@@ -29,6 +30,8 @@ export interface CliValidation {
   migratedFrom?: number;
   /** The file could not be read at all (missing, no permission, too large to open): the command reports a usage error, not a verdict. */
   unreadable?: true;
+  /** The path exists but is not a regular file (a pipe, a device): refused before any open, a pipe with no writer would block for ever. The error code is VALIDATION_ERROR. */
+  notRegularFile?: true;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -89,9 +92,20 @@ export function validateProjectBytes(bytes: Buffer): CliValidation {
   return parsed.ok ? validateProjectDocument(parsed.value) : failure('PROJECT_PARSE_ERROR', '/', 'The project file is not valid JSON');
 }
 
+/** True for a path that exists and is not a regular file. A missing or unreadable path is left to the read, which reports it with its own error. */
+async function isSpecialFile(path: string): Promise<boolean> {
+  try {
+    return !(await lstat(path)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** The one place validate, import and render read a project file from: refuses a pipe or device before open(2) can block on it. */
 export async function readProjectForCli(path: string): Promise<CliValidation> {
   const canonical = canonicalPath(path); // resolves symlinks; the read itself still refuses a final symlink (O_NOFOLLOW)
   if (canonical === null) return { ...failure('PROJECT_FILE_NOT_FOUND', '/', 'The project file path is not usable'), unreadable: true };
+  if (await isSpecialFile(canonical)) return { ...failure('VALIDATION_ERROR', '/', 'The project path is not a regular file'), notRegularFile: true };
   let bytes: Buffer;
   try {
     bytes = await readRegularFile(canonical, MAX_PROJECT_BYTES);

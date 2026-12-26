@@ -26,18 +26,20 @@ export default defineConfig({
   main: {
     define: { ...define, __BETO_VERSION__: JSON.stringify(version) },
     resolve: { alias },
-    build: { rollupOptions: { input: { index: resolve('src/main/index.ts'), cli: resolve('src/main/cli/cli-main.ts') } } },
+    // Two entries share modules, so rollup makes shared chunks. Chunks beside the entries (not in out/main/chunks/) keep `__dirname` of app-protocol.ts and
+    // create-main-window.ts = out/main, which is where `../renderer` and `../preload` are counted from.
+    build: { rollupOptions: { input: { index: resolve('src/main/index.ts'), cli: resolve('src/main/cli/cli-main.ts') }, output: { chunkFileNames: '[name]-[hash].js' } } },
   },
   preload: {
     define,
     resolve: { alias },
-    build: { rollupOptions: { input: { index: resolve('src/preload/index.ts') } } },
+    build: { rollupOptions: { input: { index: resolve('src/preload/index.ts'), 'cli-raster': resolve('src/preload/cli-raster-preload.ts') } } },
   },
   renderer: {
     root: resolve('src/renderer'),
     define,
     resolve: { alias: { ...alias, '@renderer': resolve('src/renderer') } },
     plugins: [react(), relaxCspForDevServer],
-    build: { rollupOptions: { input: { index: resolve('src/renderer/index.html') } } },
+    build: { rollupOptions: { input: { index: resolve('src/renderer/index.html'), 'cli-raster': resolve('src/renderer/cli-raster/cli-raster.html') } } },
   },
 });
