@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildEnv, buildLaunch } from './beto-cli.mjs';
+import { buildEnv, buildLaunch, exitCodeFor, removeScratch } from './beto-cli.mjs';
 
 const SCRIPT = join(import.meta.dirname, 'beto-cli.mjs');
 
@@ -55,4 +55,34 @@ test('test_betoCli_env_hands_the_scratch_userData_dir_to_electron', () => {
   // Assert: the launcher owns the folder (it removes it after Electron is gone), so it names it; a stale value from the caller is overwritten
   assert.equal(out.BETO_CLI_USER_DATA_DIR, '/tmp/beto-cli-abc123');
   assert.equal(buildEnv(env).BETO_CLI_USER_DATA_DIR, undefined);
+});
+
+test('test_betoCli_exit_code_is_130_when_sigint_or_sigterm_ended_electron', () => {
+  // Arrange + Act + Assert: a second signal kills Electron before it can print anything, so the code comes from the signal
+  assert.equal(exitCodeFor(null, 'SIGINT'), 130);
+  assert.equal(exitCodeFor(null, 'SIGTERM'), 130);
+  assert.equal(exitCodeFor(null, 'SIGKILL'), 1);
+  assert.equal(exitCodeFor(0, null), 0);
+  assert.equal(exitCodeFor(2, null), 2);
+});
+
+test('test_betoCli_exit_code_is_129_when_the_terminal_hung_up', () => {
+  // Arrange + Act + Assert: SIGHUP the launcher received makes the CLI's own 130 (a graceful cancel) a 129; the other signals stay 130
+  assert.equal(exitCodeFor(null, 'SIGHUP'), 129);
+  assert.equal(exitCodeFor(130, null, 'SIGHUP'), 129);
+  assert.equal(exitCodeFor(130, null, 'SIGINT'), 130);
+  assert.equal(exitCodeFor(130, null, 'SIGTERM'), 130);
+  assert.equal(exitCodeFor(0, null, 'SIGHUP'), 0); // a render that finished before the hang-up took effect keeps its own code
+  assert.equal(exitCodeFor(1, null, 'SIGHUP'), 1);
+});
+
+test('test_betoCli_removeScratch_removes_a_folder_with_files_and_never_throws', () => {
+  // Arrange
+  const dir = mkdtempSync(join(tmpdir(), 'beto-cli-test-scratch-'));
+  mkdirSync(join(dir, 'beto-cli-export-x'));
+  writeFileSync(join(dir, 'beto-cli-export-x', 'raster.png'), 'x');
+  // Act + Assert: removed with its content; a folder that is already gone is not an error
+  removeScratch(dir);
+  assert.equal(existsSync(dir), false);
+  assert.doesNotThrow(() => removeScratch(dir));
 });

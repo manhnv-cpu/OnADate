@@ -7,7 +7,15 @@ electronVersion: 45.3.0
 electronDist: node_modules/electron/dist
 npmRebuild: false
 asar: true
-files: [out/**/*, package.json]
+# beto-cli (T-109) runs from the repo build (scripts/cli/beto-cli.mjs), never from the installed app (runAsNode off, onlyLoadAppFromAsar): its entry, its
+# preload and its hidden raster page stay out of the app. app-protocol-*.js and collect-export-rasters-*.js are shared with the app and stay in.
+files:
+  - out/**/*
+  - "!out/main/cli.js"
+  - "!out/preload/cli-raster.js"
+  - "!out/renderer/cli-raster/**"
+  - "!out/renderer/assets/cli-raster-*.js"
+  - package.json
 extraResources:
   - { from: vendor/ffmpeg/bin, to: bin }
   - { from: vendor/ffmpeg/lib, to: lib, filter: ["*.dylib"] }
