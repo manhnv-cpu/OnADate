@@ -19,7 +19,7 @@ export function MediaBinItem({ asset, job }: { asset: MediaAsset; job: JobView |
         {baseName(asset.originalPath)}
       </span>
       <span className="media-bin-meta">
-        <span>{formatDuration(asset.probe.durationUs)}</span>
+        {asset.kind !== 'image' && <span>{formatDuration(asset.probe.durationUs)}</span>}
         {assetBadges(asset).map((b) => (
           <span key={b} className="media-bin-badge">
             {b}

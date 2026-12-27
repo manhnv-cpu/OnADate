@@ -31,6 +31,7 @@ export const baseName = (path: string): string => path.split('/').filter(Boolean
 
 export function assetBadges(a: MediaAsset): string[] {
   if (a.kind === 'audio') return ['AUDIO'];
+  if (a.kind === 'image') return ['IMAGE']; // a picture has no VFR, and its size is no reason for a 4K badge
   const badges: string[] = [];
   if (Math.max(a.probe.width ?? 0, a.probe.height ?? 0) >= 3840) badges.push('4K');
   if (a.probe.isVfr) badges.push('VFR');

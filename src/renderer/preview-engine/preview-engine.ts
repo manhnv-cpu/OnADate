@@ -21,7 +21,7 @@ import { createPlaybackController } from './playback-controller';
 import { createCodeReporter } from './report-code';
 import { createMediaHost, createVideoElement } from './media-host';
 import { buildPoolDeps } from './pool-deps';
-import { createStillFrames, STILL_CACHE_CAP, STILL_DEBOUNCE_MS } from './still-frames';
+import { createPreviewStills } from './image-stills';
 import { createVideoPool } from './video-pool';
 
 export type { PreviewDebugInfo, PreviewEngine, PreviewEngineHandle, PreviewEngineOptions } from './engine-types';
@@ -52,9 +52,12 @@ export function createPreviewEngine(canvas: HTMLCanvasElement, opts: PreviewEngi
     onRestored: () => controller.refresh(), // textures and program were rebuilt: draw the current frame again
     onRestoreFailed: () => report('PREVIEW_GL_RESTORE_FAILED'),
   });
-  const stills = opts.fetchStill ? createStillFrames({ fetch: opts.fetchStill, debounceMs: STILL_DEBOUNCE_MS, cap: STILL_CACHE_CAP }) : undefined;
+  // main runs one still decode at a time and cancels it for a newer request: video stills and pictures take turns (image-stills.ts)
+  const caches = opts.fetchStill ? createPreviewStills(opts.fetchStill) : undefined;
+  const stills = caches?.stills;
+  const images = caches?.images;
   // a still arrived for the paused position on screen: draw it (refresh re-seeks the same position, and the redraw finds the still in the cache)
-  const renderer = createFrameRenderer({ canvas, pool, audio, gl, stills, onStillReady: () => (clock.isRunning() ? undefined : controller.refresh()) });
+  const renderer = createFrameRenderer({ canvas, pool, audio, gl, stills, images, onStillReady: () => (clock.isRunning() ? undefined : controller.refresh()) });
 
   const cssWidth = (): number => canvas.getBoundingClientRect().width;
   const controller = createPlaybackController({
@@ -101,7 +104,7 @@ export function createPreviewEngine(canvas: HTMLCanvasElement, opts: PreviewEngi
       controller.dispose();
       observer.disconnect();
       clock.stop();
-      stills?.dispose();
+      caches?.dispose();
       pool.dispose();
       gl.dispose();
       audio.dispose();

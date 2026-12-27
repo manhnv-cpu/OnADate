@@ -3,6 +3,7 @@
 // VALIDATION_ERROR and leaves the project untouched. A missing target throws, which apply reports as INTERNAL.
 import type { Draft } from 'immer';
 import type { Clip, MediaAsset, ProjectV1, Track } from '@shared/project/project-types';
+import { placedLengthUs } from '@shared/project/asset-kinds';
 import { frameToUs } from '@shared/time';
 import { DEFAULT_SUBTITLE_STYLE } from '../../../text-rasterizer/default-styles';
 import type { EditCommand } from '../../../state/project-store';
@@ -15,17 +16,11 @@ export { trimItemCommand } from './trim-command';
 const newId = (): string => crypto.randomUUID();
 const TRACK_PREFIX: Record<Track['kind'], string> = { video: 'V', audio: 'A', text: 'T', subtitle: 'S' };
 
-/** Whole frames of the asset: the tail partial frame is dropped so the clip's end stays on the frame grid. */
-export function wholeFramesUs(durationUs: number, fps: ProjectV1['settings']['fps']): number {
-  const whole = frameToUs(Math.floor((durationUs * fps) / 1_000_000), fps);
-  return whole > 0 && whole <= durationUs ? whole : durationUs;
-}
-
 export function placeClipCommand(o: { assetId: string; trackId: string; startUs: number; asset: MediaAsset }): EditCommand {
   return {
     label: 'place clip',
     run(d: Draft<ProjectV1>): void {
-      const lengthUs = wholeFramesUs(o.asset.probe.durationUs, d.settings.fps);
+      const lengthUs = placedLengthUs(o.asset, d.settings.fps); // video: whole frames of the source; image: 3 s on the frame grid
       d.clips.push({
         id: newId(),
         trackId: o.trackId,
