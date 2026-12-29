@@ -13,11 +13,11 @@ scripts/cli/beto-cli.mjs --(-- argv)--> Electron main out/main/cli.js   P03 sche
 
 | # | Phase file | Task | Depends on | Effort | Status |
 |---|---|---|---|---|---|
-| 01 | `phase-01-t109-cli-validate-import-capabilities.md` | T-109 | — | M | pending |
-| 02 | `phase-02-t109-cli-render-headless.md` | T-109 | 01 | L (hidden-window raster is the unknown) | pending |
-| 03 | `phase-03-t110-aspect-ratios.md` | T-110 | — | M (FR said S; schema + IPC bump + UI + golden) | pending |
-| 04 | `phase-04-t111-image-import-export.md` | T-111 | 03 | L (EXIF/HEIC branch decided by spike) | pending |
-| 05 | `phase-05-t111-image-timeline-preview.md` | T-111 | 04 | M | pending |
+| 01 | `phase-01-t109-cli-validate-import-capabilities.md` | T-109 | — | M | done (#10 `85d2540`) |
+| 02 | `phase-02-t109-cli-render-headless.md` | T-109 | 01 | L (hidden-window raster is the unknown) | done (#12 `5f71881`) |
+| 03 | `phase-03-t110-aspect-ratios.md` | T-110 | — | M (FR said S; schema + IPC bump + UI + golden) | done (#9 `a28172d`) |
+| 04 | `phase-04-t111-image-import-export.md` | T-111 | 03 | L (EXIF/HEIC branch decided by spike) | done (#11 `3866eb5`) |
+| 05 | `phase-05-t111-image-timeline-preview.md` | T-111 | 04 | M | done (#15 `ba118cd`) |
 
 Why 5 files, not 3: T-109 and T-111 do not fit one day or 15 KB each; split by runnable slice (planner rule), task id kept in each name.
 
