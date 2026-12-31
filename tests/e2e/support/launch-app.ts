@@ -25,6 +25,9 @@ export async function launchApp(o: { env?: Record<string, string>; args?: string
   try {
     const app = await electron.launch({ args: [...(o.args ?? []), REPO_ROOT], cwd: REPO_ROOT, env });
     const page = await app.firstWindow();
+    // The desktop's real mouse cursor can reach the window (self-hosted runner) and override Playwright's hover with a trusted
+    // pointerleave. Playwright drives input inside Chromium, so ignoring OS mouse events does not affect it.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setIgnoreMouseEvents(true)));
     await page.waitForLoadState('domcontentloaded');
     return { app, page, userDataDir, cacheDir };
   } catch (err) {

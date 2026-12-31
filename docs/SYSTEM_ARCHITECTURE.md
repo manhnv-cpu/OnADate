@@ -10,6 +10,7 @@ Mọi quyết định ở đây là **Proposed** (`docs/ARCHITECTURE_DECISIONS.m
 - Project = 1 file JSON, thời gian số nguyên µs, có `schemaVersion` (ADR-003).
 - Preview: proxy CFR + `<video>` Chromium + WebGL ghép lớp + Web Audio. Export: hàm TS thuần sinh `filter_complex` cho FFmpeg (ADR-004).
 - Chữ/phụ đề vẽ bằng **một** rasterizer dùng chung cho preview và export (ADR-005).
+- Có cửa vào thứ hai không giao diện, `beto-cli` (T-109): cùng main process và cùng đường export, chạy từ bản build trong repo; chữ vẽ trong một cửa sổ ẩn không bao giờ hiện (ADR-008, Accepted 2026-12-29).
 - Đóng gói dùng cá nhân: `.app` ký ad-hoc cài cục bộ, không DMG, không notarize, không update feed (ADR-007, Accepted 2026-12-08; thay ADR-006 DMG + Developer ID + notarize + auto-update cho bản dùng cá nhân).
 - Rủi ro chính: preview khác export (R-001), preview < 30 fps (R-003), VFR lệch tiếng (R-004), lọt GPL (R-002).
 
@@ -22,6 +23,9 @@ flowchart LR
   App -->|đọc/ghi| ProjectFile[(Project .beto.json)]
   App -->|ghi| Mp4[(MP4 / SRT xuất ra)]
   Builder[Chủ sản phẩm] -->|npm run dist, verify:dist, install-local-app| App
+  VideoTeam[Agent / script] -->|node scripts/cli/beto-cli.mjs| Cli[beto-cli]
+  Cli -->|đọc media, ghi project/MP4| ProjectFile
+  Cli -->|ghi| Mp4
 ```
 
 ## Containers and components
@@ -46,6 +50,10 @@ flowchart TB
       Settings[Settings + recent projects]
       Updater[Update stub - khong co feed, tra ket qua co dinh]
     end
+    subgraph CliEntry["beto-cli (out/main/cli.js, khong co UI)"]
+      CliMain[cli-main: capabilities, validate, import, render]
+      RasterHost[Cua so raster an, tao chi khi project co chu]
+    end
   end
   FF[ffmpeg / ffprobe child processes - LGPL 9.0.2]
   UI --> Store --> Preview
@@ -56,6 +64,8 @@ flowchart TB
   JobRunner -->|spawn| FF
   MediaSvc --> Cache
   JobRunner --> Cache
+  CliMain -->|dung lai export service, job runner, compiler| JobRunner
+  CliMain --> RasterHost --> Raster
 ```
 
 | Thành phần | Trách nhiệm | Không làm |
@@ -64,9 +74,16 @@ flowchart TB
 | Preload | Expose đúng API trong `docs/API_CONTRACT.md` qua `contextBridge` | Logic nghiệp vụ |
 | Main | File I/O, validate + migrate project, spawn FFmpeg, cache, update | Render UI, giải mã video |
 | Export compiler (`shared/`) | Hàm thuần `compileExport(input) → Result<ExportPlan>` (`ExportPlan` = `{audio, segments[], mux, extraFiles, durationUs}`; mỗi pass có `inputs`, `filterGraph` truyền inline qua `-filter_complex`, `outputArgs`); video chia đoạn ~25 s, audio một lần, mux `-c copy` (`src/shared/export-compiler/compile-export.ts`) | I/O, spawn |
+| `beto-cli` (`src/main/cli/`) | Cửa vào dòng lệnh: `capabilities`, `validate`, `import`, `render`; stdout JSON, stderr JSON lỗi, mã thoát `0/1/2/130`. `render` gọi `createExportService` của app; cửa sổ raster ẩn chỉ để chạy rasterizer chữ | Đi qua `window.api`/router IPC của app, hiện cửa sổ, ghi `userData` của BETO đang mở |
 | `ffmpeg`/`ffprobe` | Probe, proxy, thumbnail, waveform, export | Chạy trong tiến trình app |
 
 Thư mục mã đề xuất (planner chốt ở T-006): `src/main/`, `src/preload/`, `src/renderer/`, `src/shared/` (types project, IPC contract, export compiler, time utils).
+
+Cửa vào `beto-cli` (T-109) gồm các file sau; build bằng `electron.vite.config.ts` (thêm input `cli` cho main, `cli-raster` cho preload và renderer):
+- `scripts/cli/beto-cli.mjs`: launcher Node, chạy `electron out/main/cli.js -- <tham số>`, tạo thư mục `beto-cli-*` làm `userData` tạm, chuyển tiếp tín hiệu, xoá thư mục khi Electron thoát. Cách chạy được hỗ trợ duy nhất.
+- `out/main/cli.js` (nguồn `src/main/cli/cli-main.ts`): parse tham số (`cli-args.ts`), từ chối khởi động sai (`cli-startup-guard.ts`), điều phối lệnh, thoát bằng `app.exit`.
+- `src/main/cli/cli-raster-host.ts` + preload `src/preload/cli-raster-preload.ts` (`out/preload/cli-raster.js`) + trang `src/renderer/cli-raster/` (`cli-raster.html`, `cli-raster-page.ts`): cửa sổ ẩn vẽ chữ/phụ đề bằng rasterizer của app.
+Thiết kế chi tiết: `docs/TECHNICAL_DESIGN.md`, mục "beto-cli render (headless)"; giao diện lệnh: `docs/API_CONTRACT.md`, mục "beto-cli". CLI chỉ chạy từ bản build trong repo (`out/`), chưa chạy từ `BETO.app` đã cài.
 
 ## Deployment view
 - Đóng gói (ADR-007, `electron-builder.yml`): `.app` arm64 trong `dist/mac-arm64/BETO.app` (target `dir`, không DMG), `minimumSystemVersion` 13.0 (BR-012), bằng electron-builder 26.18.0. Lệnh build, kiểm và cài: `docs/DEVELOPMENT_GUIDELINES.md`, mục "Release build, verify and local install". Không có update feed: `update:check` luôn `available: false` (`docs/API_CONTRACT.md`).
