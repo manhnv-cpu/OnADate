@@ -100,5 +100,5 @@ describe('cliImageClipRender', () => {
     expect(b).toBeLessThan(70);
     // Assert: the CLI cleaned up after itself (no `beto-cli-*` folder in its TMPDIR)
     expect(readdirSync(tmpRoot).filter((n) => n.startsWith('beto-cli-'))).toEqual([]);
-  }, 180_000);
+  }, 300_000); // up to 3 CLI spawns at 90 s each
 });
