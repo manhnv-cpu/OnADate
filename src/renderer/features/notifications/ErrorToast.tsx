@@ -18,7 +18,8 @@ function restoreFocus(previous: HTMLElement | null): void {
  * The stack of error toasts, bottom right above the status bar. Not modal: the work behind stays usable. The stack is a labelled region and each toast is a
  * `role="alert"` so a screen reader reads it when it appears; the close button is a real button with a name.
  * A toast waits (notify-store `holdToast`) while the pointer is over it or focus is inside it. When a toast that held the focus goes away (timeout is
- * held off, so: its close button, or the store dropping it), focus is handed back (T-089, WCAG 2.2.1 / 2.4.3).
+ * held off, so: its close button, or the store dropping it), focus is handed back (T-089, WCAG 2.2.1 / 2.4.3). A window blur (another app in front) leaves the
+ * focused element where it is, so it does not end the hold.
  */
 export function ErrorToast() {
   const t = useT();
@@ -52,13 +53,16 @@ export function ErrorToast() {
           onPointerEnter={() => holdToast(toast.id, 'hover')}
           onPointerLeave={() => releaseToast(toast.id, 'hover')}
           onFocus={(e) => {
+            const windowCameBack = focused.current === toast.id; // a window blur kept the hold (below): this is the same element getting its focus back, not a new arrival
             focused.current = toast.id;
             holdToast(toast.id, 'focus');
+            if (windowCameBack) return; // relatedTarget is null here; do not overwrite the element to give focus back to
             const from = e.relatedTarget;
             if (!(from instanceof Node && stack.current?.contains(from))) before.current = from instanceof HTMLElement ? from : null; // no previous element (a click from nothing): do not reuse an older one
           }}
           onBlur={(e) => {
             if (e.currentTarget.contains(e.relatedTarget)) return;
+            if (e.currentTarget.contains(document.activeElement)) return; // the whole window lost focus (switching apps): focus is still in the toast, so the hold stays (T-133)
             releaseToast(toast.id, 'focus');
             // focus left for an element (or into the page): it is not the toast's to give back. A node that is already detached lost it by removal.
             if (e.target.isConnected && focused.current === toast.id) focused.current = null;
